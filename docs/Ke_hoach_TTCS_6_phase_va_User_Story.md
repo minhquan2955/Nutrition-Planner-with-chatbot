@@ -16,7 +16,7 @@ Xem [kiến trúc dự án](AGENTS.md#4-kiến-trúc-và-công-nghệ) và [tr�
 | --------- | ------------- | ------------------------------------------------------- |
 | 1         | 16–20/11      | Tài khoản, hồ sơ và chỉ số chạy từ trình duyệt.         |
 | 2 | 23–27/11 | Gợi ý bữa ăn một ngày và hiển thị kcal ước tính cạnh mục tiêu. |
-| 3         | 30/11–04/12   | Chatbot trả lời có nguồn và số trang từ PDF đã duyệt.   |
+| 3         | 30/11–04/12   | Chatbot trả lời có nguồn và mở đúng trang từ bộ PDF đã duyệt và nạp sẵn. |
 | 4 | 07–11/12 | Xem lại gợi ý và hỏi Chatbot về nội dung gợi ý. |
 | 5         | 14–18/12      | Chốt phạm vi, kiểm tra lỗi và cài thử trên máy thứ hai. |
 | 6         | 21–25/12      | Đo thực nghiệm, tổng duyệt, hoàn chỉnh báo cáo và nộp.  |
@@ -27,9 +27,9 @@ TV1 phụ trách thiết kế kỹ thuật, code, tích hợp và quyết địn
 
 ## Phạm vi ưu tiên
 
-P0 gồm tài khoản, hồ sơ, chỉ số, món mẫu, gợi ý một ngày, nạp và duyệt PDF, hỏi đáp có trích dẫn. P1 gồm xem lại gợi ý và hỏi Chatbot về gợi ý. P2 gồm nhật ký, phản hồi và quản trị mở rộng. Thực đơn tuần, áp dụng hoặc chỉnh sửa gợi ý và lịch sử phiên bản để ngoài phạm vi bàn giao.
+P0 gồm tài khoản, hồ sơ, chỉ số, món mẫu, gợi ý một ngày, bộ PDF đã duyệt và nạp sẵn, hỏi đáp có trích dẫn. P1 gồm xem lại gợi ý và hỏi Chatbot về gợi ý. P2 gồm nhật ký tiến trình nếu P0 và P1 đã ổn định.
 
-Các mã US01–US13 giữ theo backlog của nhóm. Một số story có phần tối thiểu và phần mở rộng. Trang cuối liệt kê phần có thể dời sau hạn nộp nếu giảng viên không yêu cầu.
+Tiêu chí demo và nghiệm thu áp dụng cho luồng người dùng và bộ dữ liệu chuẩn bị sẵn theo [phạm vi dự án](AGENTS.md#5-lịch-và-mức-ưu-tiên). Giữ mã US01–US13 để truy vết với đặc tả gốc.
 
 **PHASE 1 / 16/11 – 20/11 • 2026**
 
@@ -77,9 +77,9 @@ Gợi ý mang tính tham khảo. Kcal ước tính được hiển thị cạnh 
 
 ## User Story và tiêu chí nghiệm thu
 
-**US03 · P0 cho dữ liệu mẫu** Là quản trị viên, tôi muốn quản lý danh mục có nguồn để hệ thống chọn được món phù hợp.
+**US03 · P0 cho dữ liệu mẫu** Hệ thống dùng danh mục món mẫu có nguồn để tạo và kiểm tra gợi ý thực đơn.
 
-**Nghiệm thu.** Có món mẫu đang hoạt động, kèm nguồn và kcal mỗi khẩu phần để tính tổng. Giao diện CRUD đầy đủ thuộc P2.
+**Nghiệm thu.** Có món mẫu đang hoạt động, kèm nguồn và kcal mỗi khẩu phần để tính tổng.
 
 **US06 · P0** Là người dùng, tôi muốn nhận gợi ý một ngày dựa trên kcal mục tiêu và đặc điểm hồ sơ.
 
@@ -111,9 +111,9 @@ Kiểm chứng khả năng tìm đúng đoạn và đúng trang trước khi đ�
 
 ## User Story và tiêu chí nghiệm thu
 
-**US05 · P0** Là quản trị viên, tôi muốn nạp, duyệt và kích hoạt PDF để kiểm soát nguồn Chatbot sử dụng.
+**US05 · Điều kiện dữ liệu P0 cho US07.** Chuẩn bị bộ PDF đã duyệt và nạp sẵn trên máy demo.
 
-**Nghiệm thu.** Mỗi đoạn giữ tên tài liệu, phiên bản và số trang. Truy xuất chỉ dùng tài liệu đang hoạt động. Thu hồi tài liệu có hiệu lực từ lượt hỏi mới.
+**Nghiệm thu.** Kho demo có PDF đã đối chiếu, metadata (tên, phiên bản, số trang) và embedding tương thích. Từ tài khoản người dùng, hỏi câu có đáp án trong kho và mở đúng trang chứa căn cứ. Xem [hướng dẫn chuẩn bị kho](PHASE3.md#chuẩn-bị-kho-trước-demo).
 
 **US07 · P0** Là người dùng, tôi muốn hỏi bằng tiếng Việt và mở đúng trang chứa căn cứ cho câu trả lời.
 
@@ -123,11 +123,11 @@ Kiểm chứng khả năng tìm đúng đoạn và đúng trang trước khi đ�
 
 | **Ngày** | **Việc của người triển khai chính**                                                                                     |
 | -------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 30/11    | Nạp PDF có lớp văn bản bằng API quản trị. Đọc theo trang bằng `PagePdfDocumentReader`, chia đoạn với mục tiêu 500 token và chồng lấn 100 token, rồi đối chiếu đoạn và số trang với bản gốc. |
+| 30/11    | Chuẩn bị bộ PDF demo. Đọc theo trang bằng `PagePdfDocumentReader`, chia đoạn với mục tiêu 500 token và chồng lấn 100 token, rồi đối chiếu đoạn và số trang với bản gốc. |
 | 01/12    | Tạo embedding qua Spring AI. Lưu vào `rag_chunks` và truy xuất tối đa 5 đoạn từ tài liệu đang hoạt động qua JDBC/pgvector. Thử với câu hỏi đã biết đáp án và nguồn. |
 | 02/12    | Dùng adapter Spring AI để gửi câu hỏi và các đoạn truy xuất cho OpenAI. Nhận câu trả lời kèm mã đoạn nguồn theo cấu trúc cố định. Backend xác minh mã thuộc tập đã truy xuất và báo thiếu căn cứ khi cần. |
-| 03/12    | Làm màn hình chat, lưu hội thoại và hiển thị tên tài liệu cùng số trang. Hoàn thiện thao tác kích hoạt và thu hồi PDF.  |
-| 04/12    | Thử câu có đáp án, câu thiếu căn cứ, câu dựa trên tài liệu vừa thu hồi và trường hợp dịch vụ hết thời gian chờ 30 giây. |
+| 03/12    | Làm màn hình chat, lưu hội thoại và dẫn từ trích dẫn đến đúng trang PDF. |
+| 04/12    | Thử câu có đáp án, câu thiếu căn cứ, kho rỗng và trường hợp dịch vụ hết thời gian chờ 30 giây. |
 
 ## Phần bàn giao của hai thành viên
 
@@ -187,10 +187,10 @@ Dành tuần này cho độ ổn định. Chỉ mở rộng khi luồng P0 và P
 
 | **Ngày** | **Việc của người triển khai chính**                                                                                                                                          |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 14/12    | Đối chiếu FR01–FR19 với bản chạy được. Ghi rõ mục đã làm, làm một phần và còn thiếu. Kiểm tra yêu cầu bắt buộc của giảng viên.                                               |
+| 14/12    | Đối chiếu FR01–FR19 với bản chạy được. Ghi rõ phần ngoài phạm vi và trạng thái thực tế của từng phần đã chọn. Kiểm tra yêu cầu bắt buộc của giảng viên. |
 | 15–16/12 | Sửa lỗi luồng chính. Xét nhật ký nếu P0/P1 đã ổn định. |
-| 17/12 | Kiểm tra truy cập chéo tài khoản, thu hồi tài liệu, mã món sai, timeout và kết quả AI đến muộn. |
-| 18/12    | Chốt code, migration, dữ liệu mẫu, .env.example, README và danh sách giới hạn. Cài thử trên máy thứ hai.                                                                     |
+| 17/12 | Kiểm tra truy cập chéo tài khoản, trích dẫn mở đúng trang, mã món sai, timeout và kết quả AI đến muộn. |
+| 18/12    | Chốt code, migration, dữ liệu mẫu, .env.example, README và danh sách giới hạn. Cài thử trên máy thứ hai và kiểm tra kho RAG trước khi chạy luồng người dùng. |
 
 ## Phần bàn giao của hai thành viên
 
@@ -208,7 +208,7 @@ Nghiệm thu lại các story đã chọn và điền kết quả đo thực t�
 
 ## User Story và tiêu chí nghiệm thu
 
-**Nghiệm thu US01–US10 theo phạm vi đã chốt** Là người dùng, tôi muốn thực hiện trọn luồng demo trên bản bàn giao và nhận thông báo rõ khi tác vụ thất bại.
+**Nghiệm thu US01–US09 theo phạm vi đã chốt.** Người dùng thực hiện trọn luồng demo và nhận thông báo rõ khi tác vụ thất bại. Ghi riêng trạng thái US10 nếu nhóm triển khai nhật ký.
 
 **Nghiệm thu.** Chạy được luồng hồ sơ, gợi ý một ngày, xem lại và Chatbot có nguồn trên máy demo. Lưu kết quả ca lỗi và trạng thái thực tế của từng story.
 
@@ -219,7 +219,7 @@ Nghiệm thu lại các story đã chọn và điền kết quả đo thực t�
 | 21/12 | Đánh giá trên 30 hồ sơ. Ghi tỷ lệ tạo gợi ý thành công và phân bố chênh lệch giữa kcal ước tính với kcal mục tiêu. |
 | 22/12    | Đánh giá 50 câu hỏi RAG bằng đáp án và trang tham chiếu. Đo P95 của Chatbot với 100 yêu cầu, 5 yêu cầu đồng thời. Đo riêng API thường với 20 người dùng đồng thời. |
 | 23/12    | Sửa lỗi ảnh hưởng kết quả và chạy lại các ca liên quan. Ghi model, môi trường, dữ liệu, số đo và giới hạn vào báo cáo.                                             |
-| 24/12    | Tổng duyệt trên máy bảo vệ. Chuẩn bị dữ liệu demo, bản sao database và video ngắn của lần chạy thành công.                                                         |
+| 24/12    | Tổng duyệt trên máy bảo vệ. Chuẩn bị dữ liệu demo, bản sao database kèm kho PDF và video ngắn của lần chạy thành công. |
 | 25/12    | Kiểm tra gói nộp, đường dẫn repo, README, báo cáo và bản trình diễn. Nộp phiên bản đã tổng duyệt.                                                                  |
 
 ## Phần bàn giao của hai thành viên
@@ -232,19 +232,19 @@ Bàn giao code, hướng dẫn chạy, dữ liệu mẫu, báo cáo, bảng th�
 
 **BACKLOG / PHẠM VI MỞ RỘNG**
 
-# User Story có thể dời sau mốc nộp
+# User Story ngoài phạm vi bàn giao
 
-TV1 rà soát các mục sau ngày 14/12. Nếu một mục là yêu cầu bắt buộc của giảng viên, nhóm điều chỉnh thứ tự ưu tiên và ghi rõ phần bị dời để giữ mốc chốt code 18/12.
+US11–US13 được giữ để truy vết thiết kế mở rộng. Các tiêu chí dưới đây áp dụng khi nhóm đưa những story này trở lại kế hoạch.
 
-**US11 · P2 · FR13, FR17** Là người dùng, tôi muốn gửi phản hồi, chọn nội dung hội thoại chia sẻ với quản trị viên và theo dõi việc xử lý.
+**US11 · FR13, FR17** Là người dùng, tôi muốn gửi phản hồi, chọn nội dung hội thoại chia sẻ với quản trị viên và theo dõi việc xử lý.
 
 **Nghiệm thu.** Admin chỉ xem được bản chụp đã chia sẻ. Người dùng thấy trạng thái và có thể thu hồi quyền xem. Hệ thống ghi nhật ký truy cập.
 
-**US12 · P2 · FR14, FR19** Là người dùng, tôi muốn biết dữ liệu nào được gửi tới AI và yêu cầu xóa tài khoản. Là quản trị viên, tôi muốn khóa hoặc mở khóa tài khoản.
+**US12 · FR14, FR19** Là người dùng, tôi muốn biết dữ liệu nào được gửi tới AI và yêu cầu xóa tài khoản. Là quản trị viên, tôi muốn khóa hoặc mở khóa tài khoản.
 
 **Nghiệm thu.** Màn hình nêu phạm vi dữ liệu gửi đi và tiếp nhận yêu cầu xóa. Khi tài khoản bị khóa, phiên đang mở bị chặn ở lần gọi API tiếp theo.
 
-**US13 · P2 · FR18** Là quản trị viên, tôi muốn xem trạng thái tác vụ tạo thực đơn và xử lý PDF để biết lỗi xảy ra ở bước nào.
+**US13 · FR18** Là quản trị viên, tôi muốn xem trạng thái tác vụ tạo thực đơn và xử lý PDF để biết lỗi xảy ra ở bước nào.
 
 **Nghiệm thu.** Thấy mã tác vụ, bước lỗi, thời gian và trạng thái. Thử một PDF lỗi và một tác vụ hết hạn. Thống kê không lộ hồ sơ hoặc hội thoại riêng tư.
 
@@ -254,5 +254,5 @@ TV1 rà soát các mục sau ngày 14/12. Nếu một mục là yêu cầu bắt
 | ----------- | ---------------------------------------------------------------------------------------------------------------- |
 | US01        | Đăng ký và đổi mật khẩu nếu bản demo ban đầu mới có đăng nhập, đăng xuất và tài khoản mẫu.                       |
 | US03        | Giao diện quản trị đầy đủ để thêm, sửa và ngừng sử dụng thực phẩm, công thức.                                    |
-| US05 / US07 | Quản lý thay phiên bản tài liệu và thao tác xóa hội thoại nếu mới hoàn thành luồng nạp, duyệt, hỏi và xem nguồn. |
+| US05 / US07 | Giao diện quản lý tài liệu, thay phiên bản tài liệu và thao tác xóa hội thoại. |
 | US08 / US10 | Ghi phần xem lại gợi ý đã làm và trạng thái nhật ký. Thực đơn tuần và lịch sử phiên bản nằm ngoài phạm vi bàn giao. |

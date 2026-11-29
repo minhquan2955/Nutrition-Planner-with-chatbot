@@ -1,15 +1,21 @@
 # Phase 3 · Chatbot RAG có nguồn
 
-US05 cung cấp màn hình quản trị nạp, duyệt, kích hoạt và thu hồi PDF. US07 cung cấp hỏi đáp tiếng Việt, hội thoại riêng theo tài khoản và trích dẫn mở đúng trang PDF. Xem [thiết kế đã duyệt](superpowers/specs/2026-11-25-phase-3-rag-design.md).
+US05 là điều kiện chuẩn bị bộ PDF đã duyệt và nạp sẵn cho US07. US07 cung cấp hỏi đáp tiếng Việt, hội thoại riêng theo tài khoản và trích dẫn mở đúng trang PDF. Giao diện nạp, duyệt, kích hoạt và thu hồi PDF đã được triển khai và dùng để chuẩn bị kho trước buổi demo. Phạm vi nghiệm thu áp dụng theo [kế hoạch hiện hành](Ke_hoach_TTCS_6_phase_va_User_Story.md#phạm-vi-ưu-tiên). Xem [thiết kế triển khai Phase 3](superpowers/specs/2026-11-25-phase-3-rag-design.md) để đối chiếu mã hiện có.
 
-## Nạp kho demo
+## Chuẩn bị kho trước demo
+
+Docker Compose khởi động dịch vụ. Kho trên môi trường mới cần được chuẩn bị riêng trước khi demo. Nếu đã có bản sao kho được duyệt, khôi phục cả PostgreSQL và kho tệp PDF tương ứng theo [hướng dẫn sao lưu và khôi phục](../README.md#sao-lưu-và-khôi-phục-thử). Nếu cần tạo kho mới, nhóm dùng chức năng hiện có theo các bước sau.
 
 1. Cấu hình `OPENAI_API_KEY`, `OPENAI_MODEL` hỗ trợ JSON Schema và `OPENAI_EMBEDDING_MODEL=text-embedding-3-small` ở backend. Vector dùng 1.536 chiều. Khởi động ứng dụng rồi đăng nhập Admin và mở **Tài liệu RAG**.
 2. Nạp [Bảng thành phần thực phẩm Việt Nam (2007)](corpus/bangthanhphanthucphamVN.pdf). Nhập đơn vị **Bộ Y tế · Viện Dinh dưỡng**, năm và phiên bản **2007**, trang **14,26**. Mở mục **Bản chép đối chiếu** và dán [JSON chép lại các hàng đã đối chiếu](corpus/phase3-transcriptions.json) vào ô **Bản chép theo trang**. Giữ nguyên tệp PDF gốc.
 3. Nạp [FDA Food Allergies: What You Need to Know](fixtures/fda-food-allergies-2024.pdf). Nhập tổ chức **FDA**, năm và phiên bản **2024**, [URL nguồn](https://www.fda.gov/media/180903/download) và trang **1-2**.
-4. Khi tài liệu chuyển sang **Chờ duyệt**, mở từng trang đích từ đoạn trích. Đối chiếu câu chữ hoặc giá trị và đơn vị rồi chọn **Kích hoạt**. Hỏi các câu bên dưới từ một tài khoản người dùng. Thử thu hồi một nguồn, hỏi lại và kiểm tra lịch sử.
+4. Khi tài liệu chuyển sang **Chờ duyệt**, mở từng trang đích từ đoạn trích. Đối chiếu câu chữ hoặc giá trị và đơn vị rồi chọn **Kích hoạt**.
 
 Sách Việt Nam có 567 trang vật lý. Trình đọc tự động mở được tệp và xác định đúng trang nhưng một số nhãn tiếng Việt lỗi mã chữ và văn bản của hai cột dính vào nhau. Hai bản chép ghi lại những giá trị đã kiểm tra trên trang PDF 14 và 26, tương ứng trang in 1 và 13. Excel trong corpus là nguồn tham khảo công thức Phase 2. Bộ demo trên gồm hai tài liệu. Mục tiêu 10 nguồn xác minh được theo dõi trong đánh giá corpus.
+
+## Nghiệm thu từ tài khoản người dùng
+
+Sau khi chuẩn bị hoặc khôi phục kho, đăng nhập bằng tài khoản người dùng. Hỏi các câu bên dưới trong **Chatbot**, đối chiếu nội dung trả lời và mở trích dẫn để kiểm tra đúng tài liệu, phiên bản và trang PDF. Với câu thiếu căn cứ, kiểm tra thông báo tương ứng.
 
 | Câu hỏi đối chiếu | Căn cứ dự kiến |
 | --- | --- |
@@ -20,6 +26,8 @@ Sách Việt Nam có 567 trang vật lý. Trình đọc tự động mở đư�
 | Kho này có đủ căn cứ xác định lượng iốt của món canh do mình nấu không? | Báo thiếu căn cứ. |
 
 ## API và vận hành
+
+Các endpoint quản trị dưới đây phục vụ chuẩn bị kho và bảo trì nội bộ.
 
 | Endpoint | Hành vi |
 | --- | --- |

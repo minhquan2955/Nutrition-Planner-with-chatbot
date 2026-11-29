@@ -1,6 +1,8 @@
 # NutriPlan — Nutrition Planner with Chatbot
 
-Đồ án nhóm 9 về tư vấn dinh dưỡng cá nhân hóa. Phase 1 cung cấp **tài khoản, hồ sơ và chỉ số**. Phase 2 bổ sung **danh mục món mẫu và gợi ý thực đơn một ngày**. Phase 3 bổ sung **Chatbot có trích dẫn và quản trị nguồn PDF**.
+Đồ án nhóm 9 về tư vấn dinh dưỡng cá nhân hóa. Phase 1 cung cấp **tài khoản, hồ sơ và chỉ số**. Phase 2 bổ sung **danh mục món mẫu và gợi ý thực đơn một ngày**. Phase 3 bổ sung **Chatbot có trích dẫn từ bộ PDF đã duyệt và nạp sẵn**.
+
+Demo và nghiệm thu tập trung vào luồng người dùng theo [phạm vi bàn giao](docs/AGENTS.md#5-lịch-và-mức-ưu-tiên). Các chức năng Admin hiện có phục vụ chuẩn bị kho RAG và bảo trì.
 
 ## Chạy bằng Docker (khuyến nghị)
 
@@ -20,7 +22,7 @@ Khi `DEMO_ENABLED=true`, backend tạo tài khoản mẫu nếu chưa có:
 | USER | user@example.test | DemoUser123! |
 | ADMIN | admin@example.test | DemoAdmin123! |
 
-Mật khẩu mẫu chỉ phục vụ demo cục bộ; đổi trong `.env` trước khi chạy lần đầu. Khi đổi biến môi trường sau khi tài khoản đã tồn tại, mật khẩu DB không bị ghi đè. Tài khoản mới đăng ký luôn có role USER. Phase 1 chưa có dashboard quản trị; ADMIN không được duyệt hồ sơ người khác.
+Đổi mật khẩu mẫu trong `.env` trước khi chạy lần đầu. Khi đổi biến môi trường sau khi tài khoản đã tồn tại, mật khẩu DB không bị ghi đè. Tài khoản mới đăng ký có role USER. Dùng tài khoản USER để demo và tài khoản ADMIN khi cần chuẩn bị kho RAG.
 
 `docker compose stop` dừng ứng dụng và giữ dữ liệu. **Không dùng `down -v` nếu muốn giữ database.** Khi chạy qua HTTPS, đặt `COOKIE_SECURE=true`; cấu hình reverse proxy TLS tại môi trường triển khai.
 
@@ -51,7 +53,7 @@ Trên Linux/macOS: dùng `./mvnw` thay cho `./mvnw.cmd` (`chmod +x backend/mvnw`
 
 ## Chatbot RAG
 
-Backend dùng thêm `OPENAI_EMBEDDING_MODEL`, mặc định `text-embedding-3-small` với 1.536 chiều. Đăng nhập Admin để nạp và duyệt PDF trong **Tài liệu RAG**. Người dùng hỏi trong **Chatbot** và mở đúng trang từ trích dẫn. Xem [các bước nạp corpus và câu hỏi nghiệm thu](docs/PHASE3.md).
+Backend dùng thêm `OPENAI_EMBEDDING_MODEL`, mặc định `text-embedding-3-small` với 1.536 chiều. Chuẩn bị bộ PDF trước buổi demo bằng cách khôi phục database và kho PDF tương ứng hoặc nạp bộ nguồn mẫu theo [hướng dẫn Phase 3](docs/PHASE3.md#chuẩn-bị-kho-trước-demo). Sau đó, dùng tài khoản USER hỏi trong **Chatbot** và mở đúng trang PDF từ trích dẫn.
 
 ## Kiểm thử
 

@@ -5,7 +5,7 @@
 ## 1. Cách dùng file này
 
 - Đọc hết file trước khi sửa code.
-- Khi các nguồn mâu thuẫn, ưu tiên: (1) yêu cầu của người dùng trong phiên làm việc, (2) file này, (3) `docs/PLAN.md` (đặc tả), (4) `docs/DB_TABLES.md` (thiết kế 30 bảng), (5) `docs/Ke_hoach_TTCS_6_phase_va_User_Story.md` (lịch và user story).
+- Khi các nguồn mâu thuẫn, ưu tiên theo thứ tự (1) yêu cầu của người dùng trong phiên làm việc, (2) file này, (3) [đặc tả gốc](PLAN%20%281%29.md), (4) [thiết kế 30 bảng](Danh_sach_30_bang_CSDL.md), (5) [lịch và user story](Ke_hoach_TTCS_6_phase_va_User_Story.md).
 - Gặp mâu thuẫn hoặc thiếu thông tin: xem mục 15. Không tự quyết; hỏi và ghi lại.
 - Không đánh dấu một chức năng là "đã làm" nếu chưa chạy và chưa có test.
 
@@ -25,7 +25,7 @@ Gợi ý dựa trên kcal mục tiêu ước tính và mục tiêu dinh dưỡng
 | ------ | ----------------------- | ---------------------------------------------------------------------------------------------- |
 | ACT-01 | Khách                   | Chưa xác thực, không phải role lưu trong DB                                                    |
 | ACT-02 | Người dùng (`USER`)     | Quản lý dữ liệu của mình                                                                       |
-| ACT-03 | Quản trị viên (`ADMIN`) | Tài khoản, danh mục, tài liệu RAG, phản hồi, vận hành                                          |
+| ACT-03 | Quản trị viên (`ADMIN`) | Vai trò kỹ thuật hiện có để chuẩn bị kho RAG trước demo. Ngoài luồng bàn giao. |
 | ACT-04 | OpenAI                  | Chỉ embedding và sinh nội dung theo yêu cầu của Backend. Không truy cập DB, không đổi thực đơn |
 
 Chatbot, bộ kiểm tra thực đơn và PostgreSQL là thành phần bên trong, không phải tác nhân. Không thêm vai trò chuyên gia dinh dưỡng.
@@ -36,7 +36,7 @@ Ba tầng, **một Backend chia module**. Không tách nhiều dịch vụ độ
 
 | Tầng           | Công nghệ                                                                       |
 | -------------- | ------------------------------------------------------------------------------- |
-| Presentation   | Next.js, TypeScript, Tailwind CSS. Giao diện User và Admin                      |
+| Presentation   | Next.js, TypeScript, Tailwind CSS. Giao diện bàn giao phục vụ người dùng. |
 | Logic          | Java, Spring Boot, RESTful API, Spring Security (session phía server)           |
 | Data           | PostgreSQL + pgvector. PDF lưu ở vùng không truy cập công khai                  |
 | Tích hợp ngoài (Phase 2–3) | Spring AI 1.1.x trong adapter OpenAI của Spring Boot. Khóa API, model sinh và model embedding lấy từ biến môi trường |
@@ -64,13 +64,13 @@ Mốc: demo toàn luồng **11/12**, chốt code **18/12**, nộp **25/12/2026**
 | 5     | 14–18/12    | Chốt phạm vi, kiểm tra lỗi, cài thử trên máy thứ hai |
 | 6     | 21–25/12    | Đo thực nghiệm, tổng duyệt, báo cáo, nộp             |
 
-**P0:** tài khoản, hồ sơ, chỉ số, dữ liệu món cần thiết, thực đơn 1 ngày, nạp và duyệt PDF, hỏi đáp có trích dẫn.
+**P0:** tài khoản, hồ sơ, chỉ số, dữ liệu món cần thiết, thực đơn một ngày, bộ PDF đã duyệt và nạp sẵn, hỏi đáp có trích dẫn.
 **P1:** xem lại gợi ý đã lưu và hỏi Chatbot về nội dung gợi ý.
-**P2:** nhật ký tiến trình, phản hồi, quản trị mở rộng. Thực đơn tuần, áp dụng hoặc chỉnh sửa gợi ý và lịch sử phiên bản để ngoài phạm vi bàn giao.
+**P2:** nhật ký tiến trình, chỉ xem xét khi P0 và P1 chạy trọn vẹn.
 
-Chỉ làm P2 khi P0 và P1 chạy trọn vẹn. Luồng demo/bảo vệ đi từ đăng nhập, hồ sơ và gợi ý một ngày đến hỏi Chatbot, xem nguồn và mở lại gợi ý đã lưu.
+**Ngoài demo và nghiệm thu:** dashboard Admin, giao diện nạp/duyệt/kích hoạt/thu hồi PDF, CRUD danh mục, xử lý phản hồi, quản lý tài khoản và giám sát tác vụ. Giữ mã và phân quyền Admin hiện có để chuẩn bị dữ liệu hoặc bảo trì. Thực đơn tuần, áp dụng hoặc chỉnh sửa gợi ý và lịch sử phiên bản cũng nằm ngoài phạm vi bàn giao.
 
-User story gồm US01 đăng nhập, US02 hồ sơ, US03 danh mục (dữ liệu mẫu P0, CRUD đầy đủ P2), US04 chỉ số, US05 nạp và duyệt PDF, US06 gợi ý một ngày, US07 hỏi đáp có nguồn, US08 xem lại gợi ý đã lưu (P1), US09 giải thích gợi ý (P1), US10 nhật ký (P2), US11 phản hồi (P2), US12 quyền riêng tư và khóa tài khoản (P2), US13 theo dõi vận hành (P2).
+Luồng demo/bảo vệ đi từ đăng nhập, hồ sơ và gợi ý một ngày đến hỏi Chatbot, mở đúng trang PDF và xem lại gợi ý đã lưu. Xem tiêu chí từng story trong [kế hoạch 6 phase](Ke_hoach_TTCS_6_phase_va_User_Story.md). US05 là điều kiện chuẩn bị kho RAG cho US07.
 
 ## 6. Hồ sơ và công thức tính
 
@@ -116,13 +116,12 @@ Backend kiểm tra cấu trúc một ngày, mã món đang dùng và khẩu ph�
 
 ## 9. RAG và Chatbot
 
-**Nạp tài liệu:**
+**Chuẩn bị kho trước demo**
 
 - PDF có lớp văn bản, tối đa 20 MB. PDF scan: báo rõ là không đọc được.
 - Lưu tên, tổ chức/tác giả, năm, URL (nếu có), phiên bản, checksum.
 - Tách theo trang và đoạn: khởi điểm 500 token/đoạn, chồng lấn 100 token.
-- Tạo embedding, lưu pgvector. Admin xem kết quả rồi mới kích hoạt.
-- Tài liệu bị thu hồi không dùng cho câu trả lời mới (hiệu lực từ lượt hỏi mới). Lịch sử giữ dấu vết nguồn đã dùng.
+- Tạo embedding và lưu vào pgvector. Đối chiếu đoạn với bản gốc trước khi đưa nguồn vào kho demo. Xem [hướng dẫn chuẩn bị và xác minh kho](PHASE3.md).
 
 **Trả lời:**
 
@@ -141,6 +140,7 @@ Backend kiểm tra cấu trúc một ngày, mã món đang dùng và khẩu ph�
 
 - Backend kiểm tra vai trò và chủ sở hữu ở mọi API dữ liệu riêng. Client không được gửi `userId` để quyết định chủ sở hữu.
 - Admin không xem mật khẩu, không duyệt tự do hồ sơ sức khỏe hoặc hội thoại.
+- Các quy tắc phản hồi, xóa và khóa tài khoản dưới đây thuộc thiết kế mở rộng.
 - Phản hồi: người dùng xem trước và chọn chia sẻ bản chụp hồ sơ + tin nhắn liên quan. Admin chỉ đọc bản chụp đó. Mỗi lần đọc ghi `audit_logs` (người truy cập, thời gian, mục đích, đối tượng).
 - Thu hồi chia sẻ (`revoked_at`) chặn mọi lần đọc sau đó.
 - Xóa tài khoản: xóa hoặc ẩn danh dữ liệu cá nhân trong ứng dụng. Log kỹ thuật còn lại không chứa hồ sơ hay nội dung hội thoại.
@@ -160,13 +160,13 @@ Tiền tố `/api/v1`, tài liệu hóa bằng OpenAPI.
 | `/meal-plans/*`              | Xem lại gợi ý một ngày đã lưu               |
 | `/progress/*`                | Nhật ký và tổng hợp                         |
 | `/conversations/*`           | Hội thoại, tin nhắn, nguồn                  |
-| `/feedback/*`                | Phản hồi, chia sẻ, thu hồi                  |
-| `/admin/*`                   | Danh mục, tài liệu, tài khoản, phản hồi     |
+| `/feedback/*`                | Phản hồi, chia sẻ, thu hồi (thiết kế mở rộng) |
+| `/admin/rag-documents/*`     | Chuẩn bị kho RAG trước demo |
 
 - Tạo thực đơn trả `202` kèm `jobId`.
 - Trạng thái tác vụ: `QUEUED`, `RUNNING`, `SUCCEEDED`, `FAILED`, `TIMED_OUT`. Chỉ `SUCCEEDED` trả `mealPlanId`.
 - Lỗi dùng cấu trúc chung: `code`, `message`, `fieldErrors`, `traceId`.
-- Màn hình bàn giao gồm giới thiệu/xác thực, hồ sơ, tổng quan chỉ số, danh mục món mẫu, tạo và xem lại gợi ý một ngày, Chatbot có nguồn và quản trị tài liệu RAG. Các màn hình P2 theo phạm vi tại mục 5.
+- Màn hình bàn giao gồm giới thiệu/xác thực, hồ sơ, tổng quan chỉ số, danh mục món mẫu, tạo và xem lại gợi ý một ngày, Chatbot có nguồn.
 - Giao diện hoạt động ở 360, 768, 1440 px; dùng được bằng bàn phím; có trạng thái tải/rỗng/lỗi.
 
 ## 12. Cơ sở dữ liệu (30 bảng, PostgreSQL)
@@ -236,7 +236,7 @@ Xem [thiết kế CSDL gốc](Danh_sach_30_bang_CSDL.md). Danh sách 30 bảng m
 ## 14. Kiểm thử
 
 - Test tự động dùng **AI giả lập** để tái lập lỗi. Đánh giá thực nghiệm chạy riêng với OpenAI thật.
-- Ca bắt buộc gồm xác thực và phân quyền, truy cập chéo tài khoản, hồ sơ thiếu hoặc ngoài phạm vi, đối chiếu chỉ số tính tay, gợi ý một ngày, kiểm tra đầu ra AI, tài liệu scan hoặc thu hồi, kho RAG rỗng, trích dẫn giả, prompt injection, timeout, kết quả đến muộn, responsive, hiệu năng và khôi phục sao lưu. Đối chiếu mã TC gốc theo phần chức năng được chọn.
+- Ca bắt buộc gồm xác thực và phân quyền, truy cập chéo tài khoản, hồ sơ thiếu hoặc ngoài phạm vi, đối chiếu chỉ số tính tay, gợi ý một ngày, kiểm tra đầu ra AI, mở đúng trang PDF từ kho nạp sẵn, kho RAG rỗng, trích dẫn giả, prompt injection, timeout, kết quả đến muộn, responsive, hiệu năng và khôi phục sao lưu. Đối chiếu mã TC gốc theo phần chức năng được chọn.
 - Với gợi ý, thử đầu ra hợp lệ, mã món sai, khẩu phần sai, AI từ chối và đối chiếu tổng kcal ước tính với phép tính tay. Kiểm tra dữ liệu gửi AI chỉ chứa các trường cần cho gợi ý.
 - Đánh giá thực: 30 hồ sơ mẫu; 50 câu hỏi RAG (có đáp án, thiếu nguồn, ngoài phạm vi, cố tác động quy tắc); 100 yêu cầu đo thời gian. Công bố model, cấu hình, số đồng thời, phân bố độ trễ.
 - Đo tỷ lệ tạo gợi ý thành công trên tổng tác vụ và phân bố chênh lệch giữa kcal ước tính của gợi ý với kcal mục tiêu.
@@ -245,7 +245,7 @@ Xem [thiết kế CSDL gốc](Danh_sach_30_bang_CSDL.md). Danh sách 30 bảng m
 ## 15. Chưa chốt (hỏi trước khi làm)
 
 1. **Lớp AI — đã chốt:** dùng Spring AI trong adapter OpenAI của backend Spring Boot theo kiến trúc ở mục 4. Các mốc tích hợp nằm trong [kế hoạch 6 phase](Ke_hoach_TTCS_6_phase_va_User_Story.md).
-2. **Phạm vi bàn giao — đã chốt:** gợi ý một ngày theo kcal và đặc điểm hồ sơ, cùng Chatbot RAG có trích dẫn. Dùng mục 5 để xác định phần thực hiện của các FR trong đặc tả gốc.
+2. **Phạm vi bàn giao — cập nhật ngày 29/11/2026:** demo và nghiệm thu luồng người dùng với bộ PDF nạp sẵn theo mục 5. Giữ mã Admin hiện có phục vụ chuẩn bị kho và bảo trì.
 3. **FR-01 — đã chốt ngày 16/11/2026:** người dùng yêu cầu đăng ký và đổi mật khẩu ngay Phase 1, ngoài đăng nhập/đăng xuất và 2 tài khoản mẫu.
 4. **Model embedding Phase 3 — đã chốt:** `text-embedding-3-small`, 1.536 chiều. Xem [cách nạp nguồn và lập lại chỉ mục](PHASE3.md).
 5. **Công cụ migration — đã chốt:** Flyway SQL, build bằng Maven Wrapper, Java 21.
