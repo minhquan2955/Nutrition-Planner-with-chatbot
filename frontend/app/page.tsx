@@ -1,14 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api, ApiError, type Account, type ProfileView } from "../lib/api";
-import { AuthForm, Dashboard, Notice, PasswordForm, ProfileForm } from "./components";
+import { AuthForm, Brand, Icon, MetricsDetails, Notice, PasswordForm, ProfileForm } from "./components";
 import { ChatScreen } from "./chat";
+import { Dashboard } from "./dashboard";
 import { MealPlanScreen } from "./meal-plan";
+import { Catalog } from "./catalog";
 import { RagDocumentsScreen } from "./rag-documents";
 
 const navigation = [
-  ["dashboard", "◫", "Tổng quan"], ["profile", "◉", "Hồ sơ"], ["meals", "≡", "Thực đơn"],
-  ["chat", "◌", "Chatbot"], ["password", "⌑", "Mật khẩu"], ["documents", "□", "Tài liệu RAG"],
+  ["dashboard", "home", "Tổng quan"], ["catalog", "search", "Tra cứu"], ["chat", "smart_toy", "Chatbot"],
+  ["meals", "restaurant_menu", "Thực đơn"], ["metrics", "monitoring", "Chỉ số"], ["profile", "person", "Hồ sơ"],
+  ["password", "lock", "Mật khẩu"], ["documents", "picture_as_pdf", "Tài liệu RAG"],
 ] as const;
 type Screen = typeof navigation[number][0];
 
@@ -22,6 +25,8 @@ export default function Page() {
   const [profile, setProfile] = useState<ProfileView | null>(null);
   const [screen, setScreen] = useState<Screen>("dashboard");
   const [loading, setLoading] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [chatDraft, setChatDraft] = useState("");
   const [error, setError] = useState<unknown>(null);
   const [notice, setNotice] = useState("");
   useEffect(() => {
@@ -52,26 +57,81 @@ export default function Page() {
     const p = await loadProfile();
     setAccount(user); setScreen(p ? "dashboard" : "profile"); setError(null); setNotice("");
   }
-  function signedOut(message = "") { setAccount(null); setProfile(null); setError(null); setNotice(message); }
+  function signedOut(message = "") { setMenuOpen(false); setAccount(null); setProfile(null); setError(null); setNotice(message); }
   async function logout() {
     try { await api("/auth/logout", "POST"); signedOut("Bạn đã đăng xuất."); }
     catch (e) { if (e instanceof ApiError && e.status === 401) signedOut("Phiên đã hết hạn. Vui lòng đăng nhập lại."); else setError(e); }
   }
-  const brand = <div className="brand"><span className="brand-icon" aria-hidden="true">↗</span><span>Nutri<span className="brand-light">Plan</span></span></div>;
-  if (loading) return <main className="loading" role="status">{brand}<p>Đang tải hồ sơ của bạn…</p></main>;
-  if (!account) return <main className="auth-layout"><section className="intro">{brand}<div className="intro-copy"><span className="eyebrow">DINH DƯỠNG, THEO CÁCH CỦA BẠN</span><h2>Hiểu cơ thể.<br />Chọn điều<br /><span>phù hợp.</span></h2><p>Mỗi người có một điểm bắt đầu khác nhau.<br />Hành trình của bạn bắt đầu từ một hồ sơ.</p><div className="intro-steps"><span>01 <b>Hồ sơ</b></span><i /><span>02 <b>Chỉ số</b></span><i /><span>03 <b>Mục tiêu</b></span></div></div><div className="intro-footer"><span className="small-dot" /> Dành cho người trưởng thành khỏe mạnh</div></section><section className="auth-area"><Notice error={error} /><AuthForm onLogin={login} notice={notice} /><footer>Đồ án nhóm 9 · Giai đoạn 3</footer></section></main>;
-  return <div className="app-layout"><a className="skip-link" href="#content">Đến nội dung chính</a><aside className="sidebar">{brand}<div className="workspace-label">KHÔNG GIAN CỦA BẠN</div><nav aria-label="Điều hướng chính">{navigation.filter(([id]) => id !== "documents" || account.role === "ADMIN")
-    .map(([id, icon, label]) => <button key={id} className={screen === id ? "nav-item active" : "nav-item"} aria-current={screen === id ? "page" : undefined} onClick={() => { setScreen(id); setError(null); setNotice(""); }}><span aria-hidden="true">{icon}</span>{label}{screen === id && <i />}</button>)}</nav><div className="sidebar-note"><span aria-hidden="true">✳</span><strong>Từng bước, mỗi ngày.</strong><p>Bắt đầu từ việc hiểu cơ thể và thói quen của chính mình.</p></div><div className="sidebar-footer">ĐỒ ÁN NHÓM 9 <span>PHASE 03</span></div></aside>
-    <div className="main-layout"><header className="topbar"><span className="breadcrumb">{screen === "documents" ? "Quản trị" : "Cá nhân"} <span>/</span> {screen === "password" ? "Bảo mật" : navigation.find(([id]) => id === screen)?.[2]}</span><div className="account"><span className="avatar" aria-hidden="true">{account.displayName.slice(0, 1).toUpperCase()}</span><div><strong>{account.displayName}</strong><small>{account.role === "ADMIN" ? "Quản trị viên" : "Tài khoản cá nhân"}</small></div><button className="text-button logout" onClick={logout}>Đăng xuất</button></div></header>
+  function navigate(next: Screen) {
+    if (next === "chat") setChatDraft("");
+    setScreen(next);
+    setError(null);
+    setNotice("");
+    setMenuOpen(false);
+    window.scrollTo({ top: 0 });
+  }
+  function openChat(draft: string) {
+    navigate("chat");
+    setChatDraft(draft);
+  }
+  if (loading) return <main className="loading" role="status"><Brand /><p>Đang tải hồ sơ của bạn…</p></main>;
+  if (!account) return <AuthForm onLogin={login} notice={notice} loadError={error} />;
+
+  return <div className="app-layout">
+    <a className="skip-link" href="#content">Đến nội dung chính</a>
+    <aside className="sidebar" onKeyDown={event => {
+      if (event.key === "Escape" && menuOpen) {
+        setMenuOpen(false);
+        document.getElementById("menu-toggle")?.focus();
+      }
+    }}>
+      <div className="sidebar-heading">
+        <Brand />
+        <button id="menu-toggle" type="button" className="secondary menu-toggle" aria-expanded={menuOpen}
+          aria-controls="main-navigation" onClick={() => setMenuOpen(open => !open)}><Icon name="menu" /> Điều hướng</button>
+      </div>
+      <nav id="main-navigation" className={menuOpen ? "menu-open" : ""} aria-label="Điều hướng chính">
+        {navigation.filter(([id]) => id !== "documents" || account.role === "ADMIN")
+          .map(([id, icon, label]) => <button key={id} className={screen === id ? "nav-item active" : "nav-item"}
+            aria-current={screen === id ? "page" : undefined} onClick={() => navigate(id)}>
+            <Icon name={icon} />{label}
+          </button>)}
+        <button className="nav-item logout" onClick={logout}><Icon name="logout" />Đăng xuất</button>
+      </nav>
+    </aside>
+    <div className={screen === "dashboard" ? "main-layout overview-layout" : "main-layout"}>
+      <header className="topbar">
+        {screen === "dashboard" ? <div className="overview-heading">
+          <h1>Chào mừng trở lại với NutriPlan! <span aria-hidden="true">👋</span></h1>
+          <p>Lên kế hoạch dinh dưỡng cá nhân hóa cùng AI, phù hợp với mục tiêu và lối sống của bạn.</p>
+        </div> : <span className="breadcrumb">{navigation.find(([id]) => id === screen)?.[2]}</span>}
+        <div className="account">
+          <span className="avatar" aria-hidden="true">{account.displayName.slice(0, 1).toUpperCase()}</span>
+          <div><small>{account.role === "ADMIN" ? "Quản trị viên" : "Xin chào,"}</small><strong>{account.displayName}</strong></div>
+        </div>
+      </header>
+
       <main id="content" className="content"><Notice error={error} />{notice && <div className="notice" role="status">{notice}</div>}
-        {screen === "dashboard" && <Dashboard view={profile} edit={() => { setScreen("profile"); setNotice(""); }} />}
-        {screen === "profile" && <ProfileForm key={profile?.version || 0} current={profile}
+        {screen === "dashboard" && <Dashboard view={profile} edit={() => navigate("profile")}
+          openMeals={() => navigate("meals")} openChat={openChat}
+          openCatalog={() => navigate("catalog")} openMetrics={() => navigate("metrics")} />}
+        {screen === "catalog" && <Catalog openChat={openChat} />}
+        {screen === "metrics" && <>
+          <header className="page-heading"><div><h1>BMI &amp; TDEE</h1><p className="muted">Cập nhật thông số cơ thể để tính mức năng lượng và dinh dưỡng theo mục tiêu.</p></div></header>
+          <div className="metrics-layout">
+            <ProfileForm key={profile?.version || 0} current={profile} account={account} calculator
+              onSave={p => { setProfile(p); setNotice("Đã cập nhật chỉ số."); }}
+              onDelete={() => undefined} onReload={async () => { await loadProfile(); }} />
+            <MetricsDetails view={profile} openMeals={() => navigate("meals")} />
+          </div>
+        </>}
+        {screen === "profile" && <ProfileForm key={profile?.version || 0} current={profile} account={account}
           onSave={p => { setProfile(p); setScreen("dashboard"); setNotice("Đã lưu hồ sơ."); window.scrollTo({ top: 0, behavior: "smooth" }); }}
           onDelete={() => { setProfile(null); setNotice("Đã xóa hồ sơ hiện tại."); }}
           onReload={async () => { await loadProfile(); }} />}
         {screen === "meals" && <MealPlanScreen targetKcal={profile?.metrics?.targetKcal}
-          hasProfile={!!profile} editProfile={() => setScreen("profile")} />}
-        {screen === "chat" && <ChatScreen />}
+          hasProfile={!!profile} editProfile={() => navigate("profile")} openChat={openChat} />}
+        {screen === "chat" && <ChatScreen initialDraft={chatDraft} profile={profile} />}
         {screen === "documents" && account.role === "ADMIN" && <RagDocumentsScreen />}
         {screen === "password" && <PasswordForm onChanged={() => signedOut("Đã đổi mật khẩu và đăng xuất tất cả phiên. Vui lòng đăng nhập lại.")} />}
         <footer className="content-footer">NutriPlan · Thông tin tham khảo cho đồ án, không thay thế tư vấn chuyên môn.</footer>

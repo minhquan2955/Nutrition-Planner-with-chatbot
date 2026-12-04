@@ -47,6 +47,7 @@ test("US07 TC-11 TC-14 TC-15 retries a question and reopens the preserved source
 
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
+  await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
   await page.getByRole("button", { name: "Chatbot", exact: true }).click();
   await expect(page.getByRole("button", { name: "Tài liệu RAG" })).toHaveCount(0);
   await page.getByRole("textbox", { name: "Câu hỏi", exact: true }).fill("Gạo nếp cái có gì?");
@@ -61,6 +62,7 @@ test("US07 TC-11 TC-14 TC-15 retries a question and reopens the preserved source
 
   source.available = false;
   await page.reload();
+  await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
   await page.getByRole("button", { name: "Chatbot", exact: true }).click();
   await page.getByRole("button", { name: /Hội thoại mới/ }).click();
   await expect(page.getByText("Gạo nếp cái", { exact: true })).toBeVisible();
@@ -98,6 +100,7 @@ test("US05 TC-10 TC-15 uploads a PDF for review, activates it and revokes it", a
 
   await page.setViewportSize({ width: 768, height: 900 });
   await page.goto("/");
+  await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
   await page.getByRole("button", { name: "Tài liệu RAG" }).click();
   await page.getByLabel("Tiêu đề").fill("Bảng thành phần");
   await page.getByLabel("Đơn vị phát hành").fill("Viện Dinh dưỡng");

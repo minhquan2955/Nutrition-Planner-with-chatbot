@@ -11,37 +11,131 @@ export function Field({ name, label, errors, children, hint }: { name: string; l
   return <div className="field"><label htmlFor={name}>{label}</label>{children}{hint && <small id={`${name}-hint`}>{hint}</small>}
     {errors?.[name] && <span className="field-error" id={`${name}-error`}>{errors[name]}</span>}</div>;
 }
-export function AuthForm({ onLogin, notice }: { onLogin: (account: Account) => Promise<void>; notice: string }) {
-  const [mode, setMode] = useState<"login" | "register">("login");
+export function Brand() {
+  return <div className="brand"><span className="brand-icon" aria-hidden="true" />NutriPlan</div>;
+}
+
+export function Icon({ name }: { name: string }) {
+  return <span className="stitch-icon" aria-hidden="true">{name}</span>;
+}
+
+export function FoodPlaceholder() {
+  return <div className="food-placeholder" role="img" aria-label="Chưa có ảnh món ăn">
+    <Icon name="rice_bowl" /><span>Chưa có ảnh</span>
+  </div>;
+}
+
+function PasswordInput({ name, registering, invalid }: {
+  name: string;
+  registering: boolean;
+  invalid: { "aria-invalid": boolean; "aria-describedby": string | undefined };
+}) {
+  const [visible, setVisible] = useState(false);
+  return <div className="password-input">
+    <span className="auth-field-symbol lock-symbol" aria-hidden="true" />
+    <input {...invalid} id={name} name={name} type={visible ? "text" : "password"}
+      placeholder={name === "confirmPassword" ? "Nhập lại mật khẩu" : registering ? "Nhập mật khẩu" : "Mật khẩu"}
+      autoComplete={registering ? "new-password" : "current-password"} required
+      minLength={name === "password" && registering ? 12 : undefined} maxLength={72} />
+    {registering && <button type="button" className="text-button"
+      aria-label={name === "confirmPassword" ? "Hiện xác nhận mật khẩu" : "Hiện mật khẩu"}
+      aria-pressed={visible} onClick={() => setVisible(value => !value)}><span className="eye-symbol" aria-hidden="true" /></button>}
+  </div>;
+}
+
+export function AuthForm({ onLogin, notice, loadError }: {
+  onLogin: (account: Account) => Promise<void>;
+  notice: string;
+  loadError: unknown;
+}) {
+  const [registering, setRegistering] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const fields = error instanceof ApiError ? error.fieldErrors : {};
+  const [confirmationError, setConfirmationError] = useState("");
+  const fields: Record<string, string> = { ...(error instanceof ApiError ? error.fieldErrors : {}), confirmPassword: confirmationError };
+  const invalid = (name: keyof typeof fields, hint?: string) => ({
+    "aria-invalid": Boolean(fields[name]),
+    "aria-describedby": [hint, fields[name] ? name + "-error" : undefined].filter(Boolean).join(" ") || undefined,
+  });
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError(null);
+    event.preventDefault();
+    if (busy) return;
+    setError(null);
+    setConfirmationError("");
     const data = new FormData(event.currentTarget);
     const credentials = { email: String(data.get("email")), password: String(data.get("password")) };
+    if (registering && data.get("confirmPassword") !== credentials.password) {
+      setConfirmationError("Mật khẩu nhập lại chưa khớp.");
+      event.currentTarget.querySelector<HTMLInputElement>("#confirmPassword")?.focus();
+      return;
+    }
+    setBusy(true);
     try {
-      if (mode === "register") await api("/auth/register", "POST", { ...credentials, displayName: data.get("displayName") });
+      if (registering) {
+        await api("/auth/register", "POST", { ...credentials, displayName: data.get("displayName") });
+        setRegistering(false);
+      }
       await onLogin(await api<Account>("/auth/login", "POST", credentials));
     } catch (e) { setError(e); } finally { setBusy(false); }
   }
-  return <section className="auth-card"><div className="eyebrow">BẮT ĐẦU TỪ CHÍNH BẠN</div>
-    <h1>{mode === "login" ? "Chào mừng trở lại" : "Tạo tài khoản của bạn"}</h1>
-    <p className="muted">{mode === "login" ? "Đăng nhập để tiếp tục chăm sóc dinh dưỡng mỗi ngày." : "Một nơi riêng để hiểu thể trạng và lưu hồ sơ của bạn."}</p>
-    {notice && <div className="notice" role="status">{notice}</div>}<Notice error={error} />
-    <form onSubmit={submit}>
-      {mode === "register" && <Field name="displayName" label="Tên hiển thị" errors={fields}><input id="displayName" name="displayName" autoComplete="name" required maxLength={100} /></Field>}
-      <Field name="email" label="Email" errors={fields}><input id="email" name="email" type="email" autoComplete="email" required maxLength={255} placeholder="ban@example.com" /></Field>
-      <Field name="password" label="Mật khẩu" errors={fields} hint={mode === "register" ? "Ít nhất 12 ký tự, tối đa 72 byte UTF-8." : undefined}>
-        <input id="password" name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 12 : 1} maxLength={72} /></Field>
-      <button className="primary full" disabled={busy}>{busy ? "Đang xử lý…" : mode === "login" ? "Đăng nhập" : "Đăng ký"}<span aria-hidden="true">→</span></button>
-    </form>
-    <p className="auth-switch">{mode === "login" ? "Bạn chưa có tài khoản?" : "Bạn đã có tài khoản?"} <button className="text-button" onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(null); }} disabled={busy}>{mode === "login" ? "Tạo tài khoản" : "Đăng nhập"}</button></p>
-    <p className="privacy-note">Hồ sơ thuộc về bạn. Quản trị viên không được tự do xem dữ liệu sức khỏe cá nhân.</p>
-  </section>;
+
+  return <main className={registering ? "auth-layout auth-register" : "auth-layout"}>
+    <div className="auth-intro">{registering && <><Brand /><div className="auth-intro-copy">
+      <p className="auth-intro-title">Tạo tài khoản<br /> NutriPlan</p>
+      <p>Bắt đầu hành trình xây dựng thói quen ăn uống lành mạnh, phù hợp với bạn.</p>
+    </div></>}</div>
+    <div className="auth-area">
+      <section className="auth-card" aria-labelledby="auth-title">
+        <Brand />
+        <h1 id="auth-title">{registering ? "Đăng ký tài khoản" : "Đăng nhập"}</h1>
+        {registering && <p className="signup-description">Tạo tài khoản để sử dụng các tính năng tư vấn dinh dưỡng cá nhân hóa của NutriPlan.</p>}
+        {notice && <div className="notice" role="status">{notice}</div>}
+        <Notice error={error ?? loadError} />
+        <form onSubmit={submit} aria-busy={busy}>
+          {registering && <Field name="displayName" label="Họ và tên" errors={fields}>
+            <div className="auth-field-input"><span className="auth-field-symbol user-symbol" aria-hidden="true" />
+              <input {...invalid("displayName")} id="displayName" name="displayName" placeholder="Nhập họ và tên" autoComplete="name" required maxLength={100} />
+            </div>
+          </Field>}
+          <Field name="email" label="Email" errors={fields}>
+            <div className="auth-field-input"><span className="auth-field-symbol mail-symbol" aria-hidden="true" />
+              <input {...invalid("email")} id="email" name="email" type="email" placeholder={registering ? "Nhập email" : "Email"} autoComplete="email" required maxLength={255} />
+            </div>
+          </Field>
+          <Field name="password" label="Mật khẩu" errors={fields}
+            hint={registering ? "Ít nhất 12 ký tự, tối đa 72 byte UTF-8." : undefined}>
+            <PasswordInput key={String(registering)} name="password" registering={registering}
+              invalid={invalid("password", registering ? "password-hint" : undefined)} />
+          </Field>
+          {registering && <Field name="confirmPassword" label="Xác nhận mật khẩu" errors={fields}>
+            <PasswordInput name="confirmPassword" registering invalid={invalid("confirmPassword")} />
+          </Field>}
+          <button className="primary full" disabled={busy}>
+            {busy ? "Đang xử lý…" : registering ? "Đăng ký" : "Đăng nhập"}
+          </button>
+        </form>
+        <p className="auth-switch">
+          {registering ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
+          <button className="text-button" type="button" disabled={busy} onClick={() => {
+            setRegistering(value => !value);
+            setError(null);
+            setConfirmationError("");
+          }}>{registering ? "Đăng nhập" : "Đăng ký"}</button>
+        </p>
+      </section>
+    </div>
+  </main>;
 }
 
-export function ProfileForm({ current, onSave, onDelete, onReload }: { current: ProfileView | null; onSave: (p: ProfileView) => void; onDelete: () => void; onReload: () => Promise<void> }) {
+
+export const goals: Record<string, string> = {
+  MAINTAIN: "Duy trì cân nặng", LOSE: "Giảm cân", GAIN: "Tăng cân", MUSCLE: "Tăng cơ",
+};
+
+export function ProfileForm({ current, account, onSave, onDelete, onReload, calculator = false }: {
+  current: ProfileView | null; account: Account; onSave: (p: ProfileView) => void;
+  onDelete: () => void; onReload: () => Promise<void>; calculator?: boolean;
+}) {
   const p = current?.profile;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -67,10 +161,28 @@ export function ProfileForm({ current, onSave, onDelete, onReload }: { current: 
       onDelete();
     } catch (e) { setError(e); } finally { setBusy(false); }
   }
-  return <><header className="page-heading"><div><span className="eyebrow">HIỂU CƠ THỂ BẠN</span><h1>Hồ sơ dinh dưỡng</h1><p className="muted">Thông tin hôm nay là điểm bắt đầu cho mục tiêu của bạn.</p></div><span className="pill">{current ? `Phiên bản ${current.version}` : "Hồ sơ mới"}</span></header>
+  return <>{!calculator && <header className="page-heading"><div><h1>Hồ sơ dinh dưỡng</h1><p className="muted">Quản lý thông tin tài khoản, thể trạng và mục tiêu cá nhân.</p></div></header>}
+    <div className={calculator ? "calculator-form" : "profile-layout"}>
+    {!calculator &&
+    <aside className="profile-summary">
+      <section className="panel profile-identity">
+        <span className="avatar" aria-hidden="true">{account.displayName.slice(0, 1).toUpperCase()}</span>
+        <h2>{account.displayName}</h2><p className="muted">{account.email}</p>
+        <span className="pill">Mục tiêu · {p ? goals[p.goal] : "Chưa thiết lập"}</span>
+        <dl><div><dt>Họ và tên</dt><dd>{account.displayName}</dd></div><div><dt>Email</dt><dd>{account.email}</dd></div></dl>
+      </section>
+      <section className="panel profile-current">
+        <h2>Chỉ số hiện tại</h2>
+        {current?.metrics ? <dl>
+          <div><dt>BMI</dt><dd>{fmt(current.metrics.bmi, 2)} kg/m²</dd></div>
+          <div><dt>TDEE ước tính</dt><dd>{fmt(current.metrics.tdee)} kcal/ngày</dd></div>
+          <div><dt>Nước</dt><dd>{fmt(current.metrics.waterMl / 1000, 1)} lít/ngày</dd></div>
+        </dl> : <p className="muted">{current && !current.adult ? "Chỉ số được tính cho người từ 18 tuổi." : "Chưa có kết quả tính."}</p>}
+      </section>
+    </aside>}
     <form onSubmit={submit} className="profile-form"><Notice error={error} />
       {error instanceof ApiError && error.code === "PROFILE_CONFLICT" && <button type="button" className="secondary" onClick={async () => { try { await onReload(); setError(null); } catch (e) { setError(e); } }}>Tải lại hồ sơ</button>}
-      <section className="panel"><div className="section-title"><div><h2>Thể trạng & mục tiêu</h2><p>Chỉ số được tính từ thông tin bạn tự khai báo.</p></div></div>
+      <section className="panel"><div className="section-title"><Icon name={calculator ? "monitoring" : "person"} /><div><h2>{calculator ? "Thông số cơ thể" : "Thể trạng và mục tiêu"}</h2><p>Chỉ số được tính từ thông tin bạn tự khai báo.</p></div></div>
         <div className="form-grid">
           <Field name="birthDate" label="Ngày sinh" errors={errors}><input {...invalid("birthDate")} id="birthDate" name="birthDate" type="date" defaultValue={p?.birthDate} required /></Field>
           <Field name="sexForFormula" label="Nhóm dùng cho công thức" errors={errors} hint="Hệ số của công thức Mifflin–St Jeor."><select id="sexForFormula" name="sexForFormula" defaultValue={p?.sexForFormula || "MALE"}><option value="MALE">Nam (+5)</option><option value="FEMALE">Nữ (−161)</option></select></Field>
@@ -80,28 +192,68 @@ export function ProfileForm({ current, onSave, onDelete, onReload }: { current: 
           <Field name="goal" label="Mục tiêu" errors={errors}><select id="goal" name="goal" defaultValue={p?.goal || "MAINTAIN"}><option value="MAINTAIN">Duy trì cân nặng</option><option value="LOSE">Giảm cân</option><option value="GAIN">Tăng cân</option><option value="MUSCLE">Tăng cơ</option></select></Field>
         </div>
       </section>
-      <div className="form-actions">{current && <button type="button" className="secondary" onClick={deleteProfile} disabled={busy}>Xóa hồ sơ hiện tại</button>}<button className="primary" disabled={busy}>Lưu hồ sơ và tính chỉ số<span aria-hidden="true">→</span></button></div>
-    </form></>;
+      <div className="form-actions">{current && !calculator && <button type="button" className="secondary" onClick={deleteProfile} disabled={busy}>Xóa hồ sơ hiện tại</button>}<button className="primary" disabled={busy}>{calculator ? "Tính BMI & TDEE" : "Lưu hồ sơ và tính chỉ số"}<Icon name="arrow_forward" /></button></div>
+      {!calculator && <>
+        <section className="panel profile-preferences">
+          <div className="panel-heading"><h2><Icon name="auto_awesome" /> Tùy chỉnh cho NutriPlan AI</h2><span className="pill">Chưa hỗ trợ</span></div>
+          <dl><div><dt>Chế độ ăn ưu tiên</dt><dd>Chưa có tùy chọn được lưu</dd></div>
+            <div><dt>Thành phần cần tránh</dt><dd>Chưa có danh sách</dd></div>
+            <div><dt>Ghi chú cho trợ lý AI</dt><dd>Chưa có ghi chú</dd></div></dl>
+        </section>
+        <section className="panel profile-preferences">
+          <div className="panel-heading"><h2><Icon name="water_drop" /> Nhắc nhở lành mạnh</h2><span className="pill">Chưa hỗ trợ</span></div>
+          <dl><div><dt>Nhắc uống nước</dt><dd>Chưa có lịch nhắc</dd></div>
+            <div><dt>Gợi ý thực đơn buổi sáng</dt><dd>Chưa có lịch nhắc</dd></div></dl>
+        </section>
+      </>}
+    </form></div></>;
 }
 
 const fmt = (n: number, digits = 0) => n.toLocaleString("vi-VN", { maximumFractionDigits: digits });
-export function Dashboard({ view, edit }: { view: ProfileView | null; edit: () => void }) {
-  const m = view?.metrics;
-  return <><header className="page-heading"><div><span className="eyebrow">MỘT ĐIỂM BẮT ĐẦU RÕ RÀNG</span><h1>Chỉ số của bạn</h1><p className="muted">Hiểu nhu cầu của cơ thể, từng bước một.</p></div><button className="secondary" onClick={edit}>Cập nhật hồ sơ ↗</button></header>
-    {!view ? <section className="panel empty"><span className="empty-icon" aria-hidden="true">◌</span><h2>Bắt đầu bằng hồ sơ của bạn</h2><p>Chỉ cần vài thông tin để xem các chỉ số ước tính.</p><button className="primary" onClick={edit}>Tạo hồ sơ</button></section> : <>
-      {!view.adult && <section className="notice"><h2>Hồ sơ đã được lưu</h2><p>Các công thức ước tính của ứng dụng dành cho người từ 18 tuổi.</p></section>}
-      {m ? <>
-        <div className="metrics-grid"><section className="target-card"><span className="eyebrow">NĂNG LƯỢNG MỤC TIÊU · ƯỚC TÍNH</span><div className="target-number">{fmt(m.targetKcal)}<span>kcal / ngày</span></div><div className="target-bottom"><span>Mục tiêu hiện tại</span><strong>{{ MAINTAIN: "Duy trì cân nặng", LOSE: "Giảm cân", GAIN: "Tăng cân", MUSCLE: "Tăng cơ" }[view.profile.goal]}</strong></div></section>
-          <section className="metric-card" data-testid="metric-bmi"><span className="metric-icon" aria-hidden="true">◫</span><span>BMI</span><strong>{fmt(m.bmi, 2)}</strong><small>kg/m² · Chỉ số khối cơ thể</small></section>
-          <section className="metric-card"><span className="metric-icon blue" aria-hidden="true">≈</span><span>Nước tham khảo</span><strong>{fmt(m.waterMl)} <em>ml</em></strong><small>Mỗi ngày · Ước tính đơn giản</small></section></div>
-        <div className="dashboard-grid"><section className="panel"><div className="panel-heading"><h2>Dinh dưỡng đa lượng</h2><span className="pill">g / ngày</span></div><p className="muted">Phân bổ tham khảo từ mục tiêu năng lượng.</p><div className="macro-list">
-          {[["Protein", m.proteinG, "protein"], ["Carbohydrate", m.carbohydrateG, "carb"], ["Chất béo", m.fatG, "fat"]].map(([label, value, color]) => <div className="macro-row" key={String(label)}><span><i className={String(color)} />{label}</span><strong>{fmt(Number(value), 1)} <small>g</small></strong></div>)}</div></section>
-          <section className="panel"><h2>Năng lượng ước tính</h2><div className="energy-row"><div><strong>Năng lượng nghỉ</strong><small>REE/RMR · Mifflin–St Jeor</small></div><b>{fmt(m.estimatedBmr)} <small>kcal</small></b></div><div className="energy-row"><div><strong>Tổng tiêu hao</strong><small>TDEE · Đã tính vận động</small></div><b>{fmt(m.tdee)} <small>kcal</small></b></div><p className="helper-note">Đây là ước tính từ công thức, không phải phép đo chuyển hóa.</p></section></div>
-        <section className="source-panel"><span className="source-mark" aria-hidden="true">i</span><div><h2>Biết các con số đến từ đâu</h2><p>Công thức năng lượng nghỉ: <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noreferrer">Mifflin–St Jeor (1990) ↗</a>. Hệ số vận động, kcal mục tiêu, macro và nước là tham số nhóm chọn cho đồ án, không phải khuyến nghị y khoa.</p><small>Quy tắc {view.ruleVersion} · Hồ sơ v{view.version} · {view.calculatedAt && new Date(view.calculatedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</small></div></section>
-      </> : view.adult && <section className="panel empty"><h2>Chưa có kết quả tính</h2><p>Lưu lại hồ sơ để tính chỉ số theo thông tin hiện tại.</p><button className="primary" onClick={edit}>Mở hồ sơ</button></section>}
-    </>}
-  </>;
+export function MetricsDetails({ view, openMeals }: { view: ProfileView | null; openMeals: () => void }) {
+  const metrics = view?.metrics;
+  const profile = view?.profile;
+  return <div className="metrics-results">
+    <section className="panel analysis-card">
+      <div className="panel-heading"><h2><Icon name="monitoring" /> Kết quả phân tích cơ thể</h2><span className="pill">Ước tính</span></div>
+      <div className="analysis-grid">
+        <div><Icon name="monitor_weight" /><h3>Chỉ số BMI</h3><strong>{metrics ? fmt(metrics.bmi, 2) : "—"}</strong>
+          <small>{profile ? <><span>{fmt(profile.heightCm, 1)} cm</span> · {fmt(profile.weightKg, 1)} kg</> : "Chưa có số đo"}</small></div>
+        <div><Icon name="local_fire_department" /><h3>TDEE hàng ngày</h3><strong>{metrics ? fmt(metrics.tdee) : "—"}</strong>
+          <small>{metrics ? `REE/RMR · ${fmt(metrics.estimatedBmr)} kcal/ngày` : "kcal/ngày"}</small></div>
+        <div><Icon name="water_drop" /><h3>Nước ước tính</h3><strong>{metrics ? fmt(metrics.waterMl / 1000, 1) : "—"}</strong><small>lít/ngày</small></div>
+      </div>
+      {metrics ? <div className="bmi-scale">
+        <meter aria-label="Vị trí BMI trên thang minh họa từ 15 đến 40" min={15} max={40} value={Math.min(40, Math.max(15, metrics.bmi))} />
+        <div><span>15 kg/m²</span><span>Chỉ số BMI</span><span>40 kg/m²</span></div>
+      </div> : <p className="muted">{view && !view.adult ? "Công thức hiện tại áp dụng cho người từ 18 tuổi." : "Nhập thông số cơ thể để tính kết quả."}</p>}
+    </section>
+    <section className="panel">
+      <div className="panel-heading"><h2><Icon name="local_fire_department" /> Mức calo theo mục tiêu</h2>
+        <button className="secondary" onClick={openMeals} disabled={!metrics}>Tạo thực đơn với AI</button>
+      </div>
+      <div className="analysis-grid nutrition-goals">
+        {Object.entries(goals).map(([key, label]) => <div key={key} data-selected={key === profile?.goal}>
+          <h3>{label}</h3><strong>{key === profile?.goal && metrics ? `${fmt(metrics.targetKcal)} kcal` : "—"}</strong>
+          <small>{key === profile?.goal ? "Mục tiêu hiện tại" : "Chọn mục tiêu để tính"}</small>
+        </div>)}
+      </div>
+      {metrics && <dl className="analysis-macros">
+        <div><dt>Protein</dt><dd>{fmt(metrics.proteinG, 1)} g</dd></div>
+        <div><dt>Carb</dt><dd>{fmt(metrics.carbohydrateG, 1)} g</dd></div>
+        <div><dt>Chất béo</dt><dd>{fmt(metrics.fatG, 1)} g</dd></div>
+      </dl>}
+    </section>
+    {metrics && <section className="source-panel"><span className="source-mark" aria-hidden="true">i</span>
+      <div><h2>Nguồn và cách tính</h2><p>Năng lượng nghỉ ước tính theo công thức
+        {" "}<a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noreferrer">Mifflin–St Jeor (1990) ↗</a>.
+        Hệ số vận động, kcal mục tiêu, macro và nước là tham số của đồ án.</p>
+        {view.ruleVersion && <small>Quy tắc {view.ruleVersion} · Hồ sơ v{view.version}</small>}
+      </div>
+    </section>}
+  </div>;
 }
+
 
 export function PasswordForm({ onChanged }: { onChanged: () => void }) {
   const [busy, setBusy] = useState(false); const [error, setError] = useState<unknown>(null);
@@ -113,7 +265,7 @@ export function PasswordForm({ onChanged }: { onChanged: () => void }) {
     try { await api("/auth/change-password", "POST", { currentPassword: d.get("currentPassword"), newPassword: d.get("newPassword") }); onChanged(); }
     catch (e) { setError(e); } finally { setBusy(false); }
   }
-  return <><header className="page-heading"><div><span className="eyebrow">TÀI KHOẢN CỦA BẠN</span><h1>Bảo mật tài khoản</h1><p className="muted">Đổi mật khẩu sẽ đăng xuất tất cả phiên đang mở.</p></div></header><form className="panel password-panel" onSubmit={submit}><Notice error={error} />
+  return <><header className="page-heading"><div><h1>Bảo mật tài khoản</h1><p className="muted">Đổi mật khẩu sẽ đăng xuất tất cả phiên đang mở.</p></div></header><form className="panel password-panel" onSubmit={submit}><Notice error={error} />
     <Field name="currentPassword" label="Mật khẩu hiện tại" errors={fields}><input id="currentPassword" name="currentPassword" type="password" required autoComplete="current-password" maxLength={72} /></Field>
     <Field name="newPassword" label="Mật khẩu mới" errors={fields} hint="Ít nhất 12 ký tự, tối đa 72 byte UTF-8."><input id="newPassword" name="newPassword" type="password" required autoComplete="new-password" minLength={12} maxLength={72} /></Field>
     <Field name="confirm" label="Nhập lại mật khẩu mới"><input id="confirm" name="confirm" type="password" required autoComplete="new-password" minLength={12} maxLength={72} /></Field>

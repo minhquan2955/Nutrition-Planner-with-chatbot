@@ -1,0 +1,558 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NutriPlan AI — Thực đơn chi tiết</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-forest': '#227342',
+        'brand-sprout': '#5DC24A',
+        'mint-wash': '#E4F6E7',
+        'light-primary': '#005A2D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#227342',
+        'light-on-primary-container': '#A4F5B8',
+        'light-secondary': '#056E00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#92FB7A',
+        'light-on-secondary-container': '#067500',
+        'light-tertiary': '#6D4400',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8E5900',
+        'light-on-tertiary-container': '#FFDDB8',
+        'light-success': '#196C3C',
+        'light-warning': '#A16600',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD5',
+        'light-on-error-container': '#930009',
+        'light-background': '#EDFEF1',
+        'light-on-background': '#111E17',
+        'light-surface': '#EDFEF1',
+        'light-surface-dim': '#CEDED2',
+        'light-surface-bright': '#EDFEF1',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#E7F8EB',
+        'light-surface-container': '#E2F2E5',
+        'light-surface-container-high': '#DCECE0',
+        'light-surface-container-highest': '#D6E7DA',
+        'light-on-surface': '#111E17',
+        'light-surface-variant': '#DBE5D9',
+        'light-on-surface-variant': '#404940',
+        'light-outline': '#6C766C',
+        'light-outline-variant': '#BFC9BE',
+        'light-inverse-surface': '#26332B',
+        'light-inverse-on-surface': '#E4F5E8',
+        'light-inverse-primary': '#88D89D',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#88D89D',
+        'dark-on-primary': '#00391A',
+        'dark-primary-container': '#227342',
+        'dark-on-primary-container': '#A4F5B8',
+        'dark-secondary': '#77DD61',
+        'dark-on-secondary': '#023A00',
+        'dark-secondary-container': '#067A00',
+        'dark-on-secondary-container': '#9FFF87',
+        'dark-tertiary': '#FFB95F',
+        'dark-on-tertiary': '#472A00',
+        'dark-tertiary-container': '#8E5900',
+        'dark-on-tertiary-container': '#FFDDB8',
+        'dark-success': '#498A64',
+        'dark-warning': '#FFB95F',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690004',
+        'dark-error-container': '#930009',
+        'dark-on-error-container': '#FFDAD5',
+        'dark-background': '#09160F',
+        'dark-on-background': '#D6E7DA',
+        'dark-surface': '#09160F',
+        'dark-surface-dim': '#09160F',
+        'dark-surface-bright': '#2E3C34',
+        'dark-surface-container-lowest': '#04110A',
+        'dark-surface-container-low': '#111E17',
+        'dark-surface-container': '#15221B',
+        'dark-surface-container-high': '#1F2D25',
+        'dark-surface-container-highest': '#2A382F',
+        'dark-on-surface': '#D6E7DA',
+        'dark-surface-variant': '#404940',
+        'dark-on-surface-variant': '#BFC9BE',
+        'dark-outline': '#899389',
+        'dark-outline-variant': '#404940',
+        'dark-inverse-surface': '#D6E7DA',
+        'dark-inverse-on-surface': '#26332B',
+        'dark-inverse-primary': '#196C3C',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-mint-wash selection:text-light-primary">
+  <div class="min-h-[1024px] flex flex-col md:flex-row relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Subtle organic background wave accent -->
+    <svg class="pointer-events-none fixed top-0 right-0 w-[640px] h-[360px] text-mint-wash/70 -z-10" viewBox="0 0 640 360" fill="none" aria-hidden="true">
+      <path d="M180 0C250 110 380 140 500 115C565 102 610 130 640 165V0H180Z" fill="currentColor"></path>
+    </svg>
+
+    <!-- Mobile Top Bar -->
+    <header class="md:hidden flex items-center justify-between px-4 py-3 bg-light-surface-container-lowest border-b border-light-outline-variant/50 sticky top-0 z-30">
+      <a href="../nutriplan-dashboard/NutriPlanDashboard.html" class="flex items-center gap-2.5">
+        <svg class="w-7 h-7 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 26C10 26 5 21 5 14C5 9 9 5 14 5C14 11 15 19 16 26Z" fill="#5DC24A"></path>
+          <path d="M16 26C22 26 27 21 27 14C27 9 23 5 18 5C17 11 16.5 19 16 26Z" fill="#227342"></path>
+        </svg>
+        <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tracking-tight">NutriPlan</span>
+      </a>
+      <button type="button" onclick="toggleMobileNav()" aria-label="Mở menu điều hướng" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+      </button>
+    </header>
+
+    <!-- Left Navigation Sidebar (Shell Parity) -->
+    <aside id="sidebar-nav" class="hidden md:flex md:flex-col md:w-[228px] shrink-0 min-h-[1024px] bg-light-surface-container-lowest/95 border-r border-light-outline-variant/50 px-4 py-6 justify-between z-20" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-7">
+        <!-- Brand Mark -->
+        <a href="../nutriplan-dashboard/NutriPlanDashboard.html" class="flex items-center gap-2.5 px-2">
+          <svg class="w-8 h-8 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M15.5 26C9.5 26 4.5 21 4.5 14.5C4.5 9.5 8.5 5.5 13.5 5.5C14 11.5 14.8 19 15.5 26Z" fill="#5DC24A"></path>
+            <path d="M16 26C22.5 26 27.5 20.5 27.5 13.5C27.5 8.5 23.5 4.5 18 4.5C17 11 16.5 18.5 16 26Z" fill="#227342"></path>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tracking-tight">NutriPlan</span>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav aria-label="Điều hướng chính" class="flex flex-col gap-1.5">
+          <a href="../nutriplan-dashboard/NutriPlanDashboard.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Trang chủ</span>
+          </a>
+          <a href="../nutriplan-dashboard/NutriPlanDashboard.html#tra-cuu" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Tra cứu</span>
+          </a>
+          <a href="../nutriplan-chatbot/NutriPlanChatbot.html" class="flex items-center justify-between w-full px-3.5 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">smart_toy</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Chatbot AI</span>
+            </span>
+            <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-mint-wash text-light-primary font-label text-label-sm">Nhanh</span>
+          </a>
+          <a href="#top" aria-current="page" class="flex items-center gap-3 px-3.5 py-2.5 rounded bg-mint-wash text-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">restaurant_menu</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Thực đơn</span>
+          </a>
+          <a href="../nutriplan-dashboard/NutriPlanDashboard.html#chi-so" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">BMI &amp; TDEE</span>
+          </a>
+          <a href="#ho-so" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Hồ sơ</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Sign Out -->
+      <div class="pt-4 border-t border-light-outline-variant/40">
+        <a href="../nutriplan-login/NutriPlanLogin.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant hover:bg-light-error-container/50 hover:text-light-error transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md">Đăng xuất</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main id="top" class="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8 max-w-[1160px] mx-auto w-full flex flex-col gap-6">
+
+      <!-- Top Header -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-balance">
+            Thực đơn chi tiết hôm nay
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Khẩu phần cân bằng dinh dưỡng do NutriPlan AI thiết kế riêng theo mục tiêu 1.500 kcal/ngày.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 self-start sm:self-auto shrink-0">
+          <button type="button" class="inline-flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm hover:border-light-primary/40 transition-colors duration-state-change">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDzYI31TJN3eE1riQ5hQtNIfrNjIx5qfzEZIW_mGm0Ra-d5QdDZ_RRfadZ0J_zTOoTULy352Xd2kcZGPtbp__RQSzxhdoukyxWYqmznzR0ACyS3M3sSwxFRhk9m2YmvuAwoxgEvUqGV8Qfg2yoivBza2HEiY9KxIWpSCm4Qx1JubDwhggPHmzw3LT6T25PPpMMFiG_deJmtUEuoYXKYCPpjzXlEofaPPqSGiyZYUoOTVyDc_5okNTlX5A" alt="Ảnh đại diện Minh Anh" class="w-9 h-9 rounded-full object-cover shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Minh Anh</span>
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Day Selector + AI Regenerate Action Bar -->
+      <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Chọn ngày trong tuần">
+          <button type="button" onclick="selectDay(this)" class="px-3.5 py-2 rounded bg-light-surface-container-low/60 text-light-on-surface-variant hover:bg-mint-wash/60 transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Thứ 2</span>
+          </button>
+          <button type="button" onclick="selectDay(this)" class="px-3.5 py-2 rounded bg-light-surface-container-low/60 text-light-on-surface-variant hover:bg-mint-wash/60 transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Thứ 3</span>
+          </button>
+          <button type="button" onclick="selectDay(this)" aria-selected="true" class="px-3.5 py-2 rounded bg-mint-wash text-light-primary border border-light-primary/30 transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Thứ 4 · Hôm nay</span>
+          </button>
+          <button type="button" onclick="selectDay(this)" class="px-3.5 py-2 rounded bg-light-surface-container-low/60 text-light-on-surface-variant hover:bg-mint-wash/60 transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Thứ 5</span>
+          </button>
+          <button type="button" onclick="selectDay(this)" class="px-3.5 py-2 rounded bg-light-surface-container-low/60 text-light-on-surface-variant hover:bg-mint-wash/60 transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Thứ 6</span>
+          </button>
+          <button type="button" onclick="selectDay(this)" class="px-3.5 py-2 rounded bg-light-surface-container-low/60 text-light-on-surface-variant hover:bg-mint-wash/60 transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Thứ 7</span>
+          </button>
+          <button type="button" onclick="selectDay(this)" class="px-3.5 py-2 rounded bg-light-surface-container-low/60 text-light-on-surface-variant hover:bg-mint-wash/60 transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Chủ nhật</span>
+          </button>
+        </div>
+
+        <a href="../nutriplan-chatbot/NutriPlanChatbot.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change shadow-sm shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Điều chỉnh với AI</span>
+        </a>
+      </section>
+
+      <!-- Daily Nutrition Summary Strip -->
+      <section aria-label="Tổng hợp dinh dưỡng trong ngày" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Tổng năng lượng</span>
+            <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-mint-wash text-light-primary font-label text-label-sm tabular-nums">69% TDEE</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums">1.420</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">/ 2.050 kcal</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+            <div class="h-full w-[69%] rounded-full bg-light-primary"></div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Protein (Đạm)</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary tabular-nums">30%</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums">108 g</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">mục tiêu 100 g</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+            <div class="h-full w-[92%] rounded-full bg-brand-sprout"></div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Carb (Tinh bột)</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary tabular-nums">42%</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums">148 g</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">tinh bột chậm</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+            <div class="h-full w-[74%] rounded-full bg-light-primary-container"></div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Chất béo tốt</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary tabular-nums">28%</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums">42 g</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Omega-3 &amp; bơ</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+            <div class="h-full w-[68%] rounded-full bg-light-tertiary"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detailed 4-Meal Breakdown (2x2 Grid on Desktop) -->
+      <section aria-label="Chi tiết từng bữa ăn" class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+
+        <!-- Meal 1: Breakfast -->
+        <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm overflow-hidden flex flex-col sm:flex-row">
+          <div class="relative sm:w-44 h-44 sm:h-auto shrink-0 bg-light-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBEaaLZNCXBfJJByRY_FfgVFCHXZWMBzrptlyWvBzI2OCr82YIrTG0QyEKhYvT0jx71V4I19XvObLTnqwI86CU77CTMc16BXj4U69eCN6feHyt8bVMHwUNz-HhNnT02V-D88T9QSNKVWwOoX20uqgg93a-zhAUo8V-D_H3HXfCkjJbutsd4UqT37k6z4neAX_g40sv2RmxO_uLAD3Pwkc1OWbbjFzMgrEIY3KpVSzstOl_Ioeaq" alt="Yến mạch chuối, việt quất" class="w-full h-full object-cover">
+            <span data-design-text-token="label-md" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-light-surface-container-lowest/95 text-light-on-surface font-label text-label-md shadow-sm tabular-nums">350 kcal</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-primary">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">wb_sunny</span>
+                  Bữa sáng · 07:30
+                </span>
+              </div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Yến mạch chuối, việt quất</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                Yến mạch cán dẹt 40 g, chuối chín 1 quả (100 g), việt quất tươi 50 g, hạt chia 5 g.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant/40">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">P 14 g · C 54 g · F 8 g</span>
+              <button type="button" onclick="swapMeal(this, &#39;Bánh mì nguyên cám &amp; trứng ốp la (340 kcal)&#39;)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-surface-container-low text-light-primary hover:bg-mint-wash transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">swap_horiz</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Đổi món</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Meal 2: Lunch -->
+        <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm overflow-hidden flex flex-col sm:flex-row">
+          <div class="relative sm:w-44 h-44 sm:h-auto shrink-0 bg-light-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBBO973YrC58YFXJU_Rpfysipj4rOLMcID8BwgWxIuMYoszBfHcByh3i3fe8y052fcZ4yHz1K_qEeMCiqcbhAbXZZPEYNoqKcFHIxZy3IE-IiGXbRGBZ8MrB_kvJJvPk5CHnpy7wMcX_KE6MsRxXgQD7vi8eyxsqcNLjGpDLPojNJf-X85UxX8KWHKZtteDHjxWH86Pe3oRCeyxUnyqRf9UsRU6zt364MFsri8jnyQ6w35abT02dpyjHgg" alt="Ức gà áp chảo và salad quinoa" class="w-full h-full object-cover">
+            <span data-design-text-token="label-md" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-light-surface-container-lowest/95 text-light-on-surface font-label text-label-md shadow-sm tabular-nums">520 kcal</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-primary">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">restaurant</span>
+                Bữa trưa · 12:00
+              </span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Ức gà áp chảo và salad quinoa</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                Ức gà phi lê 120 g, hạt quinoa 70 g, rau trộn 150 g, quả bơ 1/4 quả, dầu ô liu 5 ml.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant/40">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">P 42 g · C 44 g · F 16 g</span>
+              <button type="button" onclick="swapMeal(this, &#39;Cơm gạo lứt, thịt bò xào bông cải (510 kcal)&#39;)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-surface-container-low text-light-primary hover:bg-mint-wash transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">swap_horiz</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Đổi món</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Meal 3: Dinner -->
+        <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm overflow-hidden flex flex-col sm:flex-row">
+          <div class="relative sm:w-44 h-44 sm:h-auto shrink-0 bg-light-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSBh-SKdOKJrAXZ6-uzwqeFKda1TZ8gL6hbYwziS8B-t6vG4nBNqDDH1fVQSGjl6yZRD4SxKBpRvk7CCh0w-kIa6mJaxFVbZA7NCNtL-wIkmE6fFsZQeMBhMicIrfBlJhjqXyS5HSa2f0z-pN0cxjNc-asGIvkg721abq8Fr28kIXQaMnTdfnSOy4E4cOr9sVWI6zBoEYxpDAuhlfIBTeIK-mt7oRtc1ys_MXqSX4kKwoOn88" alt="Cá hồi nướng, gạo lứt và rau củ" class="w-full h-full object-cover">
+            <span data-design-text-token="label-md" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-light-surface-container-lowest/95 text-light-on-surface font-label text-label-md shadow-sm tabular-nums">400 kcal</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-primary">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">dark_mode</span>
+                Bữa tối · 18:30
+              </span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Cá hồi nướng, gạo lứt và rau củ</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                Phi lê cá hồi 100 g, gạo lứt 80 g, bông cải xanh hấp 100 g, chanh tươi &amp; tiêu đen.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant/40">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">P 36 g · C 36 g · F 12 g</span>
+              <button type="button" onclick="swapMeal(this, &#39;Đậu hũ non hấp nấm &amp; rau củ luộc (380 kcal)&#39;)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-surface-container-low text-light-primary hover:bg-mint-wash transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">swap_horiz</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Đổi món</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Meal 4: Snack -->
+        <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm overflow-hidden flex flex-col sm:flex-row">
+          <div class="relative sm:w-44 h-44 sm:h-auto shrink-0 bg-light-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBuPWvWfEhEdyhpuHWTZWlwPKeA3IhskRjBUw06-ibYie6_hav3UdUgmUQc-ux0iEhFzTepmZbPC5QRVB48JysB3qq2oqaTDazo6D3BFE-UQBLkb_ATIG4twOMXSmdHbHYfKN6qiYTlhl2PCY6C5vV6DN8q4ukvhM8SPzYhX8yQKucxiZKOIHxdtqOPQ6oxGffBWdzlDORUOiDz5_-AkwiUlkYH3aKnQCtjpOCC4tSzBQxVkI8" alt="Sữa chua Hy Lạp và dâu tây" class="w-full h-full object-cover">
+            <span data-design-text-token="label-md" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-light-surface-container-lowest/95 text-light-on-surface font-label text-label-md shadow-sm tabular-nums">150 kcal</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-primary">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">nutrition</span>
+                Bữa phụ · 15:30
+              </span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Sữa chua Hy Lạp và dâu tây</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                Sữa chua Hy Lạp không đường 100 g, dâu tây tươi 80 g, hạnh nhân rang 10 g.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant/40">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">P 16 g · C 14 g · F 6 g</span>
+              <button type="button" onclick="swapMeal(this, &#39;1 quả táo xanh &amp; 10 g hạt điều (145 kcal)&#39;)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-surface-container-low text-light-primary hover:bg-mint-wash transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">swap_horiz</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Đổi món</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Grocery & Prep Checklist -->
+      <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm p-5 sm:p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded bg-mint-wash text-light-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_basket</span>
+            </span>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Nguyên liệu cần chuẩn bị</h2>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">8 nguyên liệu chính</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <label class="flex items-center gap-2.5 p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/40 cursor-pointer">
+            <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary border-light-outline-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Yến mạch cán dẹt · 40 g</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/40 cursor-pointer">
+            <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary border-light-outline-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Ức gà phi lê · 120 g</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/40 cursor-pointer">
+            <input type="checkbox" class="rounded text-light-primary focus:ring-light-primary border-light-outline-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Phi lê cá hồi · 100 g</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/40 cursor-pointer">
+            <input type="checkbox" class="rounded text-light-primary focus:ring-light-primary border-light-outline-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Quinoa &amp; gạo lứt · 150 g</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/40 cursor-pointer">
+            <input type="checkbox" class="rounded text-light-primary focus:ring-light-primary border-light-outline-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Rau trộn &amp; bông cải · 250 g</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/40 cursor-pointer">
+            <input type="checkbox" class="rounded text-light-primary focus:ring-light-primary border-light-outline-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Sữa chua Hy Lạp · 100 g</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/40 cursor-pointer">
+            <input type="checkbox" class="rounded text-light-primary focus:ring-light-primary border-light-outline-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Chuối, việt quất, dâu tây</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-3 rounded bg-light-surface-container-low/50 border border-light-outline-variant/40 cursor-pointer">
+            <input type="checkbox" class="rounded text-light-primary focus:ring-light-primary border-light-outline-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Quả bơ &amp; hạnh nhân · 10 g</span>
+          </label>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function toggleMobileNav() {
+      const aside = document.getElementById('sidebar-nav');
+      if (!aside) return;
+      aside.classList.toggle('hidden');
+      aside.classList.toggle('fixed');
+      aside.classList.toggle('inset-y-0');
+      aside.classList.toggle('left-0');
+      aside.classList.toggle('w-[240px]');
+      aside.classList.toggle('shadow-xl');
+    }
+
+    function selectDay(btn) {
+      const container = btn.parentElement;
+      if (!container) return;
+      Array.from(container.children).forEach((el) => {
+        el.setAttribute('aria-selected', 'false');
+        el.className = 'px-3.5 py-2 rounded bg-light-surface-container-low/60 text-light-on-surface-variant hover:bg-mint-wash/60 transition-colors duration-state-change';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'px-3.5 py-2 rounded bg-mint-wash text-light-primary border border-light-primary/30 transition-colors duration-state-change';
+    }
+
+    function swapMeal(btn, altMeal) {
+      const card = btn.closest('article');
+      if (!card) return;
+      const title = card.querySelector('h2');
+      if (title) title.textContent = altMeal;
+      const label = btn.querySelector('span[data-design-text-token="label-sm"]');
+      if (label) label.textContent = 'Đã đổi món';
+    }
+  </script>
+
+
+</body></html>

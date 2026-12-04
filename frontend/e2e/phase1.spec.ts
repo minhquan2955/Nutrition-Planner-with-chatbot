@@ -3,10 +3,11 @@ import { expect, test } from "@playwright/test";
 test("US01_US02_US04: đăng ký, hồ sơ, chỉ số, tải lại, đổi mật khẩu", async ({ page }) => {
   const email = `e2e-${Date.now()}@example.com`;
   await page.goto("/");
-  await page.getByRole("button", { name: "Tạo tài khoản", exact: true }).click();
-  await page.getByLabel("Tên hiển thị").fill("Người dùng kiểm thử");
+  await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
+  await page.getByLabel("Họ và tên").fill("Người dùng kiểm thử");
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Mật khẩu", { exact: true }).fill("SecurePassword1!");
+  await page.getByLabel("Xác nhận mật khẩu", { exact: true }).fill("SecurePassword1!");
   await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Hồ sơ dinh dưỡng" })).toBeVisible();
   await page.getByLabel("Ngày sinh").fill("1996-01-01");
@@ -17,18 +18,21 @@ test("US01_US02_US04: đăng ký, hồ sơ, chỉ số, tải lại, đổi mậ
   }
   await expect(page.getByRole("checkbox")).toHaveCount(0);
   await page.getByRole("button", { name: "Lưu hồ sơ và tính chỉ số" }).click();
-  await expect(page.getByRole("heading", { name: "Chỉ số của bạn" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chỉ số cơ bản" })).toBeVisible();
   await expect(page.getByTestId("metric-bmi")).toContainText("22,86");
   for (const width of [360, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: `test-results/dashboard-${width}.png`, fullPage: true });
+    if (width <= 768) await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
     await page.getByRole("button", { name: "Hồ sơ", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Hồ sơ dinh dưỡng" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: `test-results/profile-${width}.png`, fullPage: true });
+    if (width <= 768) await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
     await page.getByRole("button", { name: "Mật khẩu", exact: true }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    if (width <= 768) await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
     await page.getByRole("button", { name: "Tổng quan", exact: true }).click();
   }
   await page.reload();
@@ -38,7 +42,7 @@ test("US01_US02_US04: đăng ký, hồ sơ, chỉ số, tải lại, đổi mậ
   await page.getByLabel("Mật khẩu mới", { exact: true }).fill("ChangedPassword2!");
   await page.getByLabel("Nhập lại mật khẩu mới").fill("ChangedPassword2!");
   await page.getByRole("button", { name: "Đổi mật khẩu", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Chào mừng trở lại" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Mật khẩu", { exact: true }).fill("ChangedPassword2!");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
@@ -50,29 +54,57 @@ test("US01_US02_US04: đăng ký, hồ sơ, chỉ số, tải lại, đổi mậ
   await page.reload();
   await expect(page.getByLabel("Cân nặng (kg)")).toBeEmpty();
   await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Chào mừng trở lại" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
 });
 
 for (const width of [360, 768, 1440]) {
   test(`NFR08: hiển thị ở ${width}px và dùng bàn phím`, async ({ page }) => {
+    await page.route("**/api/v1/auth/me", route => route.fulfill({ status: 401, json: {} }));
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Chào mừng trở lại" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.getByLabel("Email", { exact: true }).focus();
     await page.keyboard.press("Tab");
     await expect(page.getByLabel("Mật khẩu", { exact: true })).toBeFocused();
     await page.screenshot({ path: `test-results/auth-${width}.png`, fullPage: true });
+    await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Đăng ký tài khoản" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: `test-results/signup-${width}.png`, fullPage: true });
   });
 }
+
+test("US01: kiểm tra xác nhận mật khẩu trước khi gửi đăng ký", async ({ page }) => {
+  let registrationRequests = 0;
+  await page.route("**/api/v1/auth/me", route => route.fulfill({ status: 401, json: {} }));
+  await page.route("**/api/v1/auth/register", route => {
+    registrationRequests++;
+    return route.fulfill({ status: 500, json: {} });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
+  await page.getByLabel("Họ và tên").fill("Người dùng kiểm thử");
+  await page.getByLabel("Email", { exact: true }).fill("ui@example.com");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("SecurePassword1!");
+  const confirmation = page.getByLabel("Xác nhận mật khẩu", { exact: true });
+  await confirmation.fill("SecurePassword2!");
+  await page.getByRole("button", { name: "Hiện xác nhận mật khẩu" }).click();
+  await expect(confirmation).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
+  await expect(confirmation).toBeFocused();
+  await expect(confirmation).toHaveAccessibleDescription("Mật khẩu nhập lại chưa khớp.");
+  expect(registrationRequests).toBe(0);
+});
 
 test("FR02_TC02: form cũ bị chặn khi cookie đổi tài khoản", async ({ page }) => {
   const suffix = Date.now();
   await page.goto("/");
-  await page.getByRole("button", { name: "Tạo tài khoản", exact: true }).click();
-  await page.getByLabel("Tên hiển thị").fill("Tài khoản A");
+  await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
+  await page.getByLabel("Họ và tên").fill("Tài khoản A");
   await page.getByLabel("Email", { exact: true }).fill(`stale-a-${suffix}@example.com`);
   await page.getByLabel("Mật khẩu", { exact: true }).fill("SecurePassword1!");
+  await page.getByLabel("Xác nhận mật khẩu", { exact: true }).fill("SecurePassword1!");
   await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Hồ sơ dinh dưỡng" })).toBeVisible();
   await page.getByLabel("Ngày sinh").fill("1996-01-01");
@@ -87,6 +119,6 @@ test("FR02_TC02: form cũ bị chặn khi cookie đổi tài khoản", async ({ 
   expect((await page.request.post("/api/v1/auth/register", { headers: await csrfHeaders(), data: { ...credentials, displayName: "Tài khoản B" } })).status()).toBe(201);
   expect((await page.request.post("/api/v1/auth/login", { headers: await csrfHeaders(), data: credentials })).status()).toBe(200);
   await page.getByRole("button", { name: "Lưu hồ sơ và tính chỉ số" }).click();
-  await expect(page.getByRole("heading", { name: "Chào mừng trở lại" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
   expect((await page.request.get("/api/v1/me/profile")).status()).toBe(404);
 });

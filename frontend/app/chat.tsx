@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { api } from "../lib/api";
-import { Notice } from "./components";
+import { api, type ProfileView } from "../lib/api";
+import { goals, Icon, Notice } from "./components";
 
 type Conversation = { id: string; title: string; createdAt: string };
 type Source = { id: string; title: string; version: string; pageStart: number; pageEnd: number; quotedText: string; available: boolean };
@@ -21,19 +21,21 @@ function newRequestId() {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
 
-export function ChatScreen() {
+export function ChatScreen({ initialDraft = "", profile }: { initialDraft?: string; profile?: ProfileView | null }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [historyError, setHistoryError] = useState<unknown>(null);
   const [historyVersion, setHistoryVersion] = useState(0);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [thread, setThread] = useState<Thread | null>(null);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(initialDraft);
   const [busy, setBusy] = useState<"opening" | "sending" | null>(null);
   const [openError, setOpenError] = useState<unknown>(null);
   const [sendError, setSendError] = useState<unknown>(null);
   const question = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const requestId = useRef<string | null>(null);
+  const metrics = profile?.metrics;
+  const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
@@ -107,13 +109,21 @@ export function ChatScreen() {
 
   return <>
     <header className="page-heading">
-      <div><h1>Chatbot dinh dưỡng</h1><p className="muted">Hỏi về dinh dưỡng và xem trang tài liệu làm căn cứ cho câu trả lời.</p></div>
+      <div><h1>Trợ lý dinh dưỡng NutriPlan AI</h1><p className="muted">Hỏi đáp thành phần món ăn, tính khẩu phần và xem tài liệu tham khảo.</p></div>
     </header>
-    <div className="rag-layout">
+    <div className="rag-layout chat-layout">
+      <aside className="chat-sidebar">
+      <section className="panel chat-context">
+        <div className="section-title"><span className="icon-well"><Icon name="person" /></span><h2>Hồ sơ dinh dưỡng</h2></div>
+        <dl><div><dt>TDEE</dt><dd>{metrics ? `${number.format(metrics.tdee)} kcal` : "—"}</dd></div>
+          <div><dt>BMI</dt><dd>{metrics ? number.format(metrics.bmi) : "—"}</dd></div>
+          <div><dt>Mục tiêu</dt><dd>{profile ? goals[profile.profile.goal] : "—"}</dd></div>
+          <div><dt>Nước ước tính</dt><dd>{metrics ? `${number.format(metrics.waterMl / 1000)} lít` : "—"}</dd></div></dl>
+        <p className="muted">Dùng các chỉ số này để bổ sung ngữ cảnh khi đặt câu hỏi.</p>
+      </section>
       <section className="panel rag-list" aria-labelledby="chat-history">
         <div className="rag-actions">
-          <h2 id="chat-history">Hội thoại</h2>
-          <button className="secondary" onClick={startNew} disabled={!!busy}>Hỏi mới</button>
+          <h2 id="chat-history">Chủ đề gần đây</h2>
         </div>
         {historyLoading && <p className="muted" role="status">Đang tải lịch sử…</p>}
         <Notice error={historyError} />
@@ -133,10 +143,28 @@ export function ChatScreen() {
         </ul>
         <Notice error={openError} />
       </section>
+      </aside>
       <section className="panel chat-thread" aria-labelledby="chat-thread-title">
-        <h2 id="chat-thread-title">{thread?.title ?? "Câu hỏi mới"}</h2>
+        <div className="chat-thread-top">
+          <span className="assistant-avatar" aria-hidden="true" />
+          <div><h2 id="chat-thread-title">NutriPlan AI</h2><small>{thread?.title ?? "Trợ lý dinh dưỡng"}</small></div>
+          <span className="pill">{busy ? "Đang xử lý" : "Sẵn sàng"}</span>
+          <button className="secondary" aria-label="Hỏi mới" onClick={startNew} disabled={!!busy}>Hội thoại mới</button>
+        </div>
         <div ref={log} className="chat-messages" role="log" aria-label="Tin nhắn" tabIndex={0}>
-          {!thread?.messages.length && <p className="muted">Bạn có thể hỏi về thành phần thực phẩm, khẩu phần hoặc dị ứng thực phẩm.</p>}
+          {!thread?.messages.length && <div className="chat-empty">
+            <span className="icon-well"><Icon name="auto_awesome" /></span>
+            <h3>NutriPlan AI có thể giúp gì cho bạn?</h3>
+            <p className="muted">Hỏi về thành phần thực phẩm, khẩu phần hoặc dị ứng thực phẩm.</p>
+            {!busy && <div className="chat-prompts">
+              {["Gợi ý bữa sáng giàu protein", "Một khẩu phần cơm nên dùng bao nhiêu?"].map(prompt =>
+                <button key={prompt} className="secondary" type="button" onClick={() => {
+                  requestId.current = null;
+                  setDraft(prompt);
+                  question.current?.focus();
+                }}>{prompt}</button>)}
+            </div>}
+          </div>}
           {thread?.messages.map(message => <article key={message.id} className={message.role === "USER" ? "chat-message chat-user" : "chat-message"}>
             <strong className="chat-role">{message.role === "USER" ? "Bạn" : "Chatbot"}</strong>
             <p className="rag-text">{message.content}</p>

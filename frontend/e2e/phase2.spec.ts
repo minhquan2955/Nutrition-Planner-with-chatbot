@@ -19,10 +19,12 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
     if (path === "/auth/csrf") return response({ headerName: "X-CSRF-TOKEN", token: "csrf" });
     if (path === "/me/profile") return response({
       id: "profile", version: 1, adult: true,
-      profile: { goal: "MAINTAIN", activityLevel: "SEDENTARY", weightKg: 70 },
+      profile: { goal: "MAINTAIN", activityLevel: "SEDENTARY", weightKg: 70, heightCm: 175 },
       metrics: { targetKcal: 1900, bmi: 23, estimatedBmr: 1580, tdee: 1900, proteinG: 95, fatG: 63, carbohydrateG: 237, waterMl: 2100 },
     });
-    if (path === "/recipes") return response([]);
+    if (path === "/recipes") return response([{
+      id: "recipe", name: "Phở bò đơn giản", kcalPerServing: 416.7, ingredients: [],
+    }]);
     if (path === "/meal-plan-jobs" && route.request().method() === "POST") {
       started = true;
       return response({ jobId, status: "QUEUED" }, 202);
@@ -38,18 +40,47 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
 
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
+  await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
   await page.getByRole("button", { name: "Thực đơn", exact: true }).click();
-  const navRows = await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("button")
-    .evaluateAll(buttons => new Set(buttons.map(button => button.getBoundingClientRect().top)).size);
-  expect(navRows).toBe(1);
+  await expect(page.getByRole("button", { name: "Điều hướng", exact: true })).toHaveAttribute("aria-expanded", "false");
   await page.getByRole("button", { name: "Tạo gợi ý" }).click();
   await expect(page.getByRole("status")).toContainText("Đang");
   complete = true;
   await expect(page.getByRole("heading", { name: "Bữa sáng" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Tuần của thực đơn" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Chưa có ảnh món ăn" })).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: "Nguyên liệu cần chuẩn bị" })).toBeVisible();
   await expect(page.getByText("1.875 kcal", { exact: true })).toBeVisible();
   await expect(page.getByText("1.900 kcal", { exact: true })).toBeVisible();
   await expect(page.getByText(/không kiểm tra dị ứng/)).toBeVisible();
   await page.reload();
+  await expect(page.getByRole("heading", { name: "Thực đơn một ngày" })).toBeVisible();
+  await expect(page.locator(".overview-meals").getByText("Phở bò đơn giản", { exact: true })).toHaveCount(3);
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.locator("body").evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: `test-results/overview-${width}.png`, fullPage: true });
+  }
+  await page.getByRole("button", { name: "Chỉ số", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "BMI & TDEE" })).toBeVisible();
+  await expect(page.getByText("175 cm")).toBeVisible();
+  await page.screenshot({ path: "test-results/metrics-1440.png", fullPage: true });
+  await page.getByRole("button", { name: "Tổng quan", exact: true }).click();
+  await page.getByRole("textbox", { name: "Hỏi NutriPlan AI" }).fill("Gợi ý món có đậu phụ");
+  await page.getByRole("button", { name: "Mở Chatbot" }).click();
+  await expect(page.getByRole("textbox", { name: "Câu hỏi" })).toHaveValue("Gợi ý món có đậu phụ");
+  await page.getByRole("button", { name: "Tổng quan", exact: true }).click();
+  await page.getByRole("button", { name: "Tra cứu chi tiết" }).click();
+  await expect(page.getByRole("heading", { name: "Phở bò đơn giản" })).toBeVisible();
+  await page.getByRole("button", { name: "1,5 khẩu phần" }).click();
+  await expect(page.getByText("625,05 kcal", { exact: true })).toBeVisible();
+  await page.screenshot({ path: "test-results/catalog-1440.png", fullPage: true });
+  await page.getByRole("searchbox", { name: "Tìm món ăn" }).fill("không có");
+  await expect(page.getByText("Không tìm thấy món phù hợp.")).toBeVisible();
+  await page.getByRole("searchbox", { name: "Tìm món ăn" }).fill("pho bo");
+  await expect(page.getByRole("heading", { name: "Phở bò đơn giản" })).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
   await page.getByRole("button", { name: "Thực đơn", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Bữa tối" })).toBeVisible();
   expect(await page.locator("body").evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(360);

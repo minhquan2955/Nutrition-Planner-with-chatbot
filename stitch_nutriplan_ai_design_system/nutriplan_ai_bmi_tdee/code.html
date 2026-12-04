@@ -1,0 +1,483 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NutriPlan AI — BMI &amp; TDEE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-forest': '#227342',
+        'brand-sprout': '#5DC24A',
+        'mint-wash': '#E4F6E7',
+        'light-primary': '#005A2D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#227342',
+        'light-on-primary-container': '#A4F5B8',
+        'light-secondary': '#056E00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#92FB7A',
+        'light-on-secondary-container': '#067500',
+        'light-tertiary': '#6D4400',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8E5900',
+        'light-on-tertiary-container': '#FFDDB8',
+        'light-success': '#196C3C',
+        'light-warning': '#A16600',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD5',
+        'light-on-error-container': '#930009',
+        'light-background': '#EDFEF1',
+        'light-on-background': '#111E17',
+        'light-surface': '#EDFEF1',
+        'light-surface-dim': '#CEDED2',
+        'light-surface-bright': '#EDFEF1',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#E7F8EB',
+        'light-surface-container': '#E2F2E5',
+        'light-surface-container-high': '#DCECE0',
+        'light-surface-container-highest': '#D6E7DA',
+        'light-on-surface': '#111E17',
+        'light-surface-variant': '#DBE5D9',
+        'light-on-surface-variant': '#404940',
+        'light-outline': '#6C766C',
+        'light-outline-variant': '#BFC9BE',
+        'light-inverse-surface': '#26332B',
+        'light-inverse-on-surface': '#E4F5E8',
+        'light-inverse-primary': '#88D89D',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#88D89D',
+        'dark-on-primary': '#00391A',
+        'dark-primary-container': '#227342',
+        'dark-on-primary-container': '#A4F5B8',
+        'dark-secondary': '#77DD61',
+        'dark-on-secondary': '#023A00',
+        'dark-secondary-container': '#067A00',
+        'dark-on-secondary-container': '#9FFF87',
+        'dark-tertiary': '#FFB95F',
+        'dark-on-tertiary': '#472A00',
+        'dark-tertiary-container': '#8E5900',
+        'dark-on-tertiary-container': '#FFDDB8',
+        'dark-success': '#498A64',
+        'dark-warning': '#FFB95F',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690004',
+        'dark-error-container': '#930009',
+        'dark-on-error-container': '#FFDAD5',
+        'dark-background': '#09160F',
+        'dark-on-background': '#D6E7DA',
+        'dark-surface': '#09160F',
+        'dark-surface-dim': '#09160F',
+        'dark-surface-bright': '#2E3C34',
+        'dark-surface-container-lowest': '#04110A',
+        'dark-surface-container-low': '#111E17',
+        'dark-surface-container': '#15221B',
+        'dark-surface-container-high': '#1F2D25',
+        'dark-surface-container-highest': '#2A382F',
+        'dark-on-surface': '#D6E7DA',
+        'dark-surface-variant': '#404940',
+        'dark-on-surface-variant': '#BFC9BE',
+        'dark-outline': '#899389',
+        'dark-outline-variant': '#404940',
+        'dark-inverse-surface': '#D6E7DA',
+        'dark-inverse-on-surface': '#26332B',
+        'dark-inverse-primary': '#196C3C',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-mint-wash selection:text-light-primary">
+  <div class="min-h-[1024px] flex flex-col md:flex-row relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Subtle organic background wave accent -->
+    <svg class="pointer-events-none fixed top-0 right-0 w-[640px] h-[360px] text-mint-wash/70 -z-10" viewBox="0 0 640 360" fill="none" aria-hidden="true">
+      <path d="M180 0C250 110 380 140 500 115C565 102 610 130 640 165V0H180Z" fill="currentColor"></path>
+    </svg>
+
+    <!-- Mobile Top Bar -->
+    <header class="md:hidden flex items-center justify-between px-4 py-3 bg-light-surface-container-lowest border-b border-light-outline-variant/50 sticky top-0 z-30">
+      <a href="../nutriplan-dashboard/NutriPlanDashboard.html" class="flex items-center gap-2.5">
+        <svg class="w-7 h-7 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 26C10 26 5 21 5 14C5 9 9 5 14 5C14 11 15 19 16 26Z" fill="#5DC24A"></path>
+          <path d="M16 26C22 26 27 21 27 14C27 9 23 5 18 5C17 11 16.5 19 16 26Z" fill="#227342"></path>
+        </svg>
+        <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tracking-tight">NutriPlan</span>
+      </a>
+      <button type="button" onclick="toggleMobileNav()" aria-label="Mở menu điều hướng" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+      </button>
+    </header>
+
+    <!-- Left Navigation Sidebar (Shell Parity) -->
+    <aside id="sidebar-nav" class="hidden md:flex md:flex-col md:w-[228px] shrink-0 min-h-[1024px] bg-light-surface-container-lowest/95 border-r border-light-outline-variant/50 px-4 py-6 justify-between z-20" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-7">
+        <a href="../nutriplan-dashboard/NutriPlanDashboard.html" class="flex items-center gap-2.5 px-2">
+          <svg class="w-8 h-8 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M15.5 26C9.5 26 4.5 21 4.5 14.5C4.5 9.5 8.5 5.5 13.5 5.5C14 11.5 14.8 19 15.5 26Z" fill="#5DC24A"></path>
+            <path d="M16 26C22.5 26 27.5 20.5 27.5 13.5C27.5 8.5 23.5 4.5 18 4.5C17 11 16.5 18.5 16 26Z" fill="#227342"></path>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tracking-tight">NutriPlan</span>
+        </a>
+
+        <nav aria-label="Điều hướng chính" class="flex flex-col gap-1.5">
+          <a href="../nutriplan-dashboard/NutriPlanDashboard.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Trang chủ</span>
+          </a>
+          <a href="../nutriplan-lookup/NutriPlanLookup.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Tra cứu</span>
+          </a>
+          <a href="../nutriplan-chatbot/NutriPlanChatbot.html" class="flex items-center justify-between w-full px-3.5 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">smart_toy</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Chatbot AI</span>
+            </span>
+            <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-mint-wash text-light-primary font-label text-label-sm">Nhanh</span>
+          </a>
+          <a href="../nutriplan-meal-plan/NutriPlanMealPlan.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant_menu</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Thực đơn</span>
+          </a>
+          <a href="#top" aria-current="page" class="flex items-center gap-3 px-3.5 py-2.5 rounded bg-mint-wash text-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">BMI &amp; TDEE</span>
+          </a>
+          <a href="#ho-so" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Hồ sơ</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-light-outline-variant/40">
+        <a href="../nutriplan-login/NutriPlanLogin.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant hover:bg-light-error-container/50 hover:text-light-error transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md">Đăng xuất</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main id="top" class="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8 max-w-[1160px] mx-auto w-full flex flex-col gap-6">
+
+      <!-- Top Header -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-balance">
+            Tính chỉ số BMI &amp; TDEE
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Cập nhật thông số cơ thể để NutriPlan AI tính toán mức calo và tỉ lệ dinh dưỡng chính xác nhất.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 self-start sm:self-auto shrink-0">
+          <button type="button" class="inline-flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm hover:border-light-primary/40 transition-colors duration-state-change">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDzYI31TJN3eE1riQ5hQtNIfrNjIx5qfzEZIW_mGm0Ra-d5QdDZ_RRfadZ0J_zTOoTULy352Xd2kcZGPtbp__RQSzxhdoukyxWYqmznzR0ACyS3M3sSwxFRhk9m2YmvuAwoxgEvUqGV8Qfg2yoivBza2HEiY9KxIWpSCm4Qx1JubDwhggPHmzw3LT6T25PPpMMFiG_deJmtUEuoYXKYCPpjzXlEofaPPqSGiyZYUoOTVyDc_5okNTlX5A" alt="Ảnh đại diện Minh Anh" class="w-9 h-9 rounded-full object-cover shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Minh Anh</span>
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Two-Column Calculator + Results -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left: Body Metrics Form (5 cols) -->
+        <section class="lg:col-span-5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm p-5 sm:p-6 flex flex-col gap-5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded bg-mint-wash text-light-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+            </span>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Thông số cơ thể</h2>
+          </div>
+
+          <form onsubmit="calculateMetrics(event)" class="flex flex-col gap-4">
+            <!-- Gender Segmented Control -->
+            <div class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Giới tính</span>
+              <div class="grid grid-cols-2 gap-2 p-1 rounded bg-light-surface-container-low border border-light-outline-variant/40">
+                <button type="button" id="gender-female" onclick="setGender(&#39;female&#39;)" class="py-2 rounded-sm bg-light-surface-container-lowest text-light-primary shadow-sm transition-colors duration-state-change">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Nữ</span>
+                </button>
+                <button type="button" id="gender-male" onclick="setGender(&#39;male&#39;)" class="py-2 rounded-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Nam</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Age, Height, Weight -->
+            <div class="grid grid-cols-3 gap-3">
+              <label class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Tuổi</span>
+                <input id="input-age" type="number" min="15" max="90" value="26" class="w-full px-3 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Cao (cm)</span>
+                <input id="input-height" type="number" min="130" max="220" value="162" class="w-full px-3 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Nặng (kg)</span>
+                <input id="input-weight" type="number" min="35" max="180" step="0.5" value="59" class="w-full px-3 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+              </label>
+            </div>
+
+            <!-- Activity Level -->
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Mức độ vận động</span>
+              <select id="input-activity" class="w-full px-3.5 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                <option value="1.2">Ít vận động (làm việc văn phòng)</option>
+                <option value="1.375">Nhẹ nhàng (1–3 buổi/tuần)</option>
+                <option value="1.55" selected>Vận động vừa (3–5 buổi/tuần)</option>
+                <option value="1.725">Năng động (6–7 buổi/tuần)</option>
+              </select>
+            </label>
+
+            <!-- Calculate CTA -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-all duration-state-change shadow-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calculate</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Tính BMI &amp; TDEE</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Right: Results & AI Caloric Targets (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+
+          <!-- BMI & Energy Overview Card -->
+          <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm p-5 sm:p-6 flex flex-col gap-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded bg-mint-wash text-light-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">health_metrics</span>
+                </span>
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Kết quả phân tích cơ thể</h2>
+              </div>
+              <span id="bmi-badge" data-design-text-token="label-sm" class="px-3 py-1 rounded-full bg-mint-wash text-light-primary font-label text-label-sm">Bình thường</span>
+            </div>
+
+            <!-- 3 KPI Tiles -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div class="p-4 rounded-md bg-light-surface-container-low/60 border border-light-outline-variant/50 flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Chỉ số BMI</span>
+                <span id="bmi-value" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">22,4</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Lý tưởng: 49–65 kg</span>
+              </div>
+
+              <div class="p-4 rounded-md bg-mint-wash/60 border border-light-primary/20 flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">TDEE hàng ngày</span>
+                <div class="flex items-baseline gap-1">
+                  <span id="tdee-value" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-primary tabular-nums">2.050</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-primary">kcal</span>
+                </div>
+                <span id="bmr-text" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">BMR: 1.320 kcal</span>
+              </div>
+
+              <div class="p-4 rounded-md bg-light-surface-container-low/60 border border-light-outline-variant/50 flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Nước khuyến nghị</span>
+                <div class="flex items-baseline gap-1">
+                  <span id="water-value" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">2,0</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">lít/ngày</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Khoảng 8 ly nước</span>
+              </div>
+            </div>
+
+            <!-- BMI Spectrum Scale -->
+            <div class="flex flex-col gap-2">
+              <div class="grid grid-cols-4 gap-1 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-light-surface-container-highest"></div>
+                <div class="bg-brand-sprout"></div>
+                <div class="bg-light-warning/70"></div>
+                <div class="bg-light-error/70"></div>
+              </div>
+              <div class="flex justify-between text-light-on-surface-variant">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Thiếu cân (&lt;18,5)</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Bình thường (18,5–24,9)</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Thừa cân (≥25)</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Caloric Goals & AI Action Card -->
+          <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-sm p-5 sm:p-6 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded bg-mint-wash text-light-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+                </span>
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Mức calo theo mục tiêu</h2>
+              </div>
+              <a href="../nutriplan-chatbot/NutriPlanChatbot.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">smart_toy</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Tạo thực đơn với AI</span>
+              </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div class="p-4 rounded-md bg-mint-wash/50 border border-light-primary/30 flex flex-col gap-1">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">Giảm mỡ nhẹ</span>
+                <span id="goal-cut" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums">1.550 kcal</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Giảm ~0,4 kg/tuần</span>
+              </div>
+
+              <div class="p-4 rounded-md bg-light-surface-container-low/60 border border-light-outline-variant/50 flex flex-col gap-1">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Duy trì cân nặng</span>
+                <span id="goal-maintain" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums">2.050 kcal</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Giữ vóc dáng ổn định</span>
+              </div>
+
+              <div class="p-4 rounded-md bg-light-surface-container-low/60 border border-light-outline-variant/50 flex flex-col gap-1">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Tăng cơ sạch</span>
+                <span id="goal-bulk" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums">2.300 kcal</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Tăng ~0,25 kg/tuần</span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let currentGender = 'female';
+
+    function toggleMobileNav() {
+      const aside = document.getElementById('sidebar-nav');
+      if (!aside) return;
+      aside.classList.toggle('hidden');
+      aside.classList.toggle('fixed');
+      aside.classList.toggle('inset-y-0');
+      aside.classList.toggle('left-0');
+      aside.classList.toggle('w-[240px]');
+      aside.classList.toggle('shadow-xl');
+    }
+
+    function setGender(gender) {
+      currentGender = gender;
+      const fBtn = document.getElementById('gender-female');
+      const mBtn = document.getElementById('gender-male');
+      if (!fBtn || !mBtn) return;
+      const activeClass = 'py-2 rounded-sm bg-light-surface-container-lowest text-light-primary shadow-sm transition-colors duration-state-change';
+      const inactiveClass = 'py-2 rounded-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
+      fBtn.className = gender === 'female' ? activeClass : inactiveClass;
+      mBtn.className = gender === 'male' ? activeClass : inactiveClass;
+    }
+
+    function formatNumber(n) {
+      return Math.round(n).toLocaleString('vi-VN');
+    }
+
+    function calculateMetrics(event) {
+      event.preventDefault();
+      const age = parseFloat(document.getElementById('input-age').value) || 26;
+      const height = parseFloat(document.getElementById('input-height').value) || 162;
+      const weight = parseFloat(document.getElementById('input-weight').value) || 59;
+      const activity = parseFloat(document.getElementById('input-activity').value) || 1.55;
+
+      const bmi = weight / Math.pow(height / 100, 2);
+      const bmr = (10 * weight) + (6.25 * height) - (5 * age) + (currentGender === 'male' ? 5 : -161);
+      const tdee = bmr * activity;
+      const water = weight * 0.033;
+
+      document.getElementById('bmi-value').textContent = bmi.toFixed(1).replace('.', ',');
+      document.getElementById('tdee-value').textContent = formatNumber(tdee);
+      document.getElementById('bmr-text').textContent = 'BMR: ' + formatNumber(bmr) + ' kcal';
+      document.getElementById('water-value').textContent = water.toFixed(1).replace('.', ',');
+
+      document.getElementById('goal-cut').textContent = formatNumber(Math.max(1200, tdee - 500)) + ' kcal';
+      document.getElementById('goal-maintain').textContent = formatNumber(tdee) + ' kcal';
+      document.getElementById('goal-bulk').textContent = formatNumber(tdee + 250) + ' kcal';
+
+      const badge = document.getElementById('bmi-badge');
+      if (bmi < 18.5) badge.textContent = 'Thiếu cân';
+      else if (bmi < 25) badge.textContent = 'Bình thường';
+      else badge.textContent = 'Thừa cân';
+    }
+  </script>
+
+
+</body></html>

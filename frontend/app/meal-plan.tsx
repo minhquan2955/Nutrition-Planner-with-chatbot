@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
-import { Notice } from "./components";
+import { FoodPlaceholder, Icon, Notice } from "./components";
 
 type Job = {
   jobId: string;
@@ -11,8 +11,8 @@ type Job = {
   errorCode: string | null;
 };
 
-const mealLabels = { BREAKFAST: "Bữa sáng", LUNCH: "Bữa trưa", DINNER: "Bữa tối" };
-type Plan = {
+export const mealLabels = { BREAKFAST: "Bữa sáng", LUNCH: "Bữa trưa", DINNER: "Bữa tối" };
+export type Plan = {
   id: string;
   date: string;
   targetKcal: number;
@@ -24,7 +24,7 @@ type Plan = {
   }[];
 };
 
-type Recipe = {
+export type Recipe = {
   id: string;
   name: string;
   source: string;
@@ -47,10 +47,11 @@ function isPending(job: Job | undefined) {
   return job?.status === "QUEUED" || job?.status === "RUNNING";
 }
 
-export function MealPlanScreen({ targetKcal, hasProfile, editProfile }: {
+export function MealPlanScreen({ targetKcal, hasProfile, editProfile, openChat }: {
   targetKcal?: number;
   hasProfile: boolean;
   editProfile: () => void;
+  openChat: (draft: string) => void;
 }) {
   const [plan, setPlan] = useState<Plan>();
   const [job, setJob] = useState<Job>();
@@ -59,7 +60,18 @@ export function MealPlanScreen({ targetKcal, hasProfile, editProfile }: {
   const [error, setError] = useState<unknown>(null);
   const [refresh, setRefresh] = useState(0);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [recipes, setRecipes] = useState<Recipe[]>();
   const pendingJobId = isPending(job) ? job?.jobId : undefined;
+
+  useEffect(() => {
+    let active = true;
+    void api<Recipe[]>("/recipes").then(items => {
+      if (active) setRecipes(items);
+    }).catch(() => {
+      if (active) setRecipes([]);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -118,10 +130,37 @@ export function MealPlanScreen({ targetKcal, hasProfile, editProfile }: {
   }
 
   const failed = job?.status === "FAILED" || job?.status === "TIMED_OUT";
+  const planDate = plan ? new Date(plan.date + "T12:00:00") : new Date();
+  const start = new Date(planDate);
+  start.setDate(planDate.getDate() - (planDate.getDay() + 6) % 7);
+  const week = Array.from({ length: 7 }, (_, position) => {
+    const day = new Date(start);
+    day.setDate(start.getDate() + position);
+    return day;
+  });
+  const ingredients = new Map<string, number>();
+  for (const meal of plan?.meals ?? []) {
+    for (const item of meal.items) {
+      for (const ingredient of recipes?.find(recipe => recipe.id === item.recipeId)?.ingredients ?? []) {
+        const name = ingredient.name + " · " + ingredient.preparationState;
+        ingredients.set(name, (ingredients.get(name) ?? 0) + ingredient.gramsPerServing * item.servings);
+      }
+    }
+  }
   return <>
     <header className="page-heading">
       <div><h1>Thực đơn một ngày</h1><p className="muted">Gợi ý bữa ăn theo kcal mục tiêu trong hồ sơ của bạn.</p></div>
     </header>
+    <section className="panel meal-calendar" aria-label="Tuần của thực đơn">
+      <div className="week-strip">{week.map(day => <div key={day.toISOString()}
+        aria-current={day.toDateString() === planDate.toDateString() ? "date" : undefined}>
+        <span>{day.toLocaleDateString("vi-VN", { weekday: "short" })}</span>
+        <strong>{day.toLocaleDateString("vi-VN", { day: "numeric", month: "numeric" })}</strong>
+      </div>)}</div>
+      {plan && <button className="secondary" onClick={() => openChat("Gợi ý cách điều chỉnh thực đơn một ngày theo mục tiêu của tôi.")}>
+        <Icon name="auto_awesome" /> Điều chỉnh với AI
+      </button>}
+    </section>
     <section className="panel meal-actions" aria-label="Tạo gợi ý thực đơn">
       <div className="meal-actions-row">
         <div>
@@ -154,18 +193,33 @@ export function MealPlanScreen({ targetKcal, hasProfile, editProfile }: {
       <div className="panel-heading"><h2 id="meal-result-heading">Gợi ý đã lưu</h2>
         <time dateTime={plan.date}>{plan.date.split("-").reverse().join("/")}</time>
       </div>
-      <dl className="meal-totals">
-        <div><dt>Kcal mục tiêu</dt><dd>{kcal.format(plan.targetKcal)} kcal</dd></div>
-        <div><dt>Tổng ước tính</dt><dd>{kcal.format(plan.totalKcal)} kcal</dd></div>
-      </dl>
+      <div className="meal-nutrition-grid">
+        <section className="meal-summary-card"><h3>Tổng năng lượng</h3><strong>{kcal.format(plan.totalKcal)} kcal</strong>
+          <span>Mục tiêu · <span>{kcal.format(plan.targetKcal)} kcal</span></span>
+          <progress aria-label="Tỷ lệ năng lượng so với mục tiêu" max={plan.targetKcal} value={Math.min(plan.totalKcal, plan.targetKcal)} />
+        </section>
+        {["Protein (Đạm)", "Carb (Tinh bột)", "Chất béo"].map(label =>
+          <section className="meal-summary-card" key={label}><h3>{label}</h3><strong>—</strong><span>Chưa có dữ liệu</span></section>)}
+      </div>
       <p className="muted">{plan.explanation}</p>
-      {plan.meals.map(meal => <section className="meal-group" key={meal.slot}>
-        <h3>{mealLabels[meal.slot]}</h3>
-        <ul>{meal.items.map(item => <li className="meal-item" key={item.recipeId}>
-          <div><strong>{item.recipeName}</strong><small>{quantity.format(item.servings)} khẩu phần</small></div>
-          <span>{kcal.format(item.kcal)} kcal</span>
-        </li>)}</ul>
-      </section>)}
+      <div className="meal-detail-grid">{plan.meals.map(meal => <section className="meal-group" key={meal.slot}>
+        <FoodPlaceholder />
+        <div className="meal-card-copy">
+          <h3>{mealLabels[meal.slot]}</h3>
+          <ul>{meal.items.map(item => <li className="meal-item" key={item.recipeId}>
+            <div><strong>{item.recipeName}</strong><small>{quantity.format(item.servings)} khẩu phần</small></div>
+            <span>{kcal.format(item.kcal)} kcal</span>
+          </li>)}</ul>
+        </div>
+      </section>)}</div>
+    </section>}
+    {plan && <section className="panel shopping-list">
+      <div className="panel-heading"><h2><Icon name="rice_bowl" /> Nguyên liệu cần chuẩn bị</h2>
+        {ingredients.size > 0 && <span className="pill">{ingredients.size} nguyên liệu</span>}
+      </div>
+      {ingredients.size > 0 ? <ul>{[...ingredients].map(([name, grams]) =>
+        <li key={name}>{name} <strong>{quantity.format(grams)} g</strong></li>)}</ul>
+        : <p className="muted">{recipes ? "Chưa có dữ liệu nguyên liệu cho thực đơn này." : "Đang tải nguyên liệu…"}</p>}
     </section>}
     <RecipeList />
   </>;
@@ -188,7 +242,7 @@ function RecipeList() {
   return <details className="panel recipe-catalog" onToggle={event => {
     if (event.currentTarget.open) void loadRecipes();
   }}>
-    <summary>Danh mục món mẫu</summary>
+    <summary><Icon name="rice_bowl" /> Danh mục món mẫu</summary>
     <Notice error={error} />
     {error != null && <button className="secondary" onClick={loadRecipes}>Tải lại danh mục</button>}
     {loading && <p role="status">Đang tải danh mục…</p>}
