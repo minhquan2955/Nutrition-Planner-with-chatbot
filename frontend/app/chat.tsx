@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { api, type ProfileView } from "../lib/api";
-import { goals, Icon, Notice } from "./components";
+import { api } from "../lib/api";
+import { Icon, Notice } from "./components";
 
 type Conversation = { id: string; title: string; createdAt: string };
 type Source = { id: string; title: string; version: string; pageStart: number; pageEnd: number; quotedText: string; available: boolean };
@@ -21,7 +21,7 @@ function newRequestId() {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
 
-export function ChatScreen({ initialDraft = "", profile }: { initialDraft?: string; profile?: ProfileView | null }) {
+export function ChatScreen({ initialDraft = "" }: { initialDraft?: string }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [historyError, setHistoryError] = useState<unknown>(null);
   const [historyVersion, setHistoryVersion] = useState(0);
@@ -34,8 +34,6 @@ export function ChatScreen({ initialDraft = "", profile }: { initialDraft?: stri
   const question = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const requestId = useRef<string | null>(null);
-  const metrics = profile?.metrics;
-  const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
@@ -107,49 +105,13 @@ export function ChatScreen({ initialDraft = "", profile }: { initialDraft?: stri
     }
   }
 
-  return <>
-    <header className="page-heading">
-      <div><h1>Trợ lý dinh dưỡng NutriPlan AI</h1><p className="muted">Hỏi đáp thành phần món ăn, tính khẩu phần và xem tài liệu tham khảo.</p></div>
-    </header>
-    <div className="rag-layout chat-layout">
-      <aside className="chat-sidebar">
-      <section className="panel chat-context">
-        <div className="section-title"><span className="icon-well"><Icon name="person" /></span><h2>Hồ sơ dinh dưỡng</h2></div>
-        <dl><div><dt>TDEE</dt><dd>{metrics ? `${number.format(metrics.tdee)} kcal` : "—"}</dd></div>
-          <div><dt>BMI</dt><dd>{metrics ? number.format(metrics.bmi) : "—"}</dd></div>
-          <div><dt>Mục tiêu</dt><dd>{profile ? goals[profile.profile.goal] : "—"}</dd></div>
-          <div><dt>Nước ước tính</dt><dd>{metrics ? `${number.format(metrics.waterMl / 1000)} lít` : "—"}</dd></div></dl>
-        <p className="muted">Dùng các chỉ số này để bổ sung ngữ cảnh khi đặt câu hỏi.</p>
-      </section>
-      <section className="panel rag-list" aria-labelledby="chat-history">
-        <div className="rag-actions">
-          <h2 id="chat-history">Chủ đề gần đây</h2>
-        </div>
-        {historyLoading && <p className="muted" role="status">Đang tải lịch sử…</p>}
-        <Notice error={historyError} />
-        {!!historyError && <button className="text-button" disabled={!!busy} onClick={() => {
-          setHistoryError(null);
-          setHistoryLoading(true);
-          setHistoryVersion(version => version + 1);
-        }}>Tải lại lịch sử</button>}
-        {!historyLoading && !historyError && conversations.length === 0 && <p className="muted">Chưa có hội thoại.</p>}
-        <ul className="rag-items">
-          {conversations.map(item => <li key={item.id}>
-            <button className="rag-item" aria-current={thread?.id === item.id ? "true" : undefined} onClick={() => void open(item.id)} disabled={!!busy}>
-              <strong>{item.title}</strong>
-              <time dateTime={item.createdAt}>{date.format(new Date(item.createdAt))}</time>
-            </button>
-          </li>)}
-        </ul>
-        <Notice error={openError} />
-      </section>
-      </aside>
+  return <div className="rag-layout chat-layout">
       <section className="panel chat-thread" aria-labelledby="chat-thread-title">
         <div className="chat-thread-top">
           <span className="assistant-avatar" aria-hidden="true" />
           <div><h2 id="chat-thread-title">NutriPlan AI</h2><small>{thread?.title ?? "Trợ lý dinh dưỡng"}</small></div>
           <span className="pill">{busy ? "Đang xử lý" : "Sẵn sàng"}</span>
-          <button className="secondary" aria-label="Hỏi mới" onClick={startNew} disabled={!!busy}>Hội thoại mới</button>
+          <button className="secondary" aria-label="Hỏi mới" onClick={startNew} disabled={!!busy}><Icon name="add" /> Hội thoại mới</button>
         </div>
         <div ref={log} className="chat-messages" role="log" aria-label="Tin nhắn" tabIndex={0}>
           {!thread?.messages.length && <div className="chat-empty">
@@ -184,14 +146,35 @@ export function ChatScreen({ initialDraft = "", profile }: { initialDraft?: stri
         <Notice error={sendError} />
         <form onSubmit={send} className="chat-form">
           <label htmlFor="chat-question">Câu hỏi</label>
-          <textarea ref={question} id="chat-question" rows={3} value={draft} readOnly={!!busy}
+          <textarea ref={question} id="chat-question" rows={2} value={draft} readOnly={!!busy} placeholder="Hỏi NutriPlan AI về dinh dưỡng…"
             required maxLength={4000} onChange={event => {
               requestId.current = null;
               setDraft(event.target.value);
             }} />
-          <button className="primary" disabled={!!busy || historyLoading || !draft.trim()}>{sendError ? "Thử gửi lại" : "Gửi câu hỏi"}</button>
+          <button className="primary" disabled={!!busy || historyLoading || !draft.trim()}><Icon name="send" /> {sendError ? "Thử gửi lại" : "Gửi câu hỏi"}</button>
         </form>
       </section>
-    </div>
-  </>;
+      <aside className="panel rag-list chat-history" aria-labelledby="chat-history">
+          <div className="rag-actions">
+            <h2 id="chat-history">Chủ đề gần đây</h2>
+          </div>
+          {historyLoading && <p className="muted" role="status">Đang tải lịch sử…</p>}
+          <Notice error={historyError} />
+          {!!historyError && <button className="text-button" disabled={!!busy} onClick={() => {
+            setHistoryError(null);
+            setHistoryLoading(true);
+            setHistoryVersion(version => version + 1);
+          }}>Tải lại lịch sử</button>}
+          {!historyLoading && !historyError && conversations.length === 0 && <p className="muted">Chưa có hội thoại.</p>}
+          <ul className="rag-items">
+            {conversations.map(item => <li key={item.id}>
+              <button className="rag-item" aria-current={thread?.id === item.id ? "true" : undefined} onClick={() => void open(item.id)} disabled={!!busy}>
+                <strong>{item.title}</strong>
+                <time dateTime={item.createdAt}>{date.format(new Date(item.createdAt))}</time>
+              </button>
+            </li>)}
+          </ul>
+          <Notice error={openError} />
+      </aside>
+    </div>;
 }

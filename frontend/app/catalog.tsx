@@ -45,9 +45,6 @@ export function Catalog({ openChat }: { openChat: (draft: string) => void }) {
   }, [attempt]);
 
   return <>
-    <header className="page-heading"><div><h1>Tra cứu dinh dưỡng</h1>
-      <p className="muted">Tìm món ăn và xem năng lượng, khẩu phần cùng nguồn dữ liệu.</p>
-    </div></header>
     <section className="panel catalog-tools" aria-label="Bộ lọc tra cứu">
       <div className="catalog-tools-row">
         <div className="catalog-search"><Icon name="search" />
@@ -79,7 +76,7 @@ export function Catalog({ openChat }: { openChat: (draft: string) => void }) {
           {matches.map(item => <li key={item.id}>
             <button type="button" className="catalog-result" aria-pressed={selected?.id === item.id}
               onClick={() => { setSelectedId(item.id); setPortion(1); }}>
-              <FoodPlaceholder />
+              <span className="icon-well"><Icon name={tab === "recipes" ? "rice_bowl" : "eco"} /></span>
               <span className="catalog-card-copy"><strong>{item.name}</strong><small>{"kcalPerServing" in item
                 ? `${amount.format(item.kcalPerServing)} kcal/khẩu phần` : `${amount.format(item.kcalPer100g)} kcal/100 g`}</small></span>
             </button>
@@ -89,7 +86,7 @@ export function Catalog({ openChat }: { openChat: (draft: string) => void }) {
       <section className="panel catalog-detail" aria-label="Chi tiết món ăn">
         {selected ? <>
           <div className="panel-heading"><h3>Chi tiết dinh dưỡng</h3></div>
-          <div className="catalog-detail-hero"><FoodPlaceholder />
+          <div className="catalog-detail-hero"><FoodPlaceholder icon={tab === "recipes" ? "rice_bowl" : "eco"} />
             <div><h2>{selected.name}</h2><span>{"kcalPerServing" in selected ? "Đơn vị theo khẩu phần" : selected.preparationState}</span></div>
           </div>
           <div className="catalog-portions" role="group" aria-label="Khẩu phần">

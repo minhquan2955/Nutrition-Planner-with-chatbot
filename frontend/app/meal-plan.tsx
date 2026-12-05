@@ -12,6 +12,7 @@ type Job = {
 };
 
 export const mealLabels = { BREAKFAST: "Bữa sáng", LUNCH: "Bữa trưa", DINNER: "Bữa tối" };
+export const mealIcons = { BREAKFAST: "light_mode", LUNCH: "restaurant", DINNER: "dark_mode" };
 export type Plan = {
   id: string;
   date: string;
@@ -148,9 +149,6 @@ export function MealPlanScreen({ targetKcal, hasProfile, editProfile, openChat }
     }
   }
   return <>
-    <header className="page-heading">
-      <div><h1>Thực đơn một ngày</h1><p className="muted">Gợi ý bữa ăn theo kcal mục tiêu trong hồ sơ của bạn.</p></div>
-    </header>
     <section className="panel meal-calendar" aria-label="Tuần của thực đơn">
       <div className="week-strip">{week.map(day => <div key={day.toISOString()}
         aria-current={day.toDateString() === planDate.toDateString() ? "date" : undefined}>
@@ -169,7 +167,7 @@ export function MealPlanScreen({ targetKcal, hasProfile, editProfile, openChat }
             : <p className="muted">{hasProfile ? "Cần chỉ số ước tính dành cho người trưởng thành." : "Hãy lưu hồ sơ để có mục tiêu năng lượng."}</p>}
         </div>
         {targetKcal !== undefined ? <button className="primary" onClick={create} disabled={loading || creating || !!pendingJobId || loadFailed}>
-          {plan ? "Tạo gợi ý mới" : "Tạo gợi ý"}
+          <Icon name="auto_awesome" /> {plan ? "Tạo gợi ý mới" : "Tạo gợi ý"}
         </button> : <button className="secondary" onClick={editProfile}>Xem hồ sơ</button>}
       </div>
       <p className="muted">Gợi ý mang tính tham khảo và không kiểm tra dị ứng, thực phẩm loại trừ hoặc ngân sách.</p>
@@ -203,7 +201,7 @@ export function MealPlanScreen({ targetKcal, hasProfile, editProfile, openChat }
       </div>
       <p className="muted">{plan.explanation}</p>
       <div className="meal-detail-grid">{plan.meals.map(meal => <section className="meal-group" key={meal.slot}>
-        <FoodPlaceholder />
+        <FoodPlaceholder icon={mealIcons[meal.slot]} />
         <div className="meal-card-copy">
           <h3>{mealLabels[meal.slot]}</h3>
           <ul>{meal.items.map(item => <li className="meal-item" key={item.recipeId}>

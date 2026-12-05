@@ -119,6 +119,39 @@ class Phase1ApiTest {
             .andExpect(jsonPath("metrics.fatG").value(65.95)).andExpect(jsonPath("metrics.waterMl").value(2100))
             .andExpect(jsonPath("ruleVersion").value("phase1-v1"));
     }
+    @Test void US02_account_details_persist_and_birth_date_recalculates_the_current_profile() throws Exception {
+        register("a@example.com"); register("b@example.com");
+        Cookie a=login("a@example.com","SecurePassword1!");
+        Cookie b=login("b@example.com","SecurePassword1!");
+        String context=sessionContexts.get(a.getValue());
+        LocalDate today=LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        String originalBirthDate=today.minusYears(30).toString();
+        var update=Map.of("displayName","Tên mới","birthDate",originalBirthDate,"expectedProfileVersion",0);
+        mvc.perform(put("/api/v1/auth/me").with(csrf()).contentType("application/json")
+            .content(json.writeValueAsString(update))).andExpect(status().isUnauthorized());
+        mvc.perform(put("/api/v1/auth/me").cookie(b).header("X-Session-Context",context).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(update)))
+            .andExpect(status().isConflict()).andExpect(jsonPath("code").value("SESSION_CHANGED"));
+        mvc.perform(put("/api/v1/auth/me").cookie(a).header("X-Session-Context",context).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(update)))
+            .andExpect(status().isOk()).andExpect(jsonPath("account.displayName").value("Tên mới"))
+            .andExpect(jsonPath("account.birthDate").value(originalBirthDate)).andExpect(jsonPath("profile").isEmpty());
+        mvc.perform(get("/api/v1/auth/me").cookie(a)).andExpect(jsonPath("birthDate").value(originalBirthDate));
+        save(a,profile(),200);
+        String newBirthDate=today.minusYears(35).toString();
+        String details=json.writeValueAsString(Map.of("displayName","Tên đã cập nhật","birthDate",newBirthDate,"expectedProfileVersion",1));
+        mvc.perform(put("/api/v1/auth/me").cookie(a).header("X-Session-Context",context).with(csrf())
+            .contentType("application/json").content(details))
+            .andExpect(status().isOk()).andExpect(jsonPath("account.email").value("a@example.com"))
+            .andExpect(jsonPath("profile.version").value(2)).andExpect(jsonPath("profile.profile.birthDate").value(newBirthDate))
+            .andExpect(jsonPath("profile.metrics.estimatedBmr").value(1623.75));
+        mvc.perform(put("/api/v1/auth/me").cookie(a).header("X-Session-Context",context).with(csrf())
+            .contentType("application/json").content(details))
+            .andExpect(status().isConflict()).andExpect(jsonPath("code").value("PROFILE_CONFLICT"));
+        assertThat(db.queryForObject("SELECT birth_date FROM nutrition_profiles WHERE version=1",LocalDate.class))
+            .isEqualTo(originalBirthDate);
+        mvc.perform(get("/api/v1/auth/me").cookie(b)).andExpect(jsonPath("displayName").value("Người dùng thử"));
+    }
     @Test void US02_TC03_underage_profile_can_be_saved_without_adult_estimates() throws Exception {
         register("a@example.com"); Cookie a=login("a@example.com","SecurePassword1!");
         var p=profile();

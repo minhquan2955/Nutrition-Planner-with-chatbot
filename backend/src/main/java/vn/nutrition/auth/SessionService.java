@@ -13,6 +13,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Optional;
@@ -36,8 +37,8 @@ public class SessionService {
     public Optional<Account> find(HttpServletRequest request) {
         String token=token(request);
         if(token==null || token.length()!=43) return Optional.empty();
-        return db.query("SELECT u.id,u.email,u.display_name,u.role,s.id AS session_context FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>now() AND u.status='ACTIVE'",
-            (rs,n)->new Account(rs.getObject("id",UUID.class),rs.getString("email"),rs.getString("display_name"),rs.getString("role"),rs.getObject("session_context",UUID.class)),hash(token)).stream().findFirst();
+        return db.query("SELECT u.id,u.email,u.display_name,u.role,u.birth_date,s.id AS session_context FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>now() AND u.status='ACTIVE'",
+            (rs,n)->new Account(rs.getObject("id",UUID.class),rs.getString("email"),rs.getString("display_name"),rs.getString("role"),rs.getObject("session_context",UUID.class),rs.getObject("birth_date",LocalDate.class)),hash(token)).stream().findFirst();
     }
     public UUID create(UUID userId,HttpServletRequest request,HttpServletResponse response) {
         revoke(request);

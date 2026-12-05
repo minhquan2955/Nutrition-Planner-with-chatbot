@@ -23,7 +23,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
     throw new ApiError(response.status, error.code, error.message, error.fieldErrors, error.traceId);
   }
   const result = response.status === 204 ? undefined : await response.json();
-  if (path === "/auth/login" || path === "/auth/me") sessionContext = result.sessionContext;
+  if (path === "/auth/login" || (path === "/auth/me" && method === "GET")) sessionContext = result.sessionContext;
   if (["/auth/logout", "/auth/change-password", "/auth/login"].includes(path)) {
     if (path !== "/auth/login") sessionContext = "";
     // Notification only; credentials and personal data never enter browser storage.
@@ -31,7 +31,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   }
   return result as T;
 }
-export type Account = { id: string; email: string; displayName: string; role: "USER" | "ADMIN" };
+export type Account = { id: string; email: string; displayName: string; role: "USER" | "ADMIN"; birthDate?: string | null };
 export type Profile = {
   expectedVersion: number; birthDate: string; sexForFormula: string; heightCm: number; weightKg: number;
   activityLevel: string; goal: string;

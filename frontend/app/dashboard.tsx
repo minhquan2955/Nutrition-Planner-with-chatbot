@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { api, type ProfileView } from "../lib/api";
 import { FoodPlaceholder, Icon, Notice } from "./components";
-import { mealLabels, type Plan, type Recipe } from "./meal-plan";
+import { mealIcons, mealLabels, type Plan, type Recipe } from "./meal-plan";
 
 const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 
@@ -37,7 +37,7 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
   return <div className="overview">
     <section className="panel overview-ai">
       <div className="overview-ai-heading">
-        <div className="mockup-robot" aria-hidden="true" />
+        <div className="assistant-portrait" aria-hidden="true" />
         <div><h2>NutriPlan AI <Icon name="auto_awesome" /></h2>
           <p>Tra cứu dinh dưỡng và tạo thực đơn cá nhân hóa theo mục tiêu của bạn.</p></div>
       </div>
@@ -49,7 +49,6 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
       </form>
       <div className="overview-actions">
         <button className="primary" onClick={metrics ? openMeals : edit}><Icon name="auto_awesome" /> Tạo thực đơn với AI</button>
-        <button className="secondary" onClick={metrics ? openMeals : edit}><Icon name="rice_bowl" /> Tạo thực đơn một ngày</button>
         <button className="secondary" onClick={() => openChat("Gợi ý bữa sáng giàu protein")}><Icon name="fitness_center" /> Gợi ý bữa sáng giàu protein</button>
         <button className="secondary" onClick={() => openChat("Tra cứu dinh dưỡng của yến mạch")}><Icon name="eco" /> Tra cứu dinh dưỡng của yến mạch</button>
       </div>
@@ -68,10 +67,10 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
         </dl>
         <div className="overview-meal-grid">
           {plan.meals.map(meal => <section key={meal.slot} className="overview-meal">
-            <div className="meal-card-media"><FoodPlaceholder />
+            <div className="meal-card-media"><FoodPlaceholder icon={mealIcons[meal.slot]} />
               <span className="calorie-badge">{number.format(meal.items.reduce((total, item) => total + item.kcal, 0))} kcal</span>
             </div>
-            <h3><span aria-hidden="true">{{ BREAKFAST: "☀", LUNCH: "♨", DINNER: "☾" }[meal.slot]}</span> {mealLabels[meal.slot]}</h3>
+            <h3>{mealLabels[meal.slot]}</h3>
             <ul>{meal.items.map(item => <li key={item.recipeId}>
               <strong>{item.recipeName}</strong>
               <span>{number.format(item.servings)} khẩu phần · {number.format(item.kcal)} kcal</span>
@@ -83,8 +82,8 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
         {metrics ? "Bạn chưa có gợi ý đã lưu." : "Hãy lưu hồ sơ có chỉ số ước tính để nhận gợi ý."}
       </p>}
       {!loading && !plan && !planError && <div className="overview-meal-grid meal-empty-grid">
-        {Object.values(mealLabels).map(label => <section key={label} className="overview-meal">
-          <FoodPlaceholder /><h3>{label}</h3><p className="muted">Chưa có gợi ý</p>
+        {(Object.keys(mealLabels) as (keyof typeof mealLabels)[]).map(slot => <section key={slot} className="overview-meal">
+          <FoodPlaceholder icon={mealIcons[slot]} /><h3>{mealLabels[slot]}</h3>
         </section>)}
       </div>}
       <p className="muted">Gợi ý mang tính tham khảo và không kiểm tra dị ứng, thực phẩm loại trừ hoặc ngân sách.</p>

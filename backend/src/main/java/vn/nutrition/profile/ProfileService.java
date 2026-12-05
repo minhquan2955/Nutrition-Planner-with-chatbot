@@ -41,12 +41,34 @@ public class ProfileService {
         checkVersion(expectedVersion,current);
         db.update("UPDATE nutrition_profiles SET is_current=false WHERE user_id=? AND is_current",account.id());
     }
+    private int ageAtPresent(LocalDate birthDate) {
+        LocalDate today=LocalDate.now(ZONE);
+        int age=Period.between(birthDate,today).getYears();
+        if(birthDate.isAfter(today) || age>120) throw ApiException.field("birthDate","Ngày sinh cần trong quá khứ và tuổi không quá 120.");
+        return age;
+    }
     @Transactional
     public View save(Account account,ProfileInput p) {
-        LocalDate today=LocalDate.now(ZONE);
-        int age=Period.between(p.birthDate(),today).getYears();
-        if(p.birthDate().isAfter(today) || age>120) throw ApiException.field("birthDate","Ngày sinh cần trong quá khứ và tuổi không quá 120.");
+        int age=ageAtPresent(p.birthDate());
         checkVersion(p.expectedVersion(),lockCurrentVersion(account));
+        return writeProfile(account,p,age);
+    }
+    @Transactional
+    public View updateBirthDate(Account account,LocalDate birthDate,int expectedVersion) {
+        int version=lockCurrentVersion(account);
+        if(birthDate==null) return version==0?null:get(account);
+        int age=ageAtPresent(birthDate);
+        checkVersion(expectedVersion,version);
+        if(version==0) {
+            db.update("UPDATE users SET birth_date=? WHERE id=?",birthDate,account.id());
+            return null;
+        }
+        View current=get(account);
+        ProfileInput p=current.profile();
+        if(birthDate.equals(p.birthDate())) return current;
+        return writeProfile(account,new ProfileInput(version,birthDate,p.sexForFormula(),p.heightCm(),p.weightKg(),p.activityLevel(),p.goal()),age);
+    }
+    private View writeProfile(Account account,ProfileInput p,int age) {
         int nextVersion=db.queryForObject("SELECT COALESCE(MAX(version),0)+1 FROM nutrition_profiles WHERE user_id=?",Integer.class,account.id());
         Rule rule=db.queryForObject("SELECT * FROM nutrition_rule_versions WHERE version='phase1-v1'",(rs,n)->new Rule(
             rs.getObject("id",UUID.class),rs.getString("version"),rs.getString("formula_name"),rs.getString("source_reference"),parse(rs.getString("parameters_json"))));
@@ -62,6 +84,7 @@ public class ProfileService {
             INSERT INTO calculation_snapshots(id,rule_version_id,profile_id,calculated_at,age_years,bmi,estimated_bmr,tdee,target_kcal,protein_g,carbohydrate_g,fat_g,water_ml)
             VALUES(?,?,?,now(),?,?,?,?,?,?,?,?,?)
             """,UUID.randomUUID(),rule.id(),profileId,age,metrics.bmi(),metrics.estimatedBmr(),metrics.tdee(),metrics.targetKcal(),metrics.proteinG(),metrics.carbohydrateG(),metrics.fatG(),metrics.waterMl());
+        db.update("UPDATE users SET birth_date=? WHERE id=?",p.birthDate(),account.id());
         return get(account);
     }
     @Transactional(readOnly=true)

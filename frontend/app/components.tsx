@@ -19,10 +19,8 @@ export function Icon({ name }: { name: string }) {
   return <span className="stitch-icon" aria-hidden="true">{name}</span>;
 }
 
-export function FoodPlaceholder() {
-  return <div className="food-placeholder" role="img" aria-label="Chưa có ảnh món ăn">
-    <Icon name="rice_bowl" /><span>Chưa có ảnh</span>
-  </div>;
+export function FoodPlaceholder({ icon = "rice_bowl" }: { icon?: string }) {
+  return <div className="food-placeholder" role="img" aria-label="Chưa có ảnh món ăn"><Icon name={icon} /></div>;
 }
 
 function PasswordInput({ name, registering, invalid }: {
@@ -32,14 +30,14 @@ function PasswordInput({ name, registering, invalid }: {
 }) {
   const [visible, setVisible] = useState(false);
   return <div className="password-input">
-    <span className="auth-field-symbol lock-symbol" aria-hidden="true" />
+    <span className="auth-field-symbol"><Icon name="lock" /></span>
     <input {...invalid} id={name} name={name} type={visible ? "text" : "password"}
       placeholder={name === "confirmPassword" ? "Nhập lại mật khẩu" : registering ? "Nhập mật khẩu" : "Mật khẩu"}
       autoComplete={registering ? "new-password" : "current-password"} required
       minLength={name === "password" && registering ? 12 : undefined} maxLength={72} />
-    {registering && <button type="button" className="text-button"
+    <button type="button" className="text-button"
       aria-label={name === "confirmPassword" ? "Hiện xác nhận mật khẩu" : "Hiện mật khẩu"}
-      aria-pressed={visible} onClick={() => setVisible(value => !value)}><span className="eye-symbol" aria-hidden="true" /></button>}
+      aria-pressed={visible} onClick={() => setVisible(value => !value)}><Icon name={visible ? "visibility_off" : "visibility"} /></button>
   </div>;
 }
 
@@ -93,12 +91,12 @@ export function AuthForm({ onLogin, notice, loadError }: {
         <Notice error={error ?? loadError} />
         <form onSubmit={submit} aria-busy={busy}>
           {registering && <Field name="displayName" label="Họ và tên" errors={fields}>
-            <div className="auth-field-input"><span className="auth-field-symbol user-symbol" aria-hidden="true" />
+            <div className="auth-field-input"><span className="auth-field-symbol"><Icon name="person" /></span>
               <input {...invalid("displayName")} id="displayName" name="displayName" placeholder="Nhập họ và tên" autoComplete="name" required maxLength={100} />
             </div>
           </Field>}
           <Field name="email" label="Email" errors={fields}>
-            <div className="auth-field-input"><span className="auth-field-symbol mail-symbol" aria-hidden="true" />
+            <div className="auth-field-input"><span className="auth-field-symbol"><Icon name="mail" /></span>
               <input {...invalid("email")} id="email" name="email" type="email" placeholder={registering ? "Nhập email" : "Email"} autoComplete="email" required maxLength={255} />
             </div>
           </Field>
@@ -137,6 +135,7 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
   onDelete: () => void; onReload: () => Promise<void>; calculator?: boolean;
 }) {
   const p = current?.profile;
+  const birthDate = p?.birthDate ?? account.birthDate;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const errors = error instanceof ApiError ? error.fieldErrors : {};
@@ -161,15 +160,19 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
       onDelete();
     } catch (e) { setError(e); } finally { setBusy(false); }
   }
-  return <>{!calculator && <header className="page-heading"><div><h1>Hồ sơ dinh dưỡng</h1><p className="muted">Quản lý thông tin tài khoản, thể trạng và mục tiêu cá nhân.</p></div></header>}
-    <div className={calculator ? "calculator-form" : "profile-layout"}>
+  return <div className={calculator ? "calculator-form" : "profile-layout"}>
     {!calculator &&
     <aside className="profile-summary">
-      <section className="panel profile-identity">
-        <span className="avatar" aria-hidden="true">{account.displayName.slice(0, 1).toUpperCase()}</span>
-        <h2>{account.displayName}</h2><p className="muted">{account.email}</p>
-        <span className="pill">Mục tiêu · {p ? goals[p.goal] : "Chưa thiết lập"}</span>
-        <dl><div><dt>Họ và tên</dt><dd>{account.displayName}</dd></div><div><dt>Email</dt><dd>{account.email}</dd></div></dl>
+      <section className="panel profile-identity" aria-labelledby="account-info-heading">
+        <div className="profile-identity-header">
+          <span className="avatar" aria-hidden="true">{account.displayName.slice(0, 1).toUpperCase()}</span>
+          <h2 id="account-info-heading">Thông tin tài khoản</h2>
+        </div>
+        <dl>
+          <div><dt>Tên người dùng</dt><dd>{account.displayName}</dd></div>
+          <div><dt>Ngày sinh</dt><dd>{birthDate ? <time dateTime={birthDate}>{birthDate.split("-").reverse().join("/")}</time> : "Chưa cập nhật"}</dd></div>
+          <div><dt>Email đăng nhập</dt><dd>{account.email}</dd></div>
+        </dl>
       </section>
       <section className="panel profile-current">
         <h2>Chỉ số hiện tại</h2>
@@ -182,17 +185,27 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
     </aside>}
     <form onSubmit={submit} className="profile-form"><Notice error={error} />
       {error instanceof ApiError && error.code === "PROFILE_CONFLICT" && <button type="button" className="secondary" onClick={async () => { try { await onReload(); setError(null); } catch (e) { setError(e); } }}>Tải lại hồ sơ</button>}
-      <section className="panel"><div className="section-title"><Icon name={calculator ? "monitoring" : "person"} /><div><h2>{calculator ? "Thông số cơ thể" : "Thể trạng và mục tiêu"}</h2><p>Chỉ số được tính từ thông tin bạn tự khai báo.</p></div></div>
+      <section className="panel"><div className="section-title"><span className="icon-well"><Icon name={calculator ? "monitoring" : "person"} /></span><div><h2>{calculator ? "Thông số cơ thể" : "Hồ sơ dinh dưỡng"}</h2><p>Chỉ số được tính từ thông tin bạn tự khai báo.</p></div></div>
         <div className="form-grid">
-          <Field name="birthDate" label="Ngày sinh" errors={errors}><input {...invalid("birthDate")} id="birthDate" name="birthDate" type="date" defaultValue={p?.birthDate} required /></Field>
-          <Field name="sexForFormula" label="Nhóm dùng cho công thức" errors={errors} hint="Hệ số của công thức Mifflin–St Jeor."><select id="sexForFormula" name="sexForFormula" defaultValue={p?.sexForFormula || "MALE"}><option value="MALE">Nam (+5)</option><option value="FEMALE">Nữ (−161)</option></select></Field>
+          <Field name="birthDate" label="Ngày sinh" errors={errors}><input {...invalid("birthDate")} id="birthDate" name="birthDate" type="date" defaultValue={birthDate ?? undefined} required /></Field>
+          <fieldset className="field formula-field" aria-describedby="formula-hint">
+            <legend>Nhóm dùng cho công thức</legend>
+            <div className="formula-options">
+              <label><input type="radio" name="sexForFormula" value="MALE" defaultChecked={(p?.sexForFormula ?? "MALE") === "MALE"} /><span>Nam (+5)</span></label>
+              <label><input type="radio" name="sexForFormula" value="FEMALE" defaultChecked={p?.sexForFormula === "FEMALE"} /><span>Nữ (−161)</span></label>
+            </div>
+            <small id="formula-hint">Hệ số của công thức Mifflin–St Jeor.</small>
+          </fieldset>
           <Field name="heightCm" label="Chiều cao (cm)" errors={errors}><input {...invalid("heightCm")} id="heightCm" name="heightCm" type="number" min="0.001" max="300" step="0.001" required defaultValue={p?.heightCm} placeholder="Ví dụ: 175" /></Field>
           <Field name="weightKg" label="Cân nặng (kg)" errors={errors}><input {...invalid("weightKg")} id="weightKg" name="weightKg" type="number" min="0.001" max="500" step="0.001" required defaultValue={p?.weightKg} placeholder="Ví dụ: 70" /></Field>
           <Field name="activityLevel" label="Mức độ vận động" errors={errors}><select id="activityLevel" name="activityLevel" defaultValue={p?.activityLevel || "SEDENTARY"}><option value="SEDENTARY">Ít vận động · 1,2</option><option value="LIGHT">Nhẹ, 1–3 buổi/tuần · 1,375</option><option value="MODERATE">Vừa, 3–5 buổi/tuần · 1,55</option><option value="ACTIVE">Nhiều, 6–7 buổi/tuần · 1,725</option><option value="VERY_ACTIVE">Rất nhiều, lao động nặng · 1,9</option></select></Field>
           <Field name="goal" label="Mục tiêu" errors={errors}><select id="goal" name="goal" defaultValue={p?.goal || "MAINTAIN"}><option value="MAINTAIN">Duy trì cân nặng</option><option value="LOSE">Giảm cân</option><option value="GAIN">Tăng cân</option><option value="MUSCLE">Tăng cơ</option></select></Field>
         </div>
+        <div className="form-actions">
+          {current && !calculator && <button type="button" className="secondary" onClick={deleteProfile} disabled={busy}>Xóa hồ sơ hiện tại</button>}
+          <button className="primary" disabled={busy}>{calculator ? "Tính BMI & TDEE" : "Lưu hồ sơ và tính chỉ số"}<Icon name="arrow_forward" /></button>
+        </div>
       </section>
-      <div className="form-actions">{current && !calculator && <button type="button" className="secondary" onClick={deleteProfile} disabled={busy}>Xóa hồ sơ hiện tại</button>}<button className="primary" disabled={busy}>{calculator ? "Tính BMI & TDEE" : "Lưu hồ sơ và tính chỉ số"}<Icon name="arrow_forward" /></button></div>
       {!calculator && <>
         <section className="panel profile-preferences">
           <div className="panel-heading"><h2><Icon name="auto_awesome" /> Tùy chỉnh cho NutriPlan AI</h2><span className="pill">Chưa hỗ trợ</span></div>
@@ -206,7 +219,7 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
             <div><dt>Gợi ý thực đơn buổi sáng</dt><dd>Chưa có lịch nhắc</dd></div></dl>
         </section>
       </>}
-    </form></div></>;
+    </form></div>;
 }
 
 const fmt = (n: number, digits = 0) => n.toLocaleString("vi-VN", { maximumFractionDigits: digits });
@@ -223,10 +236,7 @@ export function MetricsDetails({ view, openMeals }: { view: ProfileView | null; 
           <small>{metrics ? `REE/RMR · ${fmt(metrics.estimatedBmr)} kcal/ngày` : "kcal/ngày"}</small></div>
         <div><Icon name="water_drop" /><h3>Nước ước tính</h3><strong>{metrics ? fmt(metrics.waterMl / 1000, 1) : "—"}</strong><small>lít/ngày</small></div>
       </div>
-      {metrics ? <div className="bmi-scale">
-        <meter aria-label="Vị trí BMI trên thang minh họa từ 15 đến 40" min={15} max={40} value={Math.min(40, Math.max(15, metrics.bmi))} />
-        <div><span>15 kg/m²</span><span>Chỉ số BMI</span><span>40 kg/m²</span></div>
-      </div> : <p className="muted">{view && !view.adult ? "Công thức hiện tại áp dụng cho người từ 18 tuổi." : "Nhập thông số cơ thể để tính kết quả."}</p>}
+      {!metrics && <p className="muted">{view && !view.adult ? "Công thức hiện tại áp dụng cho người từ 18 tuổi." : "Nhập thông số cơ thể để tính kết quả."}</p>}
     </section>
     <section className="panel">
       <div className="panel-heading"><h2><Icon name="local_fire_department" /> Mức calo theo mục tiêu</h2>
@@ -255,6 +265,53 @@ export function MetricsDetails({ view, openMeals }: { view: ProfileView | null; 
 }
 
 
+type AccountDetails = { account: Account; profile: ProfileView | null };
+
+export function AccountDetailsForm({ account, profile, onSaved, onReload }: {
+  account: Account;
+  profile: ProfileView | null;
+  onSaved: (details: AccountDetails) => void;
+  onReload: () => Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const birthDate = profile?.profile.birthDate ?? account.birthDate;
+  const fields = error instanceof ApiError ? error.fieldErrors : {};
+  const invalid = (name: string) => ({ "aria-invalid": !!fields[name], "aria-describedby": fields[name] ? `${name}-error` : undefined });
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setBusy(true);
+    setError(null);
+    try {
+      const date = data.get("birthDate");
+      onSaved(await api<AccountDetails>("/auth/me", "PUT", {
+        displayName: data.get("displayName"),
+        birthDate: date && date !== birthDate ? date : null,
+        expectedProfileVersion: profile?.version ?? 0,
+      }));
+    } catch (e) { setError(e); } finally { setBusy(false); }
+  }
+
+  return <form className="panel" onSubmit={submit} aria-labelledby="account-details-heading" aria-busy={busy}>
+    <div className="section-title"><span className="icon-well"><Icon name="person" /></span>
+      <div><h2 id="account-details-heading">Thông tin tài khoản</h2><p>Email đăng nhập · {account.email}</p></div>
+    </div>
+    <Notice error={error} />
+    <Field name="displayName" label="Tên hiển thị" errors={fields}>
+      <input {...invalid("displayName")} id="displayName" name="displayName" defaultValue={account.displayName} autoComplete="name" required maxLength={100} />
+    </Field>
+    <Field name="birthDate" label="Ngày sinh" errors={fields}>
+      <input {...invalid("birthDate")} id="birthDate" name="birthDate" type="date" defaultValue={birthDate ?? undefined} autoComplete="bday" required={!!birthDate} />
+    </Field>
+    {error instanceof ApiError && error.code === "PROFILE_CONFLICT" && <button type="button" className="secondary" onClick={async () => {
+      setBusy(true);
+      try { await onReload(); setError(null); } catch (e) { setError(e); } finally { setBusy(false); }
+    }} disabled={busy}>Tải lại thông tin</button>}
+    <button className="primary" disabled={busy}>{busy ? "Đang lưu…" : "Lưu thông tin tài khoản"}</button>
+  </form>;
+}
+
 export function PasswordForm({ onChanged }: { onChanged: () => void }) {
   const [busy, setBusy] = useState(false); const [error, setError] = useState<unknown>(null);
   const fields = error instanceof ApiError ? error.fieldErrors : {};
@@ -265,9 +322,13 @@ export function PasswordForm({ onChanged }: { onChanged: () => void }) {
     try { await api("/auth/change-password", "POST", { currentPassword: d.get("currentPassword"), newPassword: d.get("newPassword") }); onChanged(); }
     catch (e) { setError(e); } finally { setBusy(false); }
   }
-  return <><header className="page-heading"><div><h1>Bảo mật tài khoản</h1><p className="muted">Đổi mật khẩu sẽ đăng xuất tất cả phiên đang mở.</p></div></header><form className="panel password-panel" onSubmit={submit}><Notice error={error} />
+  return <form className="panel password-panel" onSubmit={submit} aria-labelledby="password-heading">
+    <div className="section-title"><span className="icon-well"><Icon name="lock" /></span><div>
+      <h2 id="password-heading">Đổi mật khẩu</h2><p>Đổi mật khẩu sẽ đăng xuất tất cả phiên đang mở.</p>
+    </div></div>
+    <Notice error={error} />
     <Field name="currentPassword" label="Mật khẩu hiện tại" errors={fields}><input id="currentPassword" name="currentPassword" type="password" required autoComplete="current-password" maxLength={72} /></Field>
     <Field name="newPassword" label="Mật khẩu mới" errors={fields} hint="Ít nhất 12 ký tự, tối đa 72 byte UTF-8."><input id="newPassword" name="newPassword" type="password" required autoComplete="new-password" minLength={12} maxLength={72} /></Field>
     <Field name="confirm" label="Nhập lại mật khẩu mới"><input id="confirm" name="confirm" type="password" required autoComplete="new-password" minLength={12} maxLength={72} /></Field>
-    <button className="primary" disabled={busy}>{busy ? "Đang đổi…" : "Đổi mật khẩu"}</button></form></>;
+    <button className="primary" disabled={busy}>{busy ? "Đang đổi…" : "Đổi mật khẩu"}</button></form>;
 }

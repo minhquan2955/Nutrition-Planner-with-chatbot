@@ -158,9 +158,6 @@ export function RagDocumentsScreen() {
   }
 
   return <>
-    <header className="page-heading">
-      <div><h1>Quản lý tài liệu RAG</h1><p className="muted">Nạp PDF, đối chiếu đoạn trích với bản gốc, rồi kích hoạt tài liệu cho Chatbot.</p></div>
-    </header>
     <form className="panel rag-upload" onSubmit={upload}>
       <h2>Nạp tài liệu</h2>
       <Notice error={uploadError} />
