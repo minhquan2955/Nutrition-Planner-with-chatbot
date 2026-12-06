@@ -1,8 +1,10 @@
 package vn.nutrition.mealplan;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.ai.chat.messages.SystemMessage;
+import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
@@ -24,6 +26,7 @@ import java.util.UUID;
 @Component
 class OpenAiMealPlanner {
     static final String PROMPT_VERSION = "meal-day-v1";
+    static final String WEEK_PROMPT_VERSION = "meal-week-v1";
     private static final String SYSTEM_PROMPT = """
         Đề xuất thực đơn tham khảo một ngày bằng tiếng Việt từ dữ liệu JSON được cung cấp.
         Dùng đúng ba bữa BREAKFAST, LUNCH, DINNER. Mỗi bữa chọn 1 đến 4 món khác nhau
@@ -33,9 +36,7 @@ class OpenAiMealPlanner {
         MUSCLE (tăng cơ). Giải thích cách bố trí bữa, tối đa 280 ký tự, không ghi số kcal,
         không đưa lời khuyên y khoa, không tuyên bố phù hợp với dị ứng hay ngân sách.
         """;
-    private static final String SCHEMA = """
-        {"type":"object","additionalProperties":false,"required":["explanation","meals"],"properties":{
-          "explanation":{"type":"string"},
+    private static final String MEALS_PROPERTY = """
           "meals":{"type":"array","items":{
             "type":"object","additionalProperties":false,"required":["slot","items"],"properties":{
               "slot":{"type":"string","enum":["BREAKFAST","LUNCH","DINNER"]},
@@ -46,11 +47,26 @@ class OpenAiMealPlanner {
               }}
             }
           }}
-        }}
         """;
+    private static final String SCHEMA = """
+        {"type":"object","additionalProperties":false,"required":["explanation","meals"],"properties":{
+          "explanation":{"type":"string"},%s
+        }}
+        """.formatted(MEALS_PROPERTY);
+    private static final String WEEK_SCHEMA = """
+        {"type":"object","additionalProperties":false,"required":["explanation","days"],"properties":{
+          "explanation":{"type":"string"},"days":{"type":"array","items":{
+            "type":"object","additionalProperties":false,"required":["meals"],"properties":{%s}
+          }}
+        }}
+        """.formatted(MEALS_PROPERTY);
 
     record Candidate(UUID recipeId, String name, BigDecimal kcalPerServing) {}
-    record Request(BigDecimal targetKcal, String goal, List<Candidate> recipes) {}
+    record Request(BigDecimal targetKcal, String goal, List<Candidate> recipes, @JsonIgnore int dayCount) {
+        Request(BigDecimal targetKcal, String goal, List<Candidate> recipes) {
+            this(targetKcal, goal, recipes, 1);
+        }
+    }
     record Answer(String text, long inputTokens, long outputTokens) {}
 
     private final ObjectMapper json;
@@ -88,7 +104,14 @@ class OpenAiMealPlanner {
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("Cannot serialize meal suggestion input", e);
         }
-        var response = model.call(new Prompt(List.of(new SystemMessage(SYSTEM_PROMPT), new UserMessage(payload))));
+        var messages = List.<Message>of(new SystemMessage(input.dayCount() == 7
+            ? SYSTEM_PROMPT.replace("một ngày", "bảy ngày liên tiếp") +
+                " Trả đúng bảy ngày, áp dụng targetKcal riêng cho từng ngày. Món có thể lặp giữa các ngày."
+            : SYSTEM_PROMPT), new UserMessage(payload));
+        var prompt = input.dayCount() == 7 ? new Prompt(messages, OpenAiChatOptions.builder().model(modelName)
+            .responseFormat(new ResponseFormat(ResponseFormat.Type.JSON_SCHEMA, WEEK_SCHEMA))
+            .maxCompletionTokens(10_000).build()) : new Prompt(messages);
+        var response = model.call(prompt);
         var result = response.getResult();
         var usage = response.getMetadata().getUsage();
         var inputTokens = usage == null ? null : usage.getPromptTokens();

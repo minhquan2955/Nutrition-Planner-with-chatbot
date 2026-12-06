@@ -40,7 +40,9 @@ Các endpoint quản trị dưới đây phục vụ chuẩn bị kho và bảo 
 
 Worker ghi toàn bộ đoạn và trạng thái chờ duyệt trong một giao dịch. Tác vụ dở được nhận lại sau khi hết hạn giữ chỗ 5 phút. Với tệp lỗi hoặc lỗi embedding, Admin có thể nạp lại cùng thông tin ấn bản. Trình đọc trích xuất toàn tệp để xác định trang; chỉ các trang được chọn đi vào kho tìm kiếm. Khi nguồn bị thu hồi, các lượt hỏi mới bỏ qua nguồn đó và liên kết PDF ngừng phục vụ. Hội thoại trước đó vẫn giữ tên, phiên bản, trang và đoạn trích.
 
-Truy xuất cosine chính xác tối đa năm đoạn. Ngưỡng mặc định `RAG_MINIMUM_SIMILARITY=0.30` là tham số khởi điểm cần đo trên bộ câu hỏi thật. Mã nguồn trả về phải khớp tập đoạn đã truy xuất. Một mã sai khiến toàn bộ câu trả lời do model sinh được thay bằng thông báo thiếu căn cứ. Các lượt hỏi gần nhất giúp hiểu câu nối tiếp, trong giới hạn 8.000 token cho truy vấn embedding. Câu trả lời cũ chỉ hiện trong lịch sử trên giao diện. Log kỹ thuật dùng trace ID, thời gian và mã lỗi. Bảng tin nhắn lưu model, phiên bản prompt và số token khi nhà cung cấp có trả về.
+Với câu hỏi dinh dưỡng, backend tìm theo câu gốc, bản dịch tiếng Anh và tối đa hai bản viết lại có thuật ngữ khác biệt. Với yêu cầu kết hợp tạo thực đơn, chỉ phần câu hỏi dinh dưỡng được dùng để tìm nguồn. Bước phân loại tạo các bản viết lại và backend gửi các truy vấn khác nhau trong cùng một yêu cầu embedding. Mỗi truy vấn lấy tối đa 10 đoạn theo cosine với ngưỡng mặc định `RAG_MINIMUM_SIMILARITY=0.30`. Backend gộp hạng bằng Reciprocal Rank Fusion (RRF) và gửi tối đa năm đoạn cho model trả lời bằng tiếng Việt. Mã nguồn trả về phải khớp tập đoạn đã truy xuất. Một mã sai khiến toàn bộ câu trả lời do model sinh được thay bằng thông báo thiếu căn cứ.
+
+Các lượt hỏi gần nhất giúp hiểu câu nối tiếp, trong giới hạn 8.000 token cho truy vấn gốc khi tạo embedding. Câu trả lời cũ chỉ hiện trong lịch sử trên giao diện. Log kỹ thuật dùng trace ID, thời gian và mã lỗi. Bảng tin nhắn lưu model, phiên bản prompt và số token khi nhà cung cấp có trả về.
 
 Đổi model embedding cần nạp và duyệt lại các bản ghi nguồn với bộ vector tương thích. Khi xuất bản lại để phục vụ model mới, dùng mã phiên bản bản ghi mới có ghi rõ ấn bản gốc (ví dụ `2007-index-v2`), xác minh rồi thu hồi bản ghi cũ. Giữ nguyên các bản ghi đã được trích dẫn. Thay số chiều cần migration và lập lại chỉ mục. Tập hợp PDF gốc lưu trong volume riêng, xem [sao lưu và khôi phục](../README.md#sao-lưu-và-khôi-phục-thử).
 
@@ -50,7 +52,9 @@ Ngày 25/11/2026, `mvn verify` đạt **51 ca** trên PostgreSQL 17/pgvector. Ty
 
 Luồng tích hợp bổ sung chạy trên Next.js, Spring Boot và PostgreSQL với AI giả lập. Admin nạp PDF Việt Nam 4,7 MB, kiểm hai đoạn trích và kích hoạt. User hỏi về gạo nếp cái, nhận nguồn trang PDF 14 và mở PDF qua API hỗ trợ HTTP Range. Sau thu hồi, URL cũ trả 404 và lịch sử vẫn giữ đoạn trích. Chromium cũng xác nhận tệp gốc mở được tại trang 14 của 567 trang. Lần khôi phục vào database riêng giữ lịch sử trích dẫn và đối chiếu đúng checksum PDF với metadata.
 
-Chất lượng câu trả lời của OpenAI thật, độ bao phủ corpus và mục tiêu p95 dưới 5 giây **chưa đánh giá**. Các phép đo dùng bộ câu hỏi và cấu hình tải trong [kế hoạch 6 phase](Ke_hoach_TTCS_6_phase_va_User_Story.md).
+Ngày 06/12/2026, lần kiểm tra năm câu mẫu qua API với `gpt-6-luna` và `text-embedding-3-small` đạt **5/5** sau khi bổ sung truy vấn song ngữ và RRF. Trước đó đạt **3/5**, với hai câu tiếng Việt về PDF FDA báo thiếu căn cứ. Lần chạy sau trả nguồn FDA đúng trang 1 và 2, giữ nguyên kết quả đúng của hai câu số liệu và báo thiếu căn cứ cho câu ngoài kho. Câu hỏi nối tiếp về protein và quyền mở PDF sau thu hồi cũng được kiểm tra.
+
+Bộ đánh giá đầy đủ với OpenAI thật, độ bao phủ corpus và mục tiêu p95 dưới 5 giây **chưa đánh giá**. Các phép đo dùng bộ câu hỏi và cấu hình tải trong [kế hoạch 6 phase](Ke_hoach_TTCS_6_phase_va_User_Story.md).
 
 ## Cải thiện các plan ban đầu
 

@@ -70,6 +70,50 @@ test("US07 TC-11 TC-14 TC-15 retries a question and reopens the preserved source
   await expect(page.getByRole("link", { name: /Mở PDF/ })).toHaveCount(0);
 });
 
+test("US07 shows a cited answer alongside its seven-day plan and restores both", async ({ page }) => {
+  const summary = { id: "weekly-chat", title: "Thực đơn tuần", createdAt: "2026-12-06T09:00:00Z" };
+  const source = { id: "pdf", title: "Bảng thành phần", version: "2007", pageStart: 26, pageEnd: 26, quotedText: "Bánh phở tươi", available: true };
+  const messages = [{ id: "answer", role: "ASSISTANT", createdAt: summary.createdAt, content: "Bánh phở có 143 kcal trên 100 g.",
+    sources: [source], mealAction: { kind: "CREATED", jobId: "weekly-job" } }];
+  const days = Array.from({ length: 7 }, (_, index) => ({ date: `2026-12-${String(index + 6).padStart(2, "0")}`,
+    totalKcal: 1800, targetKcal: 1900, meals: [{ slot: "BREAKFAST", items: [{ recipeId: "recipe", recipeName: "Phở bò", servings: 1, kcal: 400 }] }] }));
+  let sent = false;
+  let finished = false;
+  await mockApi(page, "USER", async (route, path) => {
+    if (path === "/conversations") return route.fulfill({ json: [summary] });
+    if (path === "/conversations/weekly-chat") return route.fulfill({ json: { ...summary, messages: sent ? messages : [] } });
+    if (path.endsWith("/weekly-chat/messages")) {
+      sent = true;
+      return route.fulfill({ json: { ...summary, messages } });
+    }
+    if (path === "/meal-plan-jobs/weekly-job") return route.fulfill({ json: { jobId: "weekly-job",
+      status: finished ? "SUCCEEDED" : "RUNNING", mealPlanId: finished ? "week" : null } });
+    if (path === "/meal-plans/week" || path === "/meal-plans/latest") return route.fulfill({ json: {
+      id: "week", date: days[0].date, totalKcal: null, targetKcal: 1900, meals: [], explanation: "Ba bữa mỗi ngày", days,
+    } });
+    return route.fulfill({ status: 404 });
+  });
+  async function openChat() {
+    await page.getByRole("button", { name: "Chatbot", exact: true }).click();
+    await page.getByRole("button", { name: /Thực đơn tuần/ }).click();
+  }
+  await page.goto("/");
+  await openChat();
+  await page.getByRole("textbox", { name: "Câu hỏi", exact: true }).fill("Tạo thực đơn bảy ngày và cho biết kcal của bánh phở");
+  await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
+  await expect(page.getByRole("link", { name: /Mở PDF/ })).toHaveAttribute("href", /#page=26$/);
+  await expect(page.getByText("Đang tạo gợi ý…", { exact: true })).toBeVisible();
+  finished = true;
+  await expect(page.locator(".weekly-plan details")).toHaveCount(7);
+  await page.reload();
+  await openChat();
+  await expect(page.locator(".weekly-plan details")).toHaveCount(7);
+  await expect(page.getByRole("link", { name: /Mở PDF/ })).toBeVisible();
+  await page.getByRole("button", { name: "Tổng quan", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Thực đơn bảy ngày" })).toBeVisible();
+  await expect(page.getByText("Phở bò", { exact: true })).toBeVisible();
+});
+
 test("US05 TC-10 TC-15 uploads a PDF for review, activates it and revokes it", async ({ page }) => {
   const doc = {
     id: "pdf", title: "Bảng thành phần", publisher: "Viện Dinh dưỡng", publicationYear: 2007,

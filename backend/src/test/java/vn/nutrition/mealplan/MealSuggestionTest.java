@@ -31,6 +31,21 @@ class MealSuggestionTest {
         assertThat(plan.meals().getFirst().items().getFirst().kcal()).isEqualByComparingTo("481.875");
     }
 
+    @Test void sevenDayOutputRequiresEverySlot() {
+        String day = "{\"meals\":" + VALID.substring(VALID.indexOf('[')).strip();
+        String week = "{\"explanation\":\"Thực đơn bảy ngày\",\"days\":[" +
+            String.join(",", java.util.Collections.nCopies(7, day)) + "]}";
+        var result = validator.validateWeek(week, catalog);
+        assertThat(result.days()).hasSize(7).allSatisfy(plan -> {
+            assertThat(plan.meals()).hasSize(3);
+            assertThat(plan.totalKcal()).isEqualByComparingTo("963.750");
+        });
+        assertThatThrownBy(() -> validator.validateWeek(week.replace("DINNER", "LUNCH"), catalog))
+            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> validator.validateWeek(week.replaceFirst(java.util.regex.Pattern.quote(day + ","), ""), catalog))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"0", "-1", "3.01", "1.1234", "\"1\"", "null"})
     void US06_TC06_rejects_invalid_servings(String value) {

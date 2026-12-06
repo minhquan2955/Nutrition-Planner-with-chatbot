@@ -6,6 +6,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.ExecutionException;
+import java.util.List;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -56,7 +57,7 @@ class MealPlanWorker {
         var kcalById = recipes.stream().collect(Collectors.toMap(MealCatalog.Recipe::id, MealCatalog.Recipe::kcalPerServing));
         var candidates = recipes.stream()
             .map(r -> new OpenAiMealPlanner.Candidate(r.id(), r.name(), r.kcalPerServing())).toList();
-        var input = new OpenAiMealPlanner.Request(job.targetKcal(), job.goal(), candidates);
+        var input = new OpenAiMealPlanner.Request(job.targetKcal(), job.goal(), candidates, job.dayCount());
         String error = "MEAL_AI_UNAVAILABLE";
         for (int attempt = 0; attempt < 3; attempt++) {
             Long remainingMillis = plans.startAttempt(job.id());
@@ -76,9 +77,14 @@ class MealPlanWorker {
                 request.cancel(true);
             }
             plans.recordUsage(job.id(), answer);
-            MealSuggestion.Plan suggestion;
+            MealSuggestion.Week suggestion;
             try {
-                suggestion = validator.validate(answer.text(), kcalById);
+                if (job.dayCount() == 7) {
+                    suggestion = validator.validateWeek(answer.text(), kcalById);
+                } else {
+                    var day = validator.validate(answer.text(), kcalById);
+                    suggestion = new MealSuggestion.Week(day.explanation(), List.of(day));
+                }
             } catch (IllegalArgumentException e) {
                 error = "MEAL_AI_INVALID_OUTPUT";
                 continue;

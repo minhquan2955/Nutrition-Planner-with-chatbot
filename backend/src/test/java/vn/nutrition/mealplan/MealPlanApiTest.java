@@ -11,9 +11,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import vn.nutrition.rag.RagAi;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Collections;
 import java.util.Map;
 import java.util.UUID;
 
@@ -48,6 +50,7 @@ class MealPlanApiTest {
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate db;
     @MockitoBean OpenAiMealPlanner ai;
+    @MockitoBean RagAi rag;
 
     record Session(Cookie cookie, String context) {}
 
@@ -102,6 +105,63 @@ class MealPlanApiTest {
         assertThat(job.path("mealPlanId").isNull()).isTrue();
         assertThat(db.queryForObject("SELECT attempt_count FROM meal_plan_jobs WHERE id=?", Integer.class, UUID.fromString(id))).isEqualTo(3);
         assertThat(db.queryForObject("SELECT count(*) FROM meal_plans", Integer.class)).isZero();
+    }
+
+    @Test void weeklyChatJobAndExplicitRetryKeepStableReferences() throws Exception {
+        Session user = login("weekly@example.com");
+        Session other = login("weekly-other@example.com");
+        saveProfile(user, 30);
+        when(ai.generate(any())).thenReturn(new OpenAiMealPlanner.Answer(null, 1, 1));
+        String conversation = json.readTree(mvc.perform(post("/api/v1/conversations").cookie(user.cookie())
+            .header("X-Session-Context", user.context()).with(csrf()).contentType("application/json")
+            .content("{\"title\":\"Thực đơn tuần\"}")).andExpect(status().isCreated()).andReturn().getResponse()
+            .getContentAsString()).path("id").asText();
+        String path = "/api/v1/conversations/" + conversation;
+        when(rag.route(any(), any(), any(), any())).thenReturn(json.createObjectNode()
+            .put("action", "PLAN").put("question", "Bánh phở có bao nhiêu kcal?").put("days", 7)
+            .put("startDate", "").putNull("targetKcal"));
+        Map<String, String> question = Map.of("content", "Tạo thực đơn bảy ngày và cho biết kcal của bánh phở",
+            "requestId", UUID.randomUUID().toString());
+        var first = postChat(user, path + "/messages", question);
+        String original = first.at("/messages/1/mealAction/jobId").asText();
+        assertThat(first.at("/messages/1/mealAction/kind").asText()).isEqualTo("CREATED");
+        assertThat(first.at("/messages/1/content").asText()).contains("Chưa đủ căn cứ");
+        assertThat(postChat(user, path + "/messages", question).at("/messages/1/mealAction/jobId").asText()).isEqualTo(original);
+        assertThat(finished(user, original).path("status").asText()).isEqualTo("FAILED");
+
+        var day = json.createObjectNode().set("meals", json.readTree(VALID).path("meals"));
+        String output = json.createObjectNode().put("explanation", "Thực đơn bảy ngày")
+            .set("days", json.valueToTree(Collections.nCopies(7, day))).toString();
+        when(ai.generate(any())).thenAnswer(invocation -> {
+            assertThat(invocation.getArgument(0, OpenAiMealPlanner.Request.class).dayCount()).isEqualTo(7);
+            return new OpenAiMealPlanner.Answer(output, 1, 1);
+        });
+        Map<String, String> retry = Map.of("assistantMessageId", first.at("/messages/1/id").asText(),
+            "requestId", UUID.randomUUID().toString());
+        mvc.perform(post(path + "/meal-retries").cookie(other.cookie()).header("X-Session-Context", other.context()).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(retry))).andExpect(status().isNotFound());
+        var retried = postChat(user, path + "/meal-retries", retry);
+        String retryJob = retried.at("/messages/3/mealAction/jobId").asText();
+        assertThat(retryJob).isNotEmpty().isNotEqualTo(original);
+        assertThat(postChat(user, path + "/meal-retries", retry).at("/messages/3/mealAction/jobId").asText()).isEqualTo(retryJob);
+        var completed = finished(user, retryJob);
+        assertThat(completed.path("status").asText()).isEqualTo("SUCCEEDED");
+        String planId = completed.path("mealPlanId").asText();
+        mvc.perform(get(PLANS + "/latest").cookie(user.cookie())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(planId)).andExpect(jsonPath("$.days.length()").value(7))
+            .andExpect(jsonPath("$.days[6].meals.length()").value(3))
+            .andExpect(jsonPath("$.days[6].totalKcal").value(680.25));
+        mvc.perform(get(PLANS + "/" + planId).cookie(other.cookie())).andExpect(status().isNotFound());
+        mvc.perform(get(path).cookie(user.cookie())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[1].mealAction.jobId").value(original))
+            .andExpect(jsonPath("$.messages[3].mealAction.jobId").value(retryJob));
+        assertThat(db.queryForObject("SELECT count(*) FROM meal_plan_jobs", Integer.class)).isEqualTo(2);
+    }
+
+    private JsonNode postChat(Session user, String path, Map<String, String> body) throws Exception {
+        return json.readTree(mvc.perform(post(path).cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(body))).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString());
     }
 
     @Test void US06_TC14_discards_valid_result_after_deadline() throws Exception {

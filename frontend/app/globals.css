@@ -280,6 +280,11 @@ textarea { resize:vertical }
 .chat-messages>.muted { font-size:13px }
 .chat-message { background:#f5f8f1; border:1px solid var(--line); border-radius:11px; padding:12px 14px; justify-self:start; width:min(92%,680px) }
 .chat-message.chat-user { justify-self:end; width:fit-content; max-width:88% }
+.chat-meal { margin-top:12px; }
+.weekly-plan { display:grid; gap:8px; }
+.weekly-plan details { border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+.weekly-plan summary { cursor:pointer; overflow-wrap:anywhere; }
+.weekly-plan details[open] summary { margin-bottom:10px; }
 .chat-role { display:block; margin-bottom:4px; font-size:12px; color:#426346 }
 .rag-text { white-space:pre-wrap; overflow-wrap:anywhere }
 .chat-sources,.rag-chunks { list-style:none; padding:0; margin:12px 0 0; display:grid; gap:8px }

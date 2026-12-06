@@ -59,6 +59,45 @@ class ChatApiTest {
         db.execute("TRUNCATE users, rag_documents CASCADE");
         when(ai.embeddingModel()).thenReturn(MODEL);
         when(ai.embed(anyList(), any())).thenReturn(List.of(vector(1)));
+        when(ai.route(anyString(), anyList(), any(), any())).thenAnswer(call -> json.createObjectNode()
+            .put("action", "NONE").put("question", call.<String>getArgument(0)).put("days", 1)
+            .put("startDate", "").putNull("targetKcal"));
+    }
+
+    @Test void mixedTurnWithMissingProfileKeepsTheCitedAnswer() throws Exception {
+        var document = document("ACTIVE", MODEL, 1);
+        Session user = login();
+        String conversation = conversation(user);
+        when(ai.route(anyString(), anyList(), any(), any())).thenReturn(json.createObjectNode()
+            .put("action", "PLAN").put("question", "Bánh phở bao nhiêu kcal?").put("days", 7)
+            .put("startDate", "").putNull("targetKcal"));
+        when(ai.answer(anyString(), anyList(), anyList(), any())).thenReturn(new RagAi.Result(true,
+            "143 kcal trên 100 g.", List.of(document.chunk()), "fixture-chat", 16, 25));
+        mvc.perform(request(user, CHAT + "/" + conversation + "/messages", Map.of(
+            "content", "Tạo thực đơn bảy ngày và cho biết bánh phở có bao nhiêu kcal",
+            "requestId", UUID.randomUUID().toString()))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[1].sources[0].pageStart").value(26))
+            .andExpect(jsonPath("$.messages[1].mealNotice").value("PROFILE_REQUIRED"));
+        assertThat(db.queryForObject("SELECT count(*) FROM meal_plan_jobs", Integer.class)).isZero();
+    }
+
+    @Test void genericConsentCannotClearARestrictionAfterUnrelatedQuestions() throws Exception {
+        Session user = login();
+        String conversation = conversation(user);
+        when(ai.route(anyString(), anyList(), any(), any())).thenAnswer(call -> {
+            String message = call.getArgument(0);
+            String action = message.contains("đậu phộng") ? "RESTRICTED" : message.equals("Cứ làm đi") ? "PLAN" : "NONE";
+            return json.createObjectNode().put("action", action).put("question", action.equals("NONE") ? message : "")
+                .put("days", 7).put("startDate", "").putNull("targetKcal");
+        });
+        mvc.perform(send(user, conversation, "Tạo thực đơn bảy ngày không có đậu phộng")).andExpect(status().isOk());
+        for (int index = 0; index < 3; index++) {
+            mvc.perform(send(user, conversation, "Bánh phở có bao nhiêu kcal? " + index)).andExpect(status().isOk());
+        }
+        mvc.perform(request(user, CHAT + "/" + conversation + "/messages", Map.of(
+            "content", "Cứ làm đi", "requestId", UUID.randomUUID().toString())))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.messages[9].mealNotice").value("RESTRICTED"));
+        assertThat(db.queryForObject("SELECT count(*) FROM meal_plan_jobs", Integer.class)).isZero();
     }
 
     @Test void US07_TC02_owns_conversations_and_stores_insufficient_evidence_turn() throws Exception {
@@ -147,6 +186,38 @@ class ChatApiTest {
         verify(ai, never()).answer(anyString(), anyList(), anyList(), any());
     }
 
+    @Test void bilingualSearchFusesRankingsAndAnswersTheOriginalQuestion() throws Exception {
+        var vietnameseOnly = document("ACTIVE", MODEL, 1);
+        var evidence = document("ACTIVE", MODEL, 1);
+        var englishOnly = document("ACTIVE", MODEL, 1);
+        db.update("UPDATE rag_chunks SET embedding=CAST(? AS public.vector),page_start=2,page_end=2 WHERE id=?",
+            RagAi.vector(vector(.6f, .8f)), evidence.chunk());
+        db.update("UPDATE rag_chunks SET embedding=CAST(? AS public.vector) WHERE id=?",
+            RagAi.vector(vector(0, 1)), englishOnly.chunk());
+        var question = "Theo FDA, nguồn dị nguyên được nêu ở đâu trên nhãn?";
+        var english = "Where is the food source of a major allergen declared on the label?";
+        var route = json.createObjectNode().put("action", "NONE").put("question", "Nhãn ghi dị nguyên ở đâu?")
+            .put("days", 1).put("startDate", "").putNull("targetKcal");
+        route.putArray("searchQueries").add(english).add("  " + english + "  ").add(" ");
+        when(ai.route(anyString(), anyList(), any(), any())).thenReturn(route);
+        when(ai.embed(anyList(), any())).thenAnswer(call -> {
+            assertThat(call.<List<String>>getArgument(0)).containsExactly(question, english);
+            return List.of(vector(1), vector(0, 1));
+        });
+        when(ai.answer(anyString(), anyList(), anyList(), any())).thenAnswer(call -> {
+            assertThat(call.<String>getArgument(0)).isEqualTo(question);
+            var ids = call.<List<RagAi.Context>>getArgument(2).stream().map(RagAi.Context::id).toList();
+            assertThat(ids).containsExactlyInAnyOrder(evidence.chunk(), vietnameseOnly.chunk(), englishOnly.chunk());
+            assertThat(ids.getFirst()).isEqualTo(evidence.chunk());
+            return new RagAi.Result(true, "Nguồn có thể được ghi cạnh danh sách thành phần.",
+                List.of(evidence.chunk()), "fixture-chat", 16, 25);
+        });
+        Session user = login();
+        mvc.perform(send(user, conversation(user), question)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[1].sources[0].pageStart").value(2));
+        verify(ai).embed(anyList(), any());
+    }
+
     @Test void US07_TC14_discards_late_output_and_allows_retry() throws Exception {
         var document = document("ACTIVE", MODEL, 1);
         Session user = login();
@@ -218,9 +289,9 @@ class ChatApiTest {
         return new Document(id, chunk, file);
     }
 
-    private static float[] vector(float element) {
+    private static float[] vector(float... components) {
         float[] vector = new float[1536];
-        vector[0] = element;
+        System.arraycopy(components, 0, vector, 0, components.length);
         return vector;
     }
 

@@ -3,10 +3,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "../lib/api";
 import { Icon, Notice } from "./components";
+import { isPending, PlanDays, type Job, type Plan } from "./meal-plan";
 
 type Conversation = { id: string; title: string; createdAt: string };
 type Source = { id: string; title: string; version: string; pageStart: number; pageEnd: number; quotedText: string; available: boolean };
-type Message = { id: string; role: "USER" | "ASSISTANT"; content: string; createdAt: string; sources: Source[] };
+type MealAction = { kind: "CREATED" | "ALREADY_ACTIVE"; jobId: string };
+type Message = { id: string; role: "USER" | "ASSISTANT"; content: string; createdAt: string; sources: Source[];
+  mealAction?: MealAction | null; mealNotice?: string | null };
 type Thread = Conversation & { messages: Message[] };
 
 const conversationsPath = "/conversations";
@@ -21,7 +24,7 @@ function newRequestId() {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
 
-export function ChatScreen({ initialDraft = "" }: { initialDraft?: string }) {
+export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: string; openProfile?: () => void }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [historyError, setHistoryError] = useState<unknown>(null);
   const [historyVersion, setHistoryVersion] = useState(0);
@@ -34,6 +37,7 @@ export function ChatScreen({ initialDraft = "" }: { initialDraft?: string }) {
   const question = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const requestId = useRef<string | null>(null);
+  const retryIds = useRef(new Map<string, string>());
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
@@ -105,6 +109,24 @@ export function ChatScreen({ initialDraft = "" }: { initialDraft?: string }) {
     }
   }
 
+  async function retryMeal(messageId: string) {
+    if (busy || !thread) return;
+    const id = retryIds.current.get(messageId) ?? newRequestId();
+    retryIds.current.set(messageId, id);
+    setBusy("sending");
+    setSendError(null);
+    try {
+      setThread(await api<Thread>(`${threadPath(thread.id)}/meal-retries`, "POST", {
+        assistantMessageId: messageId, requestId: id,
+      }));
+      retryIds.current.delete(messageId);
+    } catch (error) {
+      setSendError(error);
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return <div className="rag-layout chat-layout">
       <section className="panel chat-thread" aria-labelledby="chat-thread-title">
         <div className="chat-thread-top">
@@ -119,7 +141,7 @@ export function ChatScreen({ initialDraft = "" }: { initialDraft?: string }) {
             <h3>NutriPlan AI có thể giúp gì cho bạn?</h3>
             <p className="muted">Hỏi về thành phần thực phẩm, khẩu phần hoặc dị ứng thực phẩm.</p>
             {!busy && <div className="chat-prompts">
-              {["Gợi ý bữa sáng giàu protein", "Một khẩu phần cơm nên dùng bao nhiêu?"].map(prompt =>
+              {["Tạo thực đơn bảy ngày cho tôi", "Một khẩu phần cơm nên dùng bao nhiêu?"].map(prompt =>
                 <button key={prompt} className="secondary" type="button" onClick={() => {
                   requestId.current = null;
                   setDraft(prompt);
@@ -140,6 +162,16 @@ export function ChatScreen({ initialDraft = "" }: { initialDraft?: string }) {
                   : <p className="muted">PDF không còn mở được.</p>}
               </li>)}
             </ul>}
+            {(message.mealNotice === "PROFILE_REQUIRED" || message.mealNotice === "METRICS_REQUIRED") && openProfile &&
+              <button className="secondary" onClick={openProfile}>Xem hồ sơ dinh dưỡng</button>}
+            {message.id === thread.messages.at(-1)?.id && message.mealNotice === "RESTRICTED" &&
+              <button className="secondary" disabled={!!busy} onClick={() => {
+                requestId.current = null;
+                setDraft("Tạo gợi ý thông thường");
+                question.current?.focus();
+              }}>Dùng gợi ý thông thường</button>}
+            {message.mealAction && <ChatMeal key={message.mealAction.jobId} action={message.mealAction}
+              busy={!!busy} retry={() => void retryMeal(message.id)} />}
           </article>)}
         </div>
         {busy && <p className="muted" role="status">{busy === "opening" ? "Đang mở hội thoại…" : "Chatbot đang tìm nguồn và trả lời…"}</p>}
@@ -177,4 +209,46 @@ export function ChatScreen({ initialDraft = "" }: { initialDraft?: string }) {
           <Notice error={openError} />
       </aside>
     </div>;
+}
+
+function ChatMeal({ action, busy, retry }: { action: MealAction; busy: boolean; retry: () => void }) {
+  const [job, setJob] = useState<Job>();
+  const [plan, setPlan] = useState<Plan>();
+  const [error, setError] = useState<unknown>(null);
+  const [reload, setReload] = useState(0);
+  const { jobId } = action;
+
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function load() {
+      try {
+        const current = await api<Job>(`/meal-plan-jobs/${encodeURIComponent(jobId)}`);
+        if (!active) return;
+        setJob(current);
+        if (isPending(current)) {
+          timer = setTimeout(load, 1000);
+        } else if (current.mealPlanId) {
+          const saved = await api<Plan>(`/meal-plans/${encodeURIComponent(current.mealPlanId)}`);
+          if (active) setPlan(saved);
+        }
+      } catch (cause) {
+        if (active) setError(cause);
+      }
+    }
+    void load();
+    return () => { active = false; clearTimeout(timer); };
+  }, [jobId, reload]);
+
+  return <div className="chat-meal">
+    {!error && (!job || isPending(job)) && <p role="status">{job?.status === "RUNNING" ? "Đang tạo gợi ý…" : "Đang chờ tạo gợi ý…"}</p>}
+    {!error && job?.status === "SUCCEEDED" && !plan && <p role="status">Đang tải gợi ý…</p>}
+    {(job?.status === "FAILED" || job?.status === "TIMED_OUT") && <>
+      <p>{job.status === "TIMED_OUT" ? "Hết thời gian tạo gợi ý." : "Không thể tạo gợi ý."}</p>
+      {action.kind === "CREATED" && <button className="secondary" disabled={busy} onClick={retry}>Thử lại thực đơn</button>}
+    </>}
+    <Notice error={error} />
+    {!!error && <button className="secondary" onClick={() => { setError(null); setReload(value => value + 1); }}>Tải lại thực đơn</button>}
+    {plan && <><p>{plan.explanation}</p><PlanDays plan={plan} /></>}
+  </div>;
 }

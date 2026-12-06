@@ -10,16 +10,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.nutrition.auth.Account;
 import vn.nutrition.common.ApiException;
+import vn.nutrition.mealplan.MealPlans;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
@@ -37,6 +44,10 @@ class ChatConversations {
     private static final String NO_EVIDENCE =
         "Chưa đủ căn cứ từ các tài liệu đang hoạt động để trả lời câu hỏi này.";
     private static final String PROMPT_VERSION = "rag-answer-v1";
+    private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final String RETRY_TEXT = "Thử tạo lại gợi ý thực đơn.";
+    private static final Pattern GENERAL_PLAN = Pattern.compile("(?iu)^(?:tôi\\s+)?(?:đồng ý|chấp nhận|hãy tạo|tạo)\\s+(?:gợi ý|thực đơn)\\s+(?:thông thường|chung)(?:[.!]?|\\s+không kiểm tra ràng buộc[.!]?)$");
+    private static final Pattern NEW_PLAN = Pattern.compile("(?iu)^yêu cầu mới\\s*:");
     private static final Pattern EMAIL = Pattern.compile(
         "[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}");
     private static final Pattern SECRET = Pattern.compile(
@@ -45,10 +56,15 @@ class ChatConversations {
 
     record Summary(UUID id, String title, OffsetDateTime createdAt) {}
     record Detail(UUID id, String title, OffsetDateTime createdAt, List<Message> messages) {}
-    record Message(UUID id, String role, String content, OffsetDateTime createdAt, List<Source> sources) {}
+    record Message(UUID id, String role, String content, OffsetDateTime createdAt, List<Source> sources,
+                   MealAction mealAction, String mealNotice) {}
+    record MealAction(String kind, UUID jobId) {}
     record Source(UUID id, String title, String version, int pageStart, int pageEnd, String quotedText,
                   boolean available) {}
-    private record MessageRow(UUID id, String role, String content, OffsetDateTime createdAt) {}
+    private record MessageRow(UUID id, String role, String content, OffsetDateTime createdAt,
+                              MealAction mealAction, String mealNotice) {}
+    private record StoredRequest(String content, UUID retryOf) {}
+    private record Turn(Answer answer, MealPlans.StartRequest mealRequest, String notice, String nutritionError) {}
     private record Chunk(UUID id, String content, double score) {}
     private record Answer(RagAi.Result result, List<Chunk> sources) {
         boolean supported() { return !sources.isEmpty(); }
@@ -57,17 +73,21 @@ class ChatConversations {
     private final JdbcTemplate db;
     private final TransactionTemplate transactions;
     private final RagAi ai;
+    private final ChatIntentResolver intents;
+    private final MealPlans plans;
     private final long timeoutMs;
     private final double minimumSimilarity;
     private final ThreadPoolExecutor workers = new ThreadPoolExecutor(0, 8, 30, TimeUnit.SECONDS,
         new SynchronousQueue<>(), Thread.ofVirtual().name("rag-chat-", 0).factory());
 
-    ChatConversations(JdbcTemplate db, TransactionTemplate transactions, RagAi ai,
+    ChatConversations(JdbcTemplate db, TransactionTemplate transactions, RagAi ai, ChatIntentResolver intents, MealPlans plans,
                       @Value("${app.rag-chat-timeout-ms:30000}") long timeoutMs,
                       @Value("${app.rag-minimum-similarity:0.30}") double minimumSimilarity) {
         this.db = db;
         this.transactions = transactions;
         this.ai = ai;
+        this.intents = intents;
+        this.plans = plans;
         if (timeoutMs <= 0 || timeoutMs > 30_000 || !Double.isFinite(minimumSimilarity)
             || minimumSimilarity < 0 || minimumSimilarity > 1) {
             throw new IllegalArgumentException("Invalid RAG chat configuration");
@@ -99,10 +119,14 @@ class ChatConversations {
     Detail detail(UUID owner, UUID id) {
         Summary conversation = owned(owner, id);
         var messages = db.query("""
-            SELECT id,role,content,created_at FROM chat_messages
-            WHERE conversation_id=? ORDER BY turn_index,CASE role WHEN 'USER' THEN 0 ELSE 1 END
+            SELECT m.id,m.role,m.content,m.created_at,m.meal_action,m.meal_notice,j.id AS meal_job_id
+            FROM chat_messages m JOIN chat_conversations c ON c.id=m.conversation_id
+            LEFT JOIN meal_plan_jobs j ON j.id=m.meal_job_id AND j.user_id=c.user_id
+            WHERE c.id=? AND c.user_id=? ORDER BY m.turn_index,CASE m.role WHEN 'USER' THEN 0 ELSE 1 END
             """, (rs, row) -> new MessageRow(rs.getObject("id", UUID.class), rs.getString("role"),
-            rs.getString("content"), rs.getObject("created_at", OffsetDateTime.class)), id);
+            rs.getString("content"), rs.getObject("created_at", OffsetDateTime.class),
+            rs.getObject("meal_job_id", UUID.class) == null ? null : new MealAction(rs.getString("meal_action"),
+                rs.getObject("meal_job_id", UUID.class)), rs.getString("meal_notice")), id, owner);
         Map<UUID, List<Source>> sources = db.query("""
             SELECT s.id,s.message_id,d.title,d.version,c.page_start,c.page_end,s.quoted_text_snapshot,
                    d.status='ACTIVE' AS available
@@ -115,7 +139,8 @@ class ChatConversations {
                 rs.getBoolean("available"))), id)
             .stream().collect(Collectors.groupingBy(Map.Entry::getKey, Collectors.mapping(Map.Entry::getValue, Collectors.toList())));
         return new Detail(conversation.id(), conversation.title(), conversation.createdAt(), messages.stream()
-            .map(m -> new Message(m.id(), m.role(), m.content(), m.createdAt(), sources.getOrDefault(m.id(), List.of())))
+            .map(m -> new Message(m.id(), m.role(), m.content(), m.createdAt(), sources.getOrDefault(m.id(), List.of()),
+                m.mealAction(), m.mealNotice()))
             .toList());
     }
 
@@ -130,16 +155,24 @@ class ChatConversations {
     }
 
     Detail send(Account account, UUID id, String content, UUID requestId) {
+        if (content == null || content.isBlank() || content.length() > 4000) {
+            throw ApiException.field("content", "Nhập câu hỏi từ 1 đến 4.000 ký tự.");
+        }
+        return process(account, id, content.strip(), requestId, null);
+    }
+
+    Detail retry(Account account, UUID id, UUID messageId, UUID requestId) {
+        if (messageId == null || requestId == null) throw ApiException.field("requestId", "Thiếu mã tin nhắn hoặc mã yêu cầu.");
+        return process(account, id, RETRY_TEXT, requestId, messageId);
+    }
+
+    private Detail process(Account account, UUID id, String question, UUID requestId, UUID retryOf) {
         long start = System.nanoTime();
         long timeoutNanos = TimeUnit.MILLISECONDS.toNanos(timeoutMs);
         long deadline = start + timeoutNanos;
         OffsetDateTime leaseDeadline = OffsetDateTime.now(ZoneOffset.UTC).plusNanos(timeoutNanos);
         owned(account.id(), id);
-        if (content == null || content.isBlank() || content.length() > 4000) {
-            throw ApiException.field("content", "Nhập câu hỏi từ 1 đến 4.000 ký tự.");
-        }
-        String question = content.strip();
-        if (alreadySaved(id, requestId, question)) return detail(account.id(), id);
+        if (alreadySaved(id, requestId, question, retryOf)) return detail(account.id(), id);
         UUID token = UUID.randomUUID();
         boolean acquired = false;
         try {
@@ -152,15 +185,18 @@ class ChatConversations {
             }));
             remaining(deadline);
             if (!acquired) {
+                if (alreadySaved(id, requestId, question, retryOf)) return detail(account.id(), id);
                 throw new ApiException(409, "CHAT_TURN_PENDING", "Hội thoại đang xử lý câu hỏi trước. Vui lòng thử lại.");
             }
             // A previous attempt may have committed between the first check and acquiring the lease.
-            if (alreadySaved(id, requestId, question)) return detail(account.id(), id);
-            Answer answer = awaitAnswer(account, id, question, deadline);
+            if (alreadySaved(id, requestId, question, retryOf)) return detail(account.id(), id);
+            Turn turn = retryOf == null ? buildTurn(account, id, question, requestId, deadline)
+                : buildRetry(account.id(), id, retryOf);
             long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
-            storeTurn(id, token, requestId, question, answer, elapsed, deadline);
+            storeTurn(account, id, token, requestId, question, retryOf, turn, elapsed, deadline);
             acquired = false;
-            LOG.info("RAG turn {} finished in {} ms (cited={})", token, elapsed, answer.supported());
+            LOG.info("RAG turn {} finished in {} ms (cited={})", token, elapsed,
+                turn.answer() != null && turn.answer().supported());
         } catch (QueryTimeoutException e) {
             throw traced(timeout(), token);
         } catch (ApiException e) {
@@ -174,22 +210,83 @@ class ChatConversations {
         return detail(account.id(), id);
     }
 
-    private boolean alreadySaved(UUID id, UUID requestId, String content) {
+    private boolean alreadySaved(UUID id, UUID requestId, String content, UUID retryOf) {
         if (requestId == null) return false;
-        var stored = db.queryForList("""
-            SELECT content FROM chat_messages WHERE conversation_id=? AND request_id=?
-            """, String.class, id, requestId);
+        var stored = db.query("""
+            SELECT content,retry_of FROM chat_messages WHERE conversation_id=? AND request_id=?
+            """, (rs, row) -> new StoredRequest(rs.getString("content"), rs.getObject("retry_of", UUID.class)), id, requestId);
         if (stored.isEmpty()) return false;
-        if (!stored.getFirst().equals(content)) {
+        if (!stored.getFirst().content().equals(content) || !Objects.equals(stored.getFirst().retryOf(), retryOf)) {
             throw new ApiException(409, "CHAT_REQUEST_CHANGED", "Mã lượt gửi đã được dùng cho câu hỏi khác.");
         }
         return true;
     }
 
-    private Answer awaitAnswer(Account account, UUID id, String question, long deadline) {
-        Future<Answer> work;
+    private Turn buildTurn(Account account, UUID id, String question, UUID requestId, long deadline) {
+        String text = sanitize(question, account);
+        String restriction = pendingRestriction(account, id);
+        ChatIntentResolver.Decision decision = text.isBlank()
+            ? new ChatIntentResolver.Decision("", null, ChatIntentResolver.Notice.CLARIFY, List.of())
+            : awaitWork(() -> {
+                var history = new ArrayList<>(userHistory(account, id));
+                if (restriction != null && !history.contains(restriction)) history.addFirst(restriction);
+                return intents.resolve(text, history, LocalDate.now(ZONE), remaining(deadline));
+            }, deadline);
+        if (restriction != null && decision.mealRequest() != null &&
+            !GENERAL_PLAN.matcher(text).matches() && !NEW_PLAN.matcher(text).find()) {
+            decision = new ChatIntentResolver.Decision(decision.nutritionQuestion(), null,
+                ChatIntentResolver.Notice.RESTRICTED, decision.searchQueries());
+        }
+        if (decision.mealRequest() != null && requestId == null) {
+            throw ApiException.field("requestId", "Cần mã yêu cầu để tạo gợi ý thực đơn.");
+        }
+        Answer answer = null;
+        String nutritionError = null;
+        if (!decision.nutritionQuestion().isBlank()) {
+            boolean mixed = decision.mealRequest() != null || decision.notice() != null;
+            try {
+                long answerDeadline = mixed ? deadline - TimeUnit.MILLISECONDS.toNanos(Math.min(1500, timeoutMs / 3)) : deadline;
+                String nutritionQuestion = mixed ? decision.nutritionQuestion() : text;
+                var searchQueries = decision.searchQueries();
+                answer = awaitWork(() -> generate(account, id, nutritionQuestion, searchQueries, answerDeadline), answerDeadline);
+            } catch (ApiException e) {
+                if (!mixed || e.status < 500) throw e;
+                nutritionError = "Chưa thể trả lời câu hỏi dinh dưỡng lúc này. Bạn có thể hỏi lại.";
+            }
+        }
+        return new Turn(answer, decision.mealRequest(), decision.notice() == null ? null : decision.notice().name(), nutritionError);
+    }
+
+    private String pendingRestriction(Account account, UUID id) {
+        return db.queryForList("""
+            SELECT u.content FROM chat_messages a JOIN chat_messages u ON u.conversation_id=a.conversation_id
+                AND u.turn_index=a.turn_index AND u.role='USER'
+            WHERE a.conversation_id=? AND a.role='ASSISTANT' AND a.meal_notice='RESTRICTED'
+                AND a.turn_index>COALESCE((SELECT MAX(turn_index) FROM chat_messages
+                    WHERE conversation_id=? AND meal_action IS NOT NULL), 0)
+            ORDER BY a.turn_index LIMIT 1
+            """, String.class, id, id).stream().findFirst().map(value -> sanitize(value, account)).orElse(null);
+    }
+
+    private Turn buildRetry(UUID owner, UUID id, UUID messageId) {
+        UUID jobId = db.query("""
+            SELECT m.meal_job_id FROM chat_messages m JOIN chat_conversations c ON c.id=m.conversation_id
+            JOIN meal_plan_jobs j ON j.id=m.meal_job_id AND j.user_id=c.user_id
+            WHERE c.id=? AND c.user_id=? AND m.id=? AND m.role='ASSISTANT' AND m.meal_action='CREATED'
+            """, (rs, row) -> rs.getObject("meal_job_id", UUID.class), id, owner, messageId).stream().findFirst()
+            .orElseThrow(() -> new ApiException(404, "CHAT_MEAL_NOT_FOUND", "Không tìm thấy tác vụ trong hội thoại."));
+        var job = plans.job(owner, jobId);
+        if (job == null || !("FAILED".equals(job.status()) || "TIMED_OUT".equals(job.status()))) {
+            throw new ApiException(409, "CHAT_MEAL_NOT_RETRYABLE", "Chỉ thử lại tác vụ đã lỗi hoặc hết thời gian.");
+        }
+        if (job.startDate().isBefore(LocalDate.now(ZONE))) return new Turn(null, null, "RETRY_DATE", null);
+        return new Turn(null, new MealPlans.StartRequest(job.startDate(), job.dayCount(), null), null, null);
+    }
+
+    private <T> T awaitWork(Callable<T> action, long deadline) {
+        Future<T> work;
         try {
-            work = workers.submit(() -> generate(account, id, question, deadline));
+            work = workers.submit(action);
         } catch (RejectedExecutionException busy) {
             throw new ApiException(503, "CHAT_BUSY", "Chatbot đang bận. Vui lòng thử lại.");
         }
@@ -209,7 +306,7 @@ class ChatConversations {
         }
     }
 
-    private Answer generate(Account account, UUID id, String question, long deadline) {
+    private Answer generate(Account account, UUID id, String question, List<String> searchQueries, long deadline) {
         String model = ai.embeddingModel();
         boolean ready = Boolean.TRUE.equals(db.queryForObject("""
             SELECT EXISTS (SELECT 1 FROM rag_chunks c JOIN rag_documents d ON d.id=c.document_id
@@ -218,24 +315,36 @@ class ChatConversations {
         if (!ready) return new Answer(null, List.of());
         String text = sanitize(question, account);
         if (text.isBlank()) return new Answer(null, List.of());
-        var history = db.queryForList("""
-            SELECT content FROM (SELECT content,turn_index FROM chat_messages
-            WHERE conversation_id=? AND role='USER' ORDER BY turn_index DESC LIMIT 3) recent ORDER BY turn_index
-            """, String.class, id).stream().map(value -> sanitize(value, account)).filter(value -> !value.isBlank()).toList();
+        var history = userHistory(account, id);
         // Put the current question and newest context first so truncation drops older context.
         String query = text + (history.isEmpty() ? "" : "\n" + String.join("\n", history.reversed()));
         var encoding = RagAi.EMBEDDING_TOKENIZER;
         var encoded = encoding.encodeOrdinary(query, MAX_QUERY_TOKENS);
         if (encoded.isTruncated()) query = encoding.decode(encoded.getTokens());
-        String vector = RagAi.vector(ai.embed(List.of(query), remaining(deadline)).getFirst());
+        Map<String, String> queries = new LinkedHashMap<>();
+        queries.put(queryKey(text), query);
+        for (String candidate : searchQueries) {
+            String cleaned = sanitize(candidate, account);
+            if (!cleaned.isBlank()) queries.putIfAbsent(queryKey(cleaned), cleaned);
+        }
+        String vectors = ai.embed(List.copyOf(queries.values()), remaining(deadline)).stream()
+            .map(RagAi::vector).collect(Collectors.joining(",", "[", "]"));
         var chunks = db.query("""
-            SELECT id,content,score FROM (
-              SELECT c.id,c.content,1-(c.embedding OPERATOR(public.<=>) CAST(? AS public.vector)) AS score
-              FROM rag_chunks c JOIN rag_documents d ON d.id=c.document_id
-              WHERE d.status='ACTIVE' AND c.embedding_model=? AND c.embedding_dimensions=1536
-            ) ranked WHERE score>=? ORDER BY score DESC,id LIMIT 5
+            SELECT id,content,MAX(score) AS score
+            FROM json_array_elements_text(CAST(? AS json)) AS q(vector)
+            CROSS JOIN LATERAL (
+              SELECT id,content,score,ROW_NUMBER() OVER (ORDER BY score DESC,id) AS rank
+              FROM (
+                SELECT c.id,c.content,1-(c.embedding OPERATOR(public.<=>) CAST(q.vector AS public.vector)) AS score
+                FROM rag_chunks c JOIN rag_documents d ON d.id=c.document_id
+                WHERE d.status='ACTIVE' AND c.embedding_model=? AND c.embedding_dimensions=1536
+                ORDER BY score DESC,c.id LIMIT 10
+              ) candidates WHERE score>=?
+            ) ranked
+            GROUP BY id,content
+            ORDER BY SUM(1.0/(60+rank)) DESC,MAX(score) DESC,id LIMIT 5
             """, (rs, row) -> new Chunk(rs.getObject("id", UUID.class), rs.getString("content"),
-            rs.getDouble("score")), vector, model, minimumSimilarity);
+            rs.getDouble("score")), vectors, model, minimumSimilarity);
         if (chunks.isEmpty()) return new Answer(null, List.of());
         var result = ai.answer(text, history, chunks.stream().map(c -> new RagAi.Context(c.id(), c.content())).toList(),
             remaining(deadline));
@@ -249,27 +358,56 @@ class ChatConversations {
         return new Answer(result, result.citationIds().stream().distinct().map(retrieved::get).toList());
     }
 
-    private void storeTurn(UUID id, UUID token, UUID requestId, String question, Answer answer, long elapsed, long deadline) {
+    private static String queryKey(String query) {
+        return query.toLowerCase(Locale.ROOT).replaceAll("(?U)\\s+", " ").strip();
+    }
+
+    private List<String> userHistory(Account account, UUID id) {
+        return db.queryForList("""
+            SELECT content FROM (SELECT content,turn_index FROM chat_messages
+            WHERE conversation_id=? AND role='USER' AND retry_of IS NULL
+            ORDER BY turn_index DESC LIMIT 3) recent ORDER BY turn_index
+            """, String.class, id).stream().map(value -> sanitize(value, account)).filter(value -> !value.isBlank()).toList();
+    }
+
+    private void storeTurn(Account account, UUID id, UUID token, UUID requestId, String question, UUID retryOf,
+                           Turn outcome, long elapsed, long deadline) {
         transactions.executeWithoutResult(status -> {
             limitStatements(deadline);
             int turn = db.query("""
                 UPDATE chat_conversations SET turn_count=turn_count+1
                 WHERE id=? AND pending_id=? AND pending_until>clock_timestamp() RETURNING turn_count
                 """, (rs, row) -> rs.getInt(1), id, token).stream().findFirst().orElseThrow(ChatConversations::timeout);
-            var result = answer.result();
+            var answer = outcome.answer();
+            var result = answer == null ? null : answer.result();
+            String notice = outcome.notice();
+            MealAction mealAction = null;
+            if (outcome.mealRequest() != null) {
+                if (outcome.mealRequest().startDate().isBefore(LocalDate.now(ZONE))) {
+                    notice = "SCHEDULE";
+                } else {
+                    var started = plans.start(account, outcome.mealRequest());
+                    notice = started.status().name();
+                    if (started.job() != null) mealAction = new MealAction(notice, started.job().jobId());
+                }
+            }
+            String nutrition = answer == null ? outcome.nutritionError() : answer.supported() ? result.content() : NO_EVIDENCE;
+            String meal = notice == null ? null : mealText(notice);
+            String content = nutrition == null ? meal : meal == null ? nutrition : nutrition + "\n\n" + meal;
             db.update("""
-                INSERT INTO chat_messages(conversation_id,turn_index,role,content,request_id) VALUES (?,?,'USER',?,?)
-                """, id, turn, question, requestId);
+                INSERT INTO chat_messages(conversation_id,turn_index,role,content,request_id,retry_of) VALUES (?,?,'USER',?,?,?)
+                """, id, turn, question, requestId, retryOf);
             UUID message = db.queryForObject("""
                 INSERT INTO chat_messages(conversation_id,turn_index,role,content,status,model_name,prompt_version,
-                                          response_time_ms,input_tokens,output_tokens,trace_id)
-                VALUES (?,?,'ASSISTANT',?,?,?,?,?,?,?,?) RETURNING id
-                """, UUID.class, id, turn, answer.supported() ? result.content() : NO_EVIDENCE,
-                answer.supported() ? "COMPLETE" : "INSUFFICIENT_EVIDENCE", result == null ? null : result.modelName(),
+                                          response_time_ms,input_tokens,output_tokens,trace_id,meal_job_id,meal_action,meal_notice)
+                VALUES (?,?,'ASSISTANT',?,?,?,?,?,?,?,?,?,?,?) RETURNING id
+                """, UUID.class, id, turn, content == null ? mealText("CLARIFY") : content,
+                answer != null && !answer.supported() ? "INSUFFICIENT_EVIDENCE" : "COMPLETE", result == null ? null : result.modelName(),
                 result == null ? null : PROMPT_VERSION, elapsed, result == null ? null : result.inputTokens(),
-                result == null ? null : result.outputTokens(), token);
+                result == null ? null : result.outputTokens(), token, mealAction == null ? null : mealAction.jobId(),
+                mealAction == null ? null : mealAction.kind(), notice);
             int index = 0;
-            for (Chunk source : answer.sources()) {
+            for (Chunk source : answer == null ? List.<Chunk>of() : answer.sources()) {
                 db.update("""
                     INSERT INTO chat_sources(chunk_id,message_id,citation_index,relevance_score,quoted_text_snapshot)
                     VALUES (?,?,?,?,?)
@@ -283,6 +421,20 @@ class ChatConversations {
             if (completed != 1) throw timeout();
             remaining(deadline);
         });
+    }
+
+    private static String mealText(String notice) {
+        return switch (notice) {
+            case "CREATED" -> "Đã gửi yêu cầu tạo gợi ý thực đơn.";
+            case "ALREADY_ACTIVE" -> "Yêu cầu trước vẫn đang xử lý. Bạn có thể gửi yêu cầu mới sau khi tác vụ này kết thúc.";
+            case "PROFILE_REQUIRED", "METRICS_REQUIRED" -> "Cần có kcal mục tiêu trong hồ sơ dinh dưỡng của người trưởng thành để tạo thực đơn.";
+            case "MEAL_TARGET_MISMATCH" -> "NutriPlan dùng kcal mục tiêu đang lưu trong hồ sơ. Bạn có muốn tạo thực đơn theo mục tiêu đó không?";
+            case "MEAL_AI_NOT_CONFIGURED" -> "Tính năng tạo gợi ý hiện chưa sẵn sàng.";
+            case "RESTRICTED" -> "NutriPlan chưa thể kiểm tra dị ứng, món cần loại trừ, ngân sách hoặc yêu cầu ăn điều trị. Nếu bạn muốn gợi ý thông thường không kiểm tra ràng buộc, hãy xác nhận rõ.";
+            case "SCHEDULE" -> "Bạn muốn thực đơn một ngày hay bảy ngày liên tiếp, bắt đầu từ ngày nào?";
+            case "RETRY_DATE" -> "Ngày bắt đầu của gợi ý trước đã qua. Hãy gửi yêu cầu với ngày bắt đầu mới.";
+            default -> "Bạn muốn hỏi thông tin dinh dưỡng hay tạo gợi ý thực đơn theo hồ sơ?";
+        };
     }
 
     private void limitStatements(long deadline) {

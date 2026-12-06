@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { api, type ProfileView } from "../lib/api";
 import { FoodPlaceholder, Icon, Notice } from "./components";
-import { mealIcons, mealLabels, type Plan, type Recipe } from "./meal-plan";
+import { mealIcons, mealLabels, planDays, type Plan, type Recipe } from "./meal-plan";
 
 const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 
@@ -21,6 +21,8 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
   const [loading, setLoading] = useState(true);
   const [question, setQuestion] = useState("");
   const metrics = view?.metrics;
+  const days = plan ? planDays(plan) : [];
+  const day = days[0];
 
   useEffect(() => {
     let active = true;
@@ -55,18 +57,19 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
     </section>
     <section className="panel overview-meals">
       <div className="panel-heading">
-        <h2><Icon name="calendar_today" /> Thực đơn một ngày</h2>
+        <h2><Icon name="calendar_today" /> {days.length > 1 ? "Thực đơn bảy ngày" : "Thực đơn một ngày"}</h2>
         <button className="text-button" onClick={openMeals}>Xem thực đơn chi tiết →</button>
       </div>
       {loading && <p role="status">Đang tải gợi ý đã lưu…</p>}
       <Notice error={planError} />
-      {plan && <>
+      {day && <>
+        {days.length > 1 && <p className="muted">Ngày đầu · <time dateTime={day.date}>{day.date.split("-").reverse().join("/")}</time></p>}
         <dl className="meal-totals">
-          <div><dt>Kcal mục tiêu</dt><dd>{number.format(plan.targetKcal)} kcal</dd></div>
-          <div><dt>Tổng ước tính</dt><dd>{number.format(plan.totalKcal)} kcal</dd></div>
+          <div><dt>Kcal mục tiêu</dt><dd>{number.format(day.targetKcal)} kcal</dd></div>
+          <div><dt>Tổng ước tính</dt><dd>{number.format(day.totalKcal)} kcal</dd></div>
         </dl>
         <div className="overview-meal-grid">
-          {plan.meals.map(meal => <section key={meal.slot} className="overview-meal">
+          {day.meals.map(meal => <section key={meal.slot} className="overview-meal">
             <div className="meal-card-media"><FoodPlaceholder icon={mealIcons[meal.slot]} />
               <span className="calorie-badge">{number.format(meal.items.reduce((total, item) => total + item.kcal, 0))} kcal</span>
             </div>

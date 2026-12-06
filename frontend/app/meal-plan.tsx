@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { FoodPlaceholder, Icon, Notice } from "./components";
 
-type Job = {
+export type Job = {
   jobId: string;
   status: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "TIMED_OUT";
   mealPlanId: string | null;
@@ -13,17 +13,16 @@ type Job = {
 
 export const mealLabels = { BREAKFAST: "Bữa sáng", LUNCH: "Bữa trưa", DINNER: "Bữa tối" };
 export const mealIcons = { BREAKFAST: "light_mode", LUNCH: "restaurant", DINNER: "dark_mode" };
-export type Plan = {
-  id: string;
+type PlanDay = {
   date: string;
   targetKcal: number;
   totalKcal: number;
-  explanation: string;
   meals: {
     slot: keyof typeof mealLabels;
     items: { recipeId: string; recipeName: string; servings: number; kcal: number }[];
   }[];
 };
+export type Plan = Omit<PlanDay, "totalKcal"> & { id: string; explanation: string; totalKcal: number | null; days?: PlanDay[] };
 
 export type Recipe = {
   id: string;
@@ -44,8 +43,39 @@ const errors: Record<string, string> = {
 const kcal = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
 const quantity = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 3 });
 
-function isPending(job: Job | undefined) {
+export function isPending(job: Job | undefined) {
   return job?.status === "QUEUED" || job?.status === "RUNNING";
+}
+
+function MealCards({ meals }: { meals: PlanDay["meals"] }) {
+  return <div className="meal-detail-grid">{meals.map(meal => <section className="meal-group" key={meal.slot}>
+    <FoodPlaceholder icon={mealIcons[meal.slot]} />
+    <div className="meal-card-copy">
+      <h3>{mealLabels[meal.slot]}</h3>
+      <ul>{meal.items.map(item => <li className="meal-item" key={item.recipeId}>
+        <div><strong>{item.recipeName}</strong><small>{quantity.format(item.servings)} khẩu phần</small></div>
+        <span>{kcal.format(item.kcal)} kcal</span>
+      </li>)}</ul>
+    </div>
+  </section>)}</div>;
+}
+
+export function planDays(plan: Plan): PlanDay[] {
+  if (plan.days?.length) return plan.days;
+  return plan.totalKcal === null ? [] : [{ ...plan, totalKcal: plan.totalKcal }];
+}
+
+export function PlanDays({ plan }: { plan: Plan }) {
+  const days = planDays(plan);
+  return <div className={days.length > 1 ? "weekly-plan" : undefined}>
+    {days.map(day => {
+      const label = <><time dateTime={day.date}>{day.date.split("-").reverse().join("/")}</time>
+        {` · ${kcal.format(day.totalKcal)} kcal ước tính · Mục tiêu ${kcal.format(day.targetKcal)} kcal`}</>;
+      return days.length > 1 ? <details key={day.date}>
+        <summary>{label}</summary><MealCards meals={day.meals} />
+      </details> : <div key={day.date}><p>{label}</p><MealCards meals={day.meals} /></div>;
+    })}
+  </div>;
 }
 
 export function MealPlanScreen({ targetKcal, hasProfile, editProfile, openChat }: {
@@ -131,6 +161,9 @@ export function MealPlanScreen({ targetKcal, hasProfile, editProfile, openChat }
   }
 
   const failed = job?.status === "FAILED" || job?.status === "TIMED_OUT";
+  const days = plan ? planDays(plan) : [];
+  const weekly = days.length > 1;
+  const firstDay = days[0];
   const planDate = plan ? new Date(plan.date + "T12:00:00") : new Date();
   const start = new Date(planDate);
   start.setDate(planDate.getDate() - (planDate.getDay() + 6) % 7);
@@ -140,7 +173,7 @@ export function MealPlanScreen({ targetKcal, hasProfile, editProfile, openChat }
     return day;
   });
   const ingredients = new Map<string, number>();
-  for (const meal of plan?.meals ?? []) {
+  for (const meal of days.flatMap(day => day.meals)) {
     for (const item of meal.items) {
       for (const ingredient of recipes?.find(recipe => recipe.id === item.recipeId)?.ingredients ?? []) {
         const name = ingredient.name + " · " + ingredient.preparationState;
@@ -191,25 +224,16 @@ export function MealPlanScreen({ targetKcal, hasProfile, editProfile, openChat }
       <div className="panel-heading"><h2 id="meal-result-heading">Gợi ý đã lưu</h2>
         <time dateTime={plan.date}>{plan.date.split("-").reverse().join("/")}</time>
       </div>
-      <div className="meal-nutrition-grid">
-        <section className="meal-summary-card"><h3>Tổng năng lượng</h3><strong>{kcal.format(plan.totalKcal)} kcal</strong>
-          <span>Mục tiêu · <span>{kcal.format(plan.targetKcal)} kcal</span></span>
-          <progress aria-label="Tỷ lệ năng lượng so với mục tiêu" max={plan.targetKcal} value={Math.min(plan.totalKcal, plan.targetKcal)} />
+      {!weekly && firstDay && <div className="meal-nutrition-grid">
+        <section className="meal-summary-card"><h3>Tổng năng lượng</h3><strong>{kcal.format(firstDay.totalKcal)} kcal</strong>
+          <span>Mục tiêu · <span>{kcal.format(firstDay.targetKcal)} kcal</span></span>
+          <progress aria-label="Tỷ lệ năng lượng so với mục tiêu" max={firstDay.targetKcal} value={Math.min(firstDay.totalKcal, firstDay.targetKcal)} />
         </section>
         {["Protein (Đạm)", "Carb (Tinh bột)", "Chất béo"].map(label =>
           <section className="meal-summary-card" key={label}><h3>{label}</h3><strong>—</strong><span>Chưa có dữ liệu</span></section>)}
-      </div>
+      </div>}
       <p className="muted">{plan.explanation}</p>
-      <div className="meal-detail-grid">{plan.meals.map(meal => <section className="meal-group" key={meal.slot}>
-        <FoodPlaceholder icon={mealIcons[meal.slot]} />
-        <div className="meal-card-copy">
-          <h3>{mealLabels[meal.slot]}</h3>
-          <ul>{meal.items.map(item => <li className="meal-item" key={item.recipeId}>
-            <div><strong>{item.recipeName}</strong><small>{quantity.format(item.servings)} khẩu phần</small></div>
-            <span>{kcal.format(item.kcal)} kcal</span>
-          </li>)}</ul>
-        </div>
-      </section>)}</div>
+      {weekly ? <PlanDays plan={plan} /> : <MealCards meals={plan.meals} />}
     </section>}
     {plan && <section className="panel shopping-list">
       <div className="panel-heading"><h2><Icon name="rice_bowl" /> Nguyên liệu cần chuẩn bị</h2>

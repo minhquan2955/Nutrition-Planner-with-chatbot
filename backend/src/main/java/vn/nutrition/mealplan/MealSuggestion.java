@@ -23,6 +23,7 @@ class MealSuggestion {
     record Item(UUID recipeId, BigDecimal servings, BigDecimal kcal) {}
     record Meal(Slot slot, List<Item> items) {}
     record Plan(String explanation, List<Meal> meals, BigDecimal totalKcal) {}
+    record Week(String explanation, List<Plan> days) {}
 
     private final ObjectReader reader;
 
@@ -40,8 +41,35 @@ class MealSuggestion {
             fields(root, "explanation", "meals");
             String explanation = root.path("explanation").textValue();
             require(explanation != null && !explanation.isBlank() && explanation.length() <= 280);
-            var meals = new EnumMap<Slot, Meal>(Slot.class);
             var entries = root.path("meals");
+            return day(explanation, entries, catalog);
+        } catch (JsonProcessingException e) {
+            throw new IllegalArgumentException("Malformed meal suggestion", e);
+        }
+    }
+
+    Week validateWeek(String output, Map<UUID, BigDecimal> catalog) {
+        require(output != null && output.length() <= 24_000);
+        try {
+            JsonNode root = reader.readTree(output);
+            fields(root, "explanation", "days");
+            String explanation = root.path("explanation").textValue();
+            require(explanation != null && !explanation.isBlank() && explanation.length() <= 280);
+            JsonNode entries = root.path("days");
+            require(entries.isArray() && entries.size() == 7);
+            var days = new ArrayList<Plan>();
+            for (JsonNode entry : entries) {
+                require(entry.isObject() && entry.size() == 1 && entry.has("meals"));
+                days.add(day(explanation, entry.path("meals"), catalog));
+            }
+            return new Week(explanation.trim(), List.copyOf(days));
+        } catch (JsonProcessingException e) {
+            throw new IllegalArgumentException("Malformed meal suggestion", e);
+        }
+    }
+
+    private Plan day(String explanation, JsonNode entries, Map<UUID, BigDecimal> catalog) {
+            var meals = new EnumMap<Slot, Meal>(Slot.class);
             require(entries.isArray() && entries.size() == Slot.values().length);
             BigDecimal total = BigDecimal.ZERO;
             for (JsonNode entry : entries) {
@@ -72,9 +100,6 @@ class MealSuggestion {
                 meals.put(slot, new Meal(slot, List.copyOf(validated)));
             }
             return new Plan(explanation.trim(), List.copyOf(meals.values()), total);
-        } catch (JsonProcessingException e) {
-            throw new IllegalArgumentException("Malformed meal suggestion", e);
-        }
     }
 
     private static void fields(JsonNode object, String first, String second) {
