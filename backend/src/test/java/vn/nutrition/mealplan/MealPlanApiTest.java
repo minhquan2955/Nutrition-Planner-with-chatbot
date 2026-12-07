@@ -11,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 import vn.nutrition.rag.RagAi;
 
 import java.time.LocalDate;
@@ -37,6 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class MealPlanApiTest {
     private static final String JOBS = "/api/v1/meal-plan-jobs";
     private static final String PLANS = "/api/v1/meal-plans";
+    private static final String FOOD_LOOKUP = "/api/v1/food-lookup";
     private static final String VALID = """
         {"explanation":"Ba bữa với các món mẫu.",
          "meals":[
@@ -65,6 +67,58 @@ class MealPlanApiTest {
             .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(13))
             .andExpect(jsonPath("$[?(@.name == 'Phở bò đơn giản')].kcalPerServing").value(391.5))
             .andExpect(jsonPath("$[?(@.name == 'Phở bò đơn giản')].ingredients[?(@.name == 'Bánh phở tươi')].kcalPer100g").value(143.0));
+    }
+
+    @Test void foodLookupRequiresAuthentication() throws Exception {
+        mvc.perform(get(FOOD_LOOKUP)).andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+    }
+
+    @Test @Transactional
+    void foodLookupReturnsSortedPer100gValuesWithoutProvenance() throws Exception {
+        Session user = login("food-lookup@example.com");
+        byte[] seededResponse = mvc.perform(get(FOOD_LOOKUP).cookie(user.cookie())).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsByteArray();
+        var seededFoods = json.readTree(seededResponse).valueStream().toList();
+        assertThat(seededFoods).hasSizeGreaterThanOrEqualTo(50)
+            .anySatisfy(food -> {
+                assertThat(food.path("name").asText()).isEqualTo("Gạo nếp cái");
+                assertThat(food.path("kcalPer100g").decimalValue()).isEqualByComparingTo("344");
+                assertThat(food.path("proteinPer100g").decimalValue()).isEqualByComparingTo("8.6");
+            }).anySatisfy(food -> {
+                assertThat(food.path("name").asText()).isEqualTo("Bánh phở tươi");
+                assertThat(food.path("kcalPer100g").decimalValue()).isEqualByComparingTo("143");
+            });
+        db.update("""
+            INSERT INTO food_lookup
+                (id, name, preparation_state, kcal, protein_g, fat_g, carbohydrate_g, source_title, source_locator)
+            VALUES
+                ('lookup-test-b', 'Z Test food', NULL, NULL, NULL, NULL, NULL, 'Test source', 'Test entry'),
+                ('lookup-test-a', 'A Test food', 'Raw', 12.5, 2, 0, 3.5, 'Test source', 'Test entry')
+            """);
+
+        String response = mvc.perform(get(FOOD_LOOKUP).cookie(user.cookie())).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+        var fixtures = json.readTree(response).valueStream()
+            .filter(food -> food.path("id").asText().startsWith("lookup-test-"))
+            .toList();
+
+        assertThat(fixtures).extracting(food -> food.path("id").asText())
+            .containsExactly("lookup-test-a", "lookup-test-b");
+        assertThat(fixtures.getFirst().properties()).extracting(Map.Entry::getKey)
+            .containsExactlyInAnyOrder("id", "name", "preparationState", "kcalPer100g", "proteinPer100g",
+                "fatPer100g", "carbohydratePer100g");
+        assertThat(fixtures.getFirst().path("name").asText()).isEqualTo("A Test food");
+        assertThat(fixtures.getFirst().path("preparationState").asText()).isEqualTo("Raw");
+        assertThat(fixtures.getFirst().path("kcalPer100g").decimalValue()).isEqualByComparingTo("12.5");
+        assertThat(fixtures.getFirst().path("proteinPer100g").decimalValue()).isEqualByComparingTo("2");
+        assertThat(fixtures.getFirst().path("fatPer100g").decimalValue()).isEqualByComparingTo("0");
+        assertThat(fixtures.getFirst().path("carbohydratePer100g").decimalValue()).isEqualByComparingTo("3.5");
+        assertThat(fixtures.getLast().path("preparationState").isNull()).isTrue();
+        assertThat(fixtures.getLast().path("kcalPer100g").isNull()).isTrue();
+        assertThat(fixtures.getLast().path("proteinPer100g").isNull()).isTrue();
+        assertThat(fixtures.getLast().path("fatPer100g").isNull()).isTrue();
+        assertThat(fixtures.getLast().path("carbohydratePer100g").isNull()).isTrue();
     }
 
     @Test void US06_TC05_job_retries_and_saves_only_a_complete_private_suggestion() throws Exception {

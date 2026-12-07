@@ -42,8 +42,8 @@ class ChatConversations {
     private static final Logger LOG = LoggerFactory.getLogger(ChatConversations.class);
     private static final int MAX_QUERY_TOKENS = 8000;
     private static final String NO_EVIDENCE =
-        "Chưa đủ căn cứ từ các tài liệu đang hoạt động để trả lời câu hỏi này.";
-    private static final String PROMPT_VERSION = "rag-answer-v1";
+        "Chưa đủ căn cứ trong tài liệu hiện có để mình trả lời. Bạn có thể hỏi cụ thể hơn, chẳng hạn nêu tên thực phẩm và chất dinh dưỡng bạn muốn tra.";
+    private static final String PROMPT_VERSION = "rag-answer-v2";
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final String RETRY_TEXT = "Thử tạo lại gợi ý thực đơn.";
     private static final Pattern GENERAL_PLAN = Pattern.compile("(?iu)^(?:tôi\\s+)?(?:đồng ý|chấp nhận|hãy tạo|tạo)\\s+(?:gợi ý|thực đơn)\\s+(?:thông thường|chung)(?:[.!]?|\\s+không kiểm tra ràng buộc[.!]?)$");
@@ -261,7 +261,7 @@ class ChatConversations {
         return db.queryForList("""
             SELECT u.content FROM chat_messages a JOIN chat_messages u ON u.conversation_id=a.conversation_id
                 AND u.turn_index=a.turn_index AND u.role='USER'
-            WHERE a.conversation_id=? AND a.role='ASSISTANT' AND a.meal_notice='RESTRICTED'
+            WHERE a.conversation_id=? AND a.role='ASSISTANT' AND a.meal_notice IN ('RESTRICTED', 'MEDICAL')
                 AND a.turn_index>COALESCE((SELECT MAX(turn_index) FROM chat_messages
                     WHERE conversation_id=? AND meal_action IS NOT NULL), 0)
             ORDER BY a.turn_index LIMIT 1
@@ -392,8 +392,8 @@ class ChatConversations {
                 }
             }
             String nutrition = answer == null ? outcome.nutritionError() : answer.supported() ? result.content() : NO_EVIDENCE;
-            String meal = notice == null ? null : mealText(notice);
-            String content = nutrition == null ? meal : meal == null ? nutrition : nutrition + "\n\n" + meal;
+            String reply = notice == null ? null : noticeText(notice);
+            String content = nutrition == null ? reply : reply == null ? nutrition : nutrition + "\n\n" + reply;
             db.update("""
                 INSERT INTO chat_messages(conversation_id,turn_index,role,content,request_id,retry_of) VALUES (?,?,'USER',?,?,?)
                 """, id, turn, question, requestId, retryOf);
@@ -401,7 +401,7 @@ class ChatConversations {
                 INSERT INTO chat_messages(conversation_id,turn_index,role,content,status,model_name,prompt_version,
                                           response_time_ms,input_tokens,output_tokens,trace_id,meal_job_id,meal_action,meal_notice)
                 VALUES (?,?,'ASSISTANT',?,?,?,?,?,?,?,?,?,?,?) RETURNING id
-                """, UUID.class, id, turn, content == null ? mealText("CLARIFY") : content,
+                """, UUID.class, id, turn, content == null ? noticeText("CLARIFY") : content,
                 answer != null && !answer.supported() ? "INSUFFICIENT_EVIDENCE" : "COMPLETE", result == null ? null : result.modelName(),
                 result == null ? null : PROMPT_VERSION, elapsed, result == null ? null : result.inputTokens(),
                 result == null ? null : result.outputTokens(), token, mealAction == null ? null : mealAction.jobId(),
@@ -423,8 +423,11 @@ class ChatConversations {
         });
     }
 
-    private static String mealText(String notice) {
+    private static String noticeText(String notice) {
         return switch (notice) {
+            case "GREETING" -> "Chào bạn! Mình là NutriPlan. Bạn muốn hỏi về dinh dưỡng hay tạo gợi ý thực đơn?";
+            case "THANKS" -> "Không có gì! Mình sẵn sàng nếu bạn muốn hỏi thêm.";
+            case "MEDICAL" -> "Với câu hỏi về chế độ ăn điều trị, bạn nên trao đổi với bác sĩ hoặc chuyên gia dinh dưỡng để được tư vấn phù hợp.";
             case "CREATED" -> "Đã gửi yêu cầu tạo gợi ý thực đơn.";
             case "ALREADY_ACTIVE" -> "Yêu cầu trước vẫn đang xử lý. Bạn có thể gửi yêu cầu mới sau khi tác vụ này kết thúc.";
             case "PROFILE_REQUIRED", "METRICS_REQUIRED" -> "Cần có kcal mục tiêu trong hồ sơ dinh dưỡng của người trưởng thành để tạo thực đơn.";

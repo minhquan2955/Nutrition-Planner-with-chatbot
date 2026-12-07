@@ -7,7 +7,7 @@ Ngày triển khai: 16/11/2026. Phạm vi: US01, US02, US04; người dùng đã
 - Một backend Spring Boot 3.5.16, Java 21, Maven Wrapper 3.9.11, JDBC và Flyway SQL. Không dựng service AI riêng.
 - Frontend Next.js 16.4.6, TypeScript, Tailwind CSS, CSS riêng cho giao diện; không có UI library bổ sung.
 - PostgreSQL 17 + pgvector, Nginx cùng origin, Docker Compose. Image DB dùng tag pg17; cần pin digest khi đóng băng bản nộp.
-- Phiên phía server là bảng `sessions`, tích hợp Spring Security bằng filter. Cookie chứa token ngẫu nhiên 32 byte; DB chỉ giữ hash. Không dùng JWT hoặc localStorage để giữ credentials. Không sử dụng thêm bảng Spring Session ngoài thiết kế.
+- Backend phát JWT ký HS256, hết hạn sau 8 giờ, qua cookie `NUTRITION_SESSION` có cờ HttpOnly. Filter kiểm tra JWT rồi đối chiếu hash và trạng thái thu hồi trong bảng `sessions`. Đăng xuất thu hồi JWT hiện tại và đổi mật khẩu thu hồi toàn bộ JWT của tài khoản. Xem cách đặt `JWT_SECRET` trong [README](../README.md).
 - CSRF cookie HttpOnly + token trong JSON. `X-Session-Context` là UUID phiên, chỉ kiểm tra form thuộc phiên hiện tại, không trao quyền và không chọn chủ sở hữu. Cookie vẫn là nguồn xác thực duy nhất. Thay đổi đăng nhập thông báo tab khác qua storage event không chứa dữ liệu riêng.
 - Hồ sơ Phase 1 gồm ngày sinh, nhóm hệ số công thức, chiều cao, cân nặng, mức vận động và mục tiêu. `users.status` dùng ACTIVE/LOCKED.
 - Snapshot giữ tuổi lúc tính trong `age_years`. Schema giữ các cột cũ như `self_declared_healthy` và `unresolved_allergies` để tương thích với dữ liệu lịch sử.
@@ -23,7 +23,7 @@ Ngày triển khai: 16/11/2026. Phạm vi: US01, US02, US04; người dùng đã
 flowchart LR
     Browser[Trình duyệt tiếng Việt] --> Proxy[Nginx cùng origin]
     Proxy --> Next[Next.js]
-    Proxy --> Security[Spring Security: phiên + CSRF + context]
+    Proxy --> Security[Spring Security: JWT + CSRF + context]
     Security --> Auth[Auth]
     Security --> Profile[Profile]
     Profile --> Calc[NutritionCalculator]

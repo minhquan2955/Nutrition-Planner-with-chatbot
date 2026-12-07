@@ -18,7 +18,7 @@ type Screen = typeof navigation[number][0] | AccountSection;
 
 const headings: Record<Screen, [string, string]> = {
   dashboard: ["Chào mừng trở lại với NutriPlan!", "Lên kế hoạch dinh dưỡng cá nhân hóa cùng AI, phù hợp với mục tiêu và lối sống của bạn."],
-  catalog: ["Tra cứu dinh dưỡng", "Tìm món ăn và xem năng lượng, khẩu phần cùng nguồn dữ liệu."],
+  catalog: ["Tra cứu dinh dưỡng", "Tìm thực phẩm và xem thành phần dinh dưỡng."],
   chat: ["Trợ lý dinh dưỡng NutriPlan AI", "Hỏi đáp thành phần món ăn, tính khẩu phần và xem tài liệu tham khảo."],
   meals: ["Thực đơn một ngày", "Gợi ý bữa ăn theo kcal mục tiêu trong hồ sơ của bạn."],
   metrics: ["BMI & TDEE", "Cập nhật thông số cơ thể để tính mức năng lượng và dinh dưỡng theo mục tiêu."],
@@ -178,7 +178,7 @@ export default function Page() {
         {screen === "dashboard" && <Dashboard view={profile} edit={() => navigate("profile")}
           openMeals={() => navigate("meals")} openChat={openChat}
           openCatalog={() => navigate("catalog")} openMetrics={() => navigate("metrics")} />}
-        {screen === "catalog" && <Catalog openChat={openChat} />}
+        {screen === "catalog" && <Catalog />}
         {screen === "metrics" &&
           <div className="metrics-layout">
             <ProfileForm key={profile?.version || 0} current={profile} account={account} calculator

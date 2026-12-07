@@ -13,6 +13,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Base64;
+import java.util.HexFormat;
 import java.util.Map;
 import java.util.HashMap;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -85,6 +89,30 @@ class Phase1ApiTest {
         Cookie c=login("a@example.com","ChangedPassword2!");
         mvc.perform(post("/api/v1/auth/logout").cookie(c).header("X-Session-Context",sessionContexts.get(c.getValue())).with(csrf())).andExpect(status().isNoContent());
         mvc.perform(get("/api/v1/auth/me").cookie(c)).andExpect(status().isUnauthorized());
+    }
+    @Test void NFR04_TC02_login_issues_signed_jwt_and_rejects_invalid_signature() throws Exception {
+        register("a@example.com");
+        Cookie cookie = login("a@example.com", "SecurePassword1!");
+        String[] parts = cookie.getValue().split("\\.", -1);
+        assertThat(parts).hasSize(3);
+        var decoder = Base64.getUrlDecoder();
+        assertThat(json.readTree(decoder.decode(parts[0])).path("alg").asText()).isEqualTo("HS256");
+        JsonNode claims = json.readTree(decoder.decode(parts[1]));
+        assertThat(claims.path("sub").asText()).isEqualTo(db.queryForObject("SELECT id::text FROM users", String.class));
+        assertThat(claims.path("jti").asText()).isEqualTo(sessionContexts.get(cookie.getValue()));
+        assertThat(claims.path("exp").asLong() - claims.path("iat").asLong()).isEqualTo(8 * 60 * 60);
+        mvc.perform(get("/api/v1/auth/me").cookie(cookie)).andExpect(status().isOk());
+
+        byte[] signature = decoder.decode(parts[2]);
+        signature[0] ^= 1;
+        parts[2] = Base64.getUrlEncoder().withoutPadding().encodeToString(signature);
+        String invalidJwt = String.join(".", parts);
+        String invalidHash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+            .digest(invalidJwt.getBytes(StandardCharsets.UTF_8)));
+        // A matching database record must never override signature validation.
+        db.update("UPDATE sessions SET token_hash = ? WHERE id::text = ?", invalidHash, claims.path("jti").asText());
+        mvc.perform(get("/api/v1/auth/me").cookie(new Cookie(cookie.getName(), invalidJwt)))
+            .andExpect(status().isUnauthorized());
     }
     @Test void NFR04_TC01_csrf_required_and_locked_or_expired_session_rejected() throws Exception {
         mvc.perform(post("/api/v1/auth/register").contentType("application/json").content("{}"))

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { api, type ProfileView } from "../lib/api";
 import { FoodPlaceholder, Icon, Notice } from "./components";
-import { mealIcons, mealLabels, planDays, type Plan, type Recipe } from "./meal-plan";
+import { mealIcons, mealLabels, planDays, type Plan } from "./meal-plan";
 
 const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 
@@ -16,7 +16,6 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
   openMetrics: () => void;
 }) {
   const [plan, setPlan] = useState<Plan>();
-  const [recipe, setRecipe] = useState<Recipe>();
   const [planError, setPlanError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
   const [question, setQuestion] = useState("");
@@ -30,9 +29,6 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
       .then(result => { if (active) setPlan(result); })
       .catch(error => { if (active) setPlanError(error); })
       .finally(() => { if (active) setLoading(false); });
-    void api<Recipe[]>("/recipes")
-      .then(results => { if (active) setRecipe(results[0]); })
-      .catch(() => { /* The full catalog remains available from the dashboard. */ });
     return () => { active = false; };
   }, []);
 
@@ -111,12 +107,7 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
           <h2><Icon name="search" /> Tra cứu nhanh</h2>
           <button className="text-button" onClick={openCatalog}>Tra cứu chi tiết →</button>
         </div>
-        {recipe && <div className="overview-recipe">
-          <FoodPlaceholder />
-          <div><strong>{recipe.name}</strong><p>Dinh dưỡng theo khẩu phần</p>
-            <span className="recipe-kcal">{number.format(recipe.kcalPerServing)} kcal</span>
-          </div>
-        </div>}
+        <p className="muted">Xem năng lượng, chất đạm, chất béo và carbohydrate trong 100 g phần ăn được.</p>
       </section>
     </div>
   </div>;

@@ -11,10 +11,11 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
-import java.util.Base64;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,10 +23,15 @@ import java.util.UUID;
 @Service
 public class SessionService {
     public static final String COOKIE="NUTRITION_SESSION";
+    private static final Duration SESSION_LIFETIME = Duration.ofHours(8);
     private final JdbcTemplate db;
     private final boolean secure;
-    private final SecureRandom random=new SecureRandom();
-    public SessionService(JdbcTemplate db,@Value("${app.cookie-secure}") boolean secure) { this.db=db;this.secure=secure; }
+    private final SessionJwt jwt;
+    public SessionService(JdbcTemplate db, @Value("${app.cookie-secure}") boolean secure, SessionJwt jwt) {
+        this.db = db;
+        this.secure = secure;
+        this.jwt = jwt;
+    }
     private String token(HttpServletRequest request) {
         if(request.getCookies()!=null) for(Cookie c:request.getCookies()) if(c.getName().equals(COOKIE)) return c.getValue();
         return null;
@@ -35,18 +41,28 @@ public class SessionService {
         catch(NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
     }
     public Optional<Account> find(HttpServletRequest request) {
-        String token=token(request);
-        if(token==null || token.length()!=43) return Optional.empty();
-        return db.query("SELECT u.id,u.email,u.display_name,u.role,u.birth_date,s.id AS session_context FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>now() AND u.status='ACTIVE'",
-            (rs,n)->new Account(rs.getObject("id",UUID.class),rs.getString("email"),rs.getString("display_name"),rs.getString("role"),rs.getObject("session_context",UUID.class),rs.getObject("birth_date",LocalDate.class)),hash(token)).stream().findFirst();
+        String token = token(request);
+        if (token == null || token.isBlank()) return Optional.empty();
+        return jwt.verify(token).flatMap(claims -> db.query("""
+            SELECT u.id, u.email, u.display_name, u.role, u.birth_date, s.id AS session_context
+            FROM sessions s JOIN users u ON u.id = s.user_id
+            WHERE s.token_hash = ? AND s.revoked_at IS NULL AND s.expires_at > now() AND u.status = 'ACTIVE'
+            """, (rs, n) -> new Account(rs.getObject("id", UUID.class), rs.getString("email"),
+                rs.getString("display_name"), rs.getString("role"), rs.getObject("session_context", UUID.class),
+                rs.getObject("birth_date", LocalDate.class)), hash(token)).stream()
+            .filter(account -> account.id().toString().equals(claims.getSubject())
+                && account.sessionContext().toString().equals(claims.getId()))
+            .findFirst());
     }
     public UUID create(UUID userId,HttpServletRequest request,HttpServletResponse response) {
         revoke(request);
-        byte[] bytes=new byte[32];random.nextBytes(bytes);
-        String token=Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        UUID id=UUID.randomUUID();
-        db.update("INSERT INTO sessions(id,user_id,token_hash,expires_at) VALUES(?,?,?,now()+interval '8 hours')",id,userId,hash(token));
-        cookie(response,token,Duration.ofHours(8));
+        UUID id = UUID.randomUUID();
+        Instant issuedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Instant expiresAt = issuedAt.plus(SESSION_LIFETIME);
+        String token = jwt.issue(userId, id, issuedAt, expiresAt);
+        db.update("INSERT INTO sessions(id,user_id,token_hash,expires_at) VALUES(?,?,?,?)",
+            id, userId, hash(token), expiresAt.atOffset(ZoneOffset.UTC));
+        cookie(response, token, SESSION_LIFETIME);
         return id;
     }
     public void revoke(HttpServletRequest request) {

@@ -1,0 +1,3284 @@
+{
+  "chat_models": [
+    "gpt-6-luna"
+  ],
+  "embedding_model": "text-embedding-3-small",
+  "primary_query": "Original benchmark question in all three variants; router provides optional expansions",
+  "cosine_threshold": 0.3,
+  "candidates_per_query": 10,
+  "context_limit": 5,
+  "rrf_k": 60,
+  "chunks": [
+    {
+      "id": "fda:1:1",
+      "document": "fda",
+      "pageStart": 1,
+      "pageEnd": 1,
+      "extractionMethod": "PDF_TEXT"
+    },
+    {
+      "id": "fda:1:2",
+      "document": "fda",
+      "pageStart": 1,
+      "pageEnd": 1,
+      "extractionMethod": "PDF_TEXT"
+    },
+    {
+      "id": "fda:2:3",
+      "document": "fda",
+      "pageStart": 2,
+      "pageEnd": 2,
+      "extractionMethod": "PDF_TEXT"
+    },
+    {
+      "id": "fda:2:4",
+      "document": "fda",
+      "pageStart": 2,
+      "pageEnd": 2,
+      "extractionMethod": "PDF_TEXT"
+    },
+    {
+      "id": "vn:14:1",
+      "document": "vn",
+      "pageStart": 14,
+      "pageEnd": 14,
+      "extractionMethod": "VERIFIED_TRANSCRIPTION"
+    },
+    {
+      "id": "vn:26:2",
+      "document": "vn",
+      "pageStart": 26,
+      "pageEnd": 26,
+      "extractionMethod": "VERIFIED_TRANSCRIPTION"
+    }
+  ],
+  "summary": {
+    "all": {
+      "single_query": {
+        "hits": 25,
+        "questions": 50,
+        "hit_at_5": 0.5,
+        "mrr_at_5": 0.46
+      },
+      "rewrite_max_cosine": {
+        "hits": 47,
+        "questions": 50,
+        "hit_at_5": 0.94,
+        "mrr_at_5": 0.7883333333333333
+      },
+      "rewrite_rrf": {
+        "hits": 47,
+        "questions": 50,
+        "hit_at_5": 0.94,
+        "mrr_at_5": 0.7633333333333333
+      }
+    },
+    "vn": {
+      "single_query": {
+        "hits": 20,
+        "questions": 20,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 1.0
+      },
+      "rewrite_max_cosine": {
+        "hits": 20,
+        "questions": 20,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 1.0
+      },
+      "rewrite_rrf": {
+        "hits": 20,
+        "questions": 20,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 1.0
+      }
+    },
+    "fda": {
+      "single_query": {
+        "hits": 5,
+        "questions": 30,
+        "hit_at_5": 0.16666666666666666,
+        "mrr_at_5": 0.1
+      },
+      "rewrite_max_cosine": {
+        "hits": 27,
+        "questions": 30,
+        "hit_at_5": 0.9,
+        "mrr_at_5": 0.6472222222222223
+      },
+      "rewrite_rrf": {
+        "hits": 27,
+        "questions": 30,
+        "hit_at_5": 0.9,
+        "mrr_at_5": 0.6055555555555556
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "VN01",
+      "corpus": "vn",
+      "page": "14",
+      "question": "100 g gạo nếp cái cung cấp bao nhiêu năng lượng?",
+      "evidence": "năng lượng 344 kcal",
+      "relevant_chunks": [
+        "vn:14:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "100 g gạo nếp cái cung cấp bao nhiêu năng lượng?",
+      "queries": [
+        "100 g gạo nếp cái cung cấp bao nhiêu năng lượng?",
+        "How much energy does 100 g of Nep Cai sticky rice provide?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "vn:14:1",
+          "vn:26:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.74334452
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.52433052
+          }
+        ],
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.47411956
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.39318586
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN02",
+      "corpus": "vn",
+      "page": "14",
+      "question": "Hàm lượng chất đạm trong 100 g gạo nếp cái là bao nhiêu?",
+      "evidence": "protein 8,6 g",
+      "relevant_chunks": [
+        "vn:14:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Hàm lượng chất đạm trong 100 g gạo nếp cái là bao nhiêu?",
+      "queries": [
+        "Hàm lượng chất đạm trong 100 g gạo nếp cái là bao nhiêu?",
+        "Protein content in 100 g of gạo nếp cái"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "vn:14:1",
+          "vn:26:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.67571508
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.50423527
+          }
+        ],
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.73071156
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.48659921
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN03",
+      "corpus": "vn",
+      "page": "14",
+      "question": "Tra giúp lượng chất béo của thực phẩm mã 1001 trên 100 g phần ăn được.",
+      "evidence": "lipid 1,5 g",
+      "relevant_chunks": [
+        "vn:14:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Tra giúp lượng chất béo của thực phẩm mã 1001 trên 100 g phần ăn được.",
+      "queries": [
+        "Tra giúp lượng chất béo của thực phẩm mã 1001 trên 100 g phần ăn được.",
+        "Fat content of food code 1001 per 100 g edible portion"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "vn:14:1",
+          "vn:26:2",
+          "fda:1:2",
+          "fda:1:1"
+        ],
+        "rewrite_rrf": [
+          "vn:14:1",
+          "vn:26:2",
+          "fda:1:2",
+          "fda:1:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.58178542
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.50976331
+          }
+        ],
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.46127497
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.42623671
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.32226302
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.30005004
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN04",
+      "corpus": "vn",
+      "page": "14",
+      "question": "Hàm lượng carbohydrate trong 100 g gạo nếp cái là bao nhiêu?",
+      "evidence": "glucid 74,5 g",
+      "relevant_chunks": [
+        "vn:14:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Hàm lượng carbohydrate trong 100 g gạo nếp cái là bao nhiêu?",
+      "queries": [
+        "Hàm lượng carbohydrate trong 100 g gạo nếp cái là bao nhiêu?",
+        "Carbohydrate content in 100 g of Nep Cai glutinous rice"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "vn:14:1",
+          "vn:26:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.71903291
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.54588994
+          }
+        ],
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.51111329
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.41161107
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN05",
+      "corpus": "vn",
+      "page": "14",
+      "question": "Mã thực phẩm nào được ghi cho gạo nếp cái?",
+      "evidence": "Gạo nếp cái, mã thực phẩm 1001",
+      "relevant_chunks": [
+        "vn:14:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Mã thực phẩm nào được ghi cho gạo nếp cái?",
+      "queries": [
+        "Mã thực phẩm nào được ghi cho gạo nếp cái?",
+        "Food code for gạo nếp cái"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "vn:14:1",
+          "vn:26:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.68659368
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.47350045
+          }
+        ],
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.66697189
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.43378358
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN06",
+      "corpus": "vn",
+      "page": "14",
+      "question": "Ở cùng khẩu phần chuẩn, gạo nếp cái có bao nhiêu protein và lipid?",
+      "evidence": "protein 8,6 g, lipid 1,5 g",
+      "relevant_chunks": [
+        "vn:14:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Ở cùng khẩu phần chuẩn, gạo nếp cái có bao nhiêu protein và lipid?",
+      "queries": [
+        "Ở cùng khẩu phần chuẩn, gạo nếp cái có bao nhiêu protein và lipid?",
+        "Protein and lipid content of gạo nếp cái per standard serving"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "vn:14:1",
+          "vn:26:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.68499304
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.51692967
+          }
+        ],
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.6584867
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.48497757
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN07",
+      "corpus": "vn",
+      "page": "14",
+      "question": "Gạo nếp cái có mức năng lượng trên 300 kcal mỗi 100 g không?",
+      "evidence": "năng lượng 344 kcal",
+      "relevant_chunks": [
+        "vn:14:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Gạo nếp cái có mức năng lượng trên 300 kcal mỗi 100 g không?",
+      "queries": [
+        "Gạo nếp cái có mức năng lượng trên 300 kcal mỗi 100 g không?",
+        "Does Nep cai sticky rice contain more than 300 kcal per 100 g?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "vn:14:1",
+          "vn:26:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.7826481
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.47566669
+          }
+        ],
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.49879835
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.42165229
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN08",
+      "corpus": "vn",
+      "page": "14",
+      "question": "Bảng thành phần lấy khối lượng chuẩn nào để ghi các chất của gạo nếp cái?",
+      "evidence": "Trong 100 g phần ăn được",
+      "relevant_chunks": [
+        "vn:14:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Bảng thành phần lấy khối lượng chuẩn nào để ghi các chất của gạo nếp cái?",
+      "queries": [
+        "Bảng thành phần lấy khối lượng chuẩn nào để ghi các chất của gạo nếp cái?",
+        "What standard weight basis is used to report the nutrient composition of Nep cai glutinous rice?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "vn:14:1",
+          "vn:26:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.62517391
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.44613782
+          }
+        ],
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.40946381
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.34193695
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN09",
+      "corpus": "vn",
+      "page": "14",
+      "question": "Mã 1001 tên gì và một lạng cung cấp bao nhiêu kcal?",
+      "evidence": "Gạo nếp cái, mã thực phẩm 1001. Trong 100 g phần ăn được: năng lượng 344 kcal",
+      "relevant_chunks": [
+        "vn:14:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Mã 1001 tên gì và một lạng cung cấp bao nhiêu kcal?",
+      "queries": [
+        "Mã 1001 tên gì và một lạng cung cấp bao nhiêu kcal?",
+        "What is code 1001 called, and how many kcal does one lạng provide?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "vn:14:1",
+          "vn:26:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.62430838
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.55895414
+          }
+        ],
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.44503839
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.44177782
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN10",
+      "corpus": "vn",
+      "page": "14",
+      "question": "Trong 100 g gạo nếp cái, lượng đường bột và đạm được ghi là bao nhiêu?",
+      "evidence": "protein 8,6 g, lipid 1,5 g, glucid 74,5 g",
+      "relevant_chunks": [
+        "vn:14:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Trong 100 g gạo nếp cái, lượng đường bột và đạm được ghi là bao nhiêu?",
+      "queries": [
+        "Trong 100 g gạo nếp cái, lượng đường bột và đạm được ghi là bao nhiêu?",
+        "Carbohydrate and protein content per 100 g of Nep Cai glutinous rice"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "vn:14:1",
+          "vn:26:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.64703407
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.50659577
+          }
+        ],
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.51926436
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.42923041
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN11",
+      "corpus": "vn",
+      "page": "26",
+      "question": "Một lạng bánh phở có bao nhiêu calo theo bảng thành phần?",
+      "evidence": "năng lượng 143 kcal",
+      "relevant_chunks": [
+        "vn:26:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Một lạng bánh phở có bao nhiêu calo theo bảng thành phần?",
+      "queries": [
+        "Một lạng bánh phở có bao nhiêu calo theo bảng thành phần?",
+        "Calories in 100 grams of pho noodles according to a food composition table"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_max_cosine": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "vn:26:2",
+          "vn:14:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.63943184
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.47218422
+          }
+        ],
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.53332925
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.47433308
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN12",
+      "corpus": "vn",
+      "page": "26",
+      "question": "Bánh phở có bao nhiêu gam đạm trên 100 g phần ăn được?",
+      "evidence": "protein 3,2 g",
+      "relevant_chunks": [
+        "vn:26:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Bánh phở có bao nhiêu gam đạm trên 100 g phần ăn được?",
+      "queries": [
+        "Bánh phở có bao nhiêu gam đạm trên 100 g phần ăn được?",
+        "How many grams of protein are in 100 g of edible bánh phở?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_max_cosine": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "vn:26:2",
+          "vn:14:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.71869964
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.51847643
+          }
+        ],
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.65587145
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.49260902
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN13",
+      "corpus": "vn",
+      "page": "26",
+      "question": "Hàm lượng lipid của bánh phở mã 1013 là bao nhiêu?",
+      "evidence": "lipid 0,4 g",
+      "relevant_chunks": [
+        "vn:26:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Hàm lượng lipid của bánh phở mã 1013 là bao nhiêu?",
+      "queries": [
+        "Hàm lượng lipid của bánh phở mã 1013 là bao nhiêu?",
+        "Lipid content of bánh phở code 1013"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_max_cosine": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "vn:26:2",
+          "vn:14:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.77353743
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.53811392
+          }
+        ],
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.69054239
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.48472567
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN14",
+      "corpus": "vn",
+      "page": "26",
+      "question": "100 g bánh phở chứa bao nhiêu gam glucid?",
+      "evidence": "glucid 31,7 g",
+      "relevant_chunks": [
+        "vn:26:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "100 g bánh phở chứa bao nhiêu gam glucid?",
+      "queries": [
+        "100 g bánh phở chứa bao nhiêu gam glucid?",
+        "How many grams of carbohydrates are in 100 g bánh phở?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_max_cosine": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "vn:26:2",
+          "vn:14:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.67137372
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.51452419
+          }
+        ],
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.65547908
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.48821432
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN15",
+      "corpus": "vn",
+      "page": "26",
+      "question": "Trong bảng thành phần thực phẩm, bánh phở mang mã nào?",
+      "evidence": "Bánh phở, mã thực phẩm 1013",
+      "relevant_chunks": [
+        "vn:26:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Trong bảng thành phần thực phẩm, bánh phở mang mã nào?",
+      "queries": [
+        "Trong bảng thành phần thực phẩm, bánh phở mang mã nào?",
+        "What is the code for bánh phở in the food composition table?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_max_cosine": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "vn:26:2",
+          "vn:14:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.69506921
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.52399194
+          }
+        ],
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.61291054
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.44711714
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN16",
+      "corpus": "vn",
+      "page": "26",
+      "question": "Một lạng bánh phở có ít hơn một gam chất béo không?",
+      "evidence": "lipid 0,4 g",
+      "relevant_chunks": [
+        "vn:26:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Một lạng bánh phở có ít hơn một gam chất béo không?",
+      "queries": [
+        "Một lạng bánh phở có ít hơn một gam chất béo không?",
+        "Do 100 grams of bánh phở contain less than one gram of fat?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_max_cosine": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "vn:26:2",
+          "vn:14:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.5678948
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.46286324
+          }
+        ],
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.65700804
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.45799819
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN17",
+      "corpus": "vn",
+      "page": "26",
+      "question": "Tên thực phẩm số 1013 là gì và hàm lượng năng lượng tương ứng ra sao?",
+      "evidence": "Bánh phở, mã thực phẩm 1013. Trong 100 g phần ăn được: năng lượng 143 kcal",
+      "relevant_chunks": [
+        "vn:26:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Tên thực phẩm số 1013 là gì và hàm lượng năng lượng tương ứng ra sao?",
+      "queries": [
+        "Tên thực phẩm số 1013 là gì và hàm lượng năng lượng tương ứng ra sao?",
+        "What is food item 1013 and its corresponding energy content?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_max_cosine": [
+          "vn:26:2",
+          "vn:14:1",
+          "fda:1:1",
+          "fda:1:2"
+        ],
+        "rewrite_rrf": [
+          "vn:26:2",
+          "vn:14:1",
+          "fda:1:1",
+          "fda:1:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.67930851
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.60897773
+          }
+        ],
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.51350542
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.47039681
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.33370351
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.31173926
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN18",
+      "corpus": "vn",
+      "page": "26",
+      "question": "Cho mình lượng protein và chất béo của bánh phở tính trên cùng 100 g.",
+      "evidence": "protein 3,2 g, lipid 0,4 g",
+      "relevant_chunks": [
+        "vn:26:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Cho mình lượng protein và chất béo của bánh phở tính trên cùng 100 g.",
+      "queries": [
+        "Cho mình lượng protein và chất béo của bánh phở tính trên cùng 100 g.",
+        "Protein and fat in bánh phở per 100 g"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_max_cosine": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "vn:26:2",
+          "vn:14:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.69309058
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.54343841
+          }
+        ],
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.71797149
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.51466647
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN19",
+      "corpus": "vn",
+      "page": "26",
+      "question": "Định lượng chuẩn để tra các dưỡng chất của bánh phở là phần ăn được nặng bao nhiêu?",
+      "evidence": "Trong 100 g phần ăn được",
+      "relevant_chunks": [
+        "vn:26:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Định lượng chuẩn để tra các dưỡng chất của bánh phở là phần ăn được nặng bao nhiêu?",
+      "queries": [
+        "Định lượng chuẩn để tra các dưỡng chất của bánh phở là phần ăn được nặng bao nhiêu?",
+        "What is the standard edible portion weight for looking up nutrients in bánh phở?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_max_cosine": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "vn:26:2",
+          "vn:14:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.65829549
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.49131422
+          }
+        ],
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.59308962
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.42955255
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "VN20",
+      "corpus": "vn",
+      "page": "26",
+      "question": "Đường bột và chất béo trong 100 g bánh phở lần lượt là bao nhiêu?",
+      "evidence": "lipid 0,4 g, glucid 31,7 g",
+      "relevant_chunks": [
+        "vn:26:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Đường bột và chất béo trong 100 g bánh phở lần lượt là bao nhiêu?",
+      "queries": [
+        "Đường bột và chất béo trong 100 g bánh phở lần lượt là bao nhiêu?",
+        "Carbohydrate and fat in 100 g of bánh phở"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_max_cosine": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "vn:26:2",
+          "vn:14:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.64884356
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.49790866
+          }
+        ],
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.69299435
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.52710673
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "FDA01",
+      "corpus": "fda",
+      "page": "1",
+      "question": "Vừng được Hoa Kỳ công nhận là dị nguyên thực phẩm chính thứ mấy?",
+      "evidence": "as the 9th",
+      "relevant_chunks": [
+        "fda:1:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Vừng được Hoa Kỳ công nhận là dị nguyên thực phẩm chính thứ mấy?",
+      "queries": [
+        "Vừng được Hoa Kỳ công nhận là dị nguyên thực phẩm chính thứ mấy?",
+        "Which major food allergen is sesame recognized as in the United States?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:3",
+          "vn:26:2",
+          "fda:2:4"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "vn:26:2",
+          "fda:1:1",
+          "vn:14:1",
+          "fda:2:3"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.40134388
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.37974013
+          }
+        ],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.7031076
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.6830714
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.49607688
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.40088379
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 2,
+        "rewrite_rrf": 3
+      }
+    },
+    {
+      "id": "FDA02",
+      "corpus": "fda",
+      "page": "1",
+      "question": "Yêu cầu khai báo mè là dị nguyên có hiệu lực từ ngày nào?",
+      "evidence": "on January 1, 2023",
+      "relevant_chunks": [
+        "fda:1:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Yêu cầu khai báo mè là dị nguyên có hiệu lực từ ngày nào?",
+      "queries": [
+        "Yêu cầu khai báo mè là dị nguyên có hiệu lực từ ngày nào?",
+        "When does the requirement to declare sesame as an allergen take effect?"
+      ],
+      "rankings": {
+        "single_query": [],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:3",
+          "fda:2:4"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:3",
+          "fda:2:4"
+        ]
+      },
+      "per_query_candidates": [
+        [],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.60933561
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.56848486
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.41634656
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.32864303
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 2,
+        "rewrite_rrf": 2
+      }
+    },
+    {
+      "id": "FDA03",
+      "corpus": "fda",
+      "page": "1",
+      "question": "Đạo luật nào đưa vừng vào danh sách dị nguyên chính của Mỹ?",
+      "evidence": "(FASTER) Act",
+      "relevant_chunks": [
+        "fda:1:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Đạo luật nào đưa vừng vào danh sách dị nguyên chính của Mỹ?",
+      "queries": [
+        "Đạo luật nào đưa vừng vào danh sách dị nguyên chính của Mỹ?",
+        "Which law added sesame to the U.S. major allergen list?"
+      ],
+      "rankings": {
+        "single_query": [],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:3",
+          "fda:2:4"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:3",
+          "fda:2:4"
+        ]
+      },
+      "per_query_candidates": [
+        [],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.67468562
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.62247958
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.45279901
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.32810907
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 2,
+        "rewrite_rrf": 2
+      }
+    },
+    {
+      "id": "FDA04",
+      "corpus": "fda",
+      "page": "1",
+      "question": "Khi nào đạo luật FASTER được ký thành luật?",
+      "evidence": "April 23, 2021",
+      "relevant_chunks": [
+        "fda:1:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "",
+      "queries": [
+        "Khi nào đạo luật FASTER được ký thành luật?"
+      ],
+      "rankings": {
+        "single_query": [],
+        "rewrite_max_cosine": [],
+        "rewrite_rrf": []
+      },
+      "per_query_candidates": [
+        []
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": null,
+        "rewrite_rrf": null
+      }
+    },
+    {
+      "id": "FDA05",
+      "corpus": "fda",
+      "page": "1",
+      "question": "Luật ghi nhãn dị nguyên của Hoa Kỳ năm 2004 ban đầu xác định bao nhiêu thực phẩm chính?",
+      "evidence": "eight foods as major food allergens",
+      "relevant_chunks": [
+        "fda:1:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Luật ghi nhãn dị nguyên của Hoa Kỳ năm 2004 ban đầu xác định bao nhiêu thực phẩm chính?",
+      "queries": [
+        "Luật ghi nhãn dị nguyên của Hoa Kỳ năm 2004 ban đầu xác định bao nhiêu thực phẩm chính?",
+        "How many major foods did the 2004 U.S. allergen labeling law initially identify?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1",
+          "fda:1:2",
+          "fda:1:1"
+        ],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:3",
+          "vn:26:2",
+          "fda:2:4"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "fda:1:1",
+          "vn:26:2",
+          "vn:14:1",
+          "fda:2:3"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.39562455
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.3883846
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.35892088
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.30748493
+          }
+        ],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.59016289
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.5615645
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.55409991
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.39157062
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 4,
+        "rewrite_max_cosine": 2,
+        "rewrite_rrf": 2
+      }
+    },
+    {
+      "id": "FDA06",
+      "corpus": "fda",
+      "page": "1",
+      "question": "FDA nêu những ví dụ nào về nhóm cá trong danh sách thực phẩm gây dị ứng chính?",
+      "evidence": "bass, founder, cod",
+      "relevant_chunks": [
+        "fda:1:1",
+        "fda:1:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "FDA nêu những ví dụ nào về nhóm cá trong danh sách thực phẩm gây dị ứng chính?",
+      "queries": [
+        "FDA nêu những ví dụ nào về nhóm cá trong danh sách thực phẩm gây dị ứng chính?",
+        "What examples does the FDA give for the fish category among major food allergens?"
+      ],
+      "rankings": {
+        "single_query": [
+          "fda:1:2",
+          "fda:1:1",
+          "vn:14:1",
+          "fda:2:3",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:3",
+          "fda:2:4",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:3",
+          "fda:2:4",
+          "vn:14:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.42092879
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.38123535
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.37836673
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.35500027
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.33650942
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.32277615
+          }
+        ],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.60175711
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.56038676
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.5375195
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.43621018
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "FDA07",
+      "corpus": "fda",
+      "page": "1",
+      "question": "Cua và tôm hùm thuộc nhóm dị nguyên chính nào trong danh sách FDA?",
+      "evidence": "crab, lobster, shrimp",
+      "relevant_chunks": [
+        "fda:1:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Cua và tôm hùm thuộc nhóm dị nguyên chính nào trong danh sách FDA?",
+      "queries": [
+        "Cua và tôm hùm thuộc nhóm dị nguyên chính nào trong danh sách FDA?",
+        "Which major FDA allergen category do crab and lobster belong to?"
+      ],
+      "rankings": {
+        "single_query": [
+          "fda:1:2",
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:3",
+          "fda:2:4",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "fda:1:1",
+          "vn:14:1",
+          "fda:2:3",
+          "vn:26:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.3429512
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.32452417
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.31807437
+          }
+        ],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.53329918
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.47960593
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.44820699
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.36547549
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 1,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "FDA08",
+      "corpus": "fda",
+      "page": "1",
+      "question": "Hạnh nhân và óc chó là ví dụ cho nhóm dị nguyên nào?",
+      "evidence": "almonds, walnuts, pecans",
+      "relevant_chunks": [
+        "fda:1:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Hạnh nhân và óc chó là ví dụ cho nhóm dị nguyên nào?",
+      "queries": [
+        "Hạnh nhân và óc chó là ví dụ cho nhóm dị nguyên nào?",
+        "Which allergen group do almonds and walnuts belong to?"
+      ],
+      "rankings": {
+        "single_query": [],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:3",
+          "fda:2:4"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:3",
+          "fda:2:4"
+        ]
+      },
+      "per_query_candidates": [
+        [],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.45557517
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.40978344
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.38722978
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.33054098
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "FDA09",
+      "corpus": "fda",
+      "page": "1",
+      "question": "Loại đồ uống nào phần lớn thuộc cơ quan liên bang khác quản lý về nhãn theo tờ hướng dẫn?",
+      "evidence": "alcoholic beverages",
+      "relevant_chunks": [
+        "fda:1:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Loại đồ uống nào phần lớn thuộc cơ quan liên bang khác quản lý về nhãn theo tờ hướng dẫn?",
+      "queries": [
+        "Loại đồ uống nào phần lớn thuộc cơ quan liên bang khác quản lý về nhãn theo tờ hướng dẫn?",
+        "Which types of beverages are mostly regulated by another federal agency for labeling?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:2:3",
+          "fda:1:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "vn:26:2",
+          "fda:2:3",
+          "fda:1:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.3023692
+          }
+        ],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.4242842
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.32772919
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.32172401
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "FDA10",
+      "corpus": "fda",
+      "page": "1",
+      "question": "Theo tài liệu FDA, sản phẩm gia cầm có thuộc phạm vi quản lý nhãn của cơ quan này không?",
+      "evidence": "except poultry",
+      "relevant_chunks": [
+        "fda:1:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "",
+      "queries": [
+        "Theo tài liệu FDA, sản phẩm gia cầm có thuộc phạm vi quản lý nhãn của cơ quan này không?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "vn:14:1",
+          "vn:26:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.32944222
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.30350415
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": null,
+        "rewrite_rrf": null
+      }
+    },
+    {
+      "id": "FDA11",
+      "corpus": "fda",
+      "page": "1",
+      "question": "FDA mô tả mức độ của đa số phản ứng do dị nguyên thực phẩm như thế nào?",
+      "evidence": "reactions cause mild symptoms",
+      "relevant_chunks": [
+        "fda:1:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "FDA mô tả mức độ của đa số phản ứng do dị nguyên thực phẩm như thế nào?",
+      "queries": [
+        "FDA mô tả mức độ của đa số phản ứng do dị nguyên thực phẩm như thế nào?",
+        "How does the FDA describe the severity of most reactions caused by food allergens?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "fda:1:2",
+          "vn:14:1",
+          "fda:1:1",
+          "fda:2:3"
+        ],
+        "rewrite_max_cosine": [
+          "fda:2:4",
+          "fda:2:3",
+          "fda:1:2",
+          "fda:1:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "fda:2:4",
+          "fda:2:3",
+          "fda:1:1",
+          "vn:26:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.39526049
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.37783222
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.36346287
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.3435806
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.32911806
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.31364781
+          }
+        ],
+        [
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.60211181
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.54956383
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.48316649
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.47345265
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 2,
+        "rewrite_max_cosine": 3,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "FDA12",
+      "corpus": "fda",
+      "page": "1",
+      "question": "Tờ thông tin FDA nói đã có phương pháp chữa khỏi dị ứng thực phẩm hay chưa?",
+      "evidence": "there is no cure for food allergies",
+      "relevant_chunks": [
+        "fda:1:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Tờ thông tin FDA nói đã có phương pháp chữa khỏi dị ứng thực phẩm hay chưa?",
+      "queries": [
+        "Tờ thông tin FDA nói đã có phương pháp chữa khỏi dị ứng thực phẩm hay chưa?",
+        "Does the FDA fact sheet say whether food allergies can be cured?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:1:1",
+          "fda:2:4",
+          "fda:2:3",
+          "fda:1:2",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "fda:1:1",
+          "vn:26:2",
+          "fda:2:4",
+          "fda:2:3",
+          "fda:1:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.307275
+          }
+        ],
+        [
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.45199563
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.4362001
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.42437005
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.41597601
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "FDA13",
+      "corpus": "fda",
+      "page": "1",
+      "question": "Việc ghi nhãn dị nguyên đúng giúp người bị dị ứng làm được gì?",
+      "evidence": "consumers identify foods or ingredients",
+      "relevant_chunks": [
+        "fda:1:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Việc ghi nhãn dị nguyên đúng giúp người bị dị ứng làm được gì?",
+      "queries": [
+        "Việc ghi nhãn dị nguyên đúng giúp người bị dị ứng làm được gì?",
+        "How does accurate allergen labeling help people with allergies?"
+      ],
+      "rankings": {
+        "single_query": [],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:2:3",
+          "fda:1:1",
+          "fda:2:4"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "fda:2:3",
+          "fda:1:1",
+          "fda:2:4"
+        ]
+      },
+      "per_query_candidates": [
+        [],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.54629142
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.51386411
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.4706407
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.41156043
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "FDA14",
+      "corpus": "fda",
+      "page": "1",
+      "question": "Sản phẩm bán trong giai đoạn chuyển tiếp vẫn có thể thiếu khai báo về dị nguyên nào?",
+      "evidence": "that don’t list sesame",
+      "relevant_chunks": [
+        "fda:1:1"
+      ],
+      "router_action": "NONE",
+      "router_question": "Sản phẩm bán trong giai đoạn chuyển tiếp vẫn có thể thiếu khai báo về dị nguyên nào?",
+      "queries": [
+        "Sản phẩm bán trong giai đoạn chuyển tiếp vẫn có thể thiếu khai báo về dị nguyên nào?",
+        "Which allergens may still be undeclared on products sold during the transition period?"
+      ],
+      "rankings": {
+        "single_query": [],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:3",
+          "fda:2:4"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:3",
+          "fda:2:4"
+        ]
+      },
+      "per_query_candidates": [
+        [],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.47096848
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.46910263
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.42833717
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.33649221
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 2,
+        "rewrite_rrf": 2
+      }
+    },
+    {
+      "id": "FDA15",
+      "corpus": "fda",
+      "page": "1",
+      "question": "Nhãn có phải nêu nguồn thực phẩm với thành phần chứa protein chiết từ dị nguyên chính không?",
+      "evidence": "derived from a major food allergen",
+      "relevant_chunks": [
+        "fda:1:2"
+      ],
+      "router_action": "NONE",
+      "router_question": "Nhãn có phải nêu nguồn thực phẩm với thành phần chứa protein chiết từ dị nguyên chính không?",
+      "queries": [
+        "Nhãn có phải nêu nguồn thực phẩm với thành phần chứa protein chiết từ dị nguyên chính không?",
+        "Must labels state the food source of ingredients containing protein derived from major allergens?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:2:3",
+          "fda:1:1",
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "vn:14:1",
+          "fda:2:3",
+          "vn:26:2",
+          "fda:1:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.48922092
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.47110166
+          }
+        ],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.64472355
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.64135498
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.55659554
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.391675
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "FDA16",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Nếu tên thông dụng của thành phần đã chỉ rõ nguồn gây dị ứng, FDA minh họa điều đó bằng ví dụ nào?",
+      "evidence": "buttermilk",
+      "relevant_chunks": [
+        "fda:2:3"
+      ],
+      "router_action": "NONE",
+      "router_question": "Nếu tên thông dụng của thành phần đã chỉ rõ nguồn gây dị ứng, FDA minh họa điều đó bằng ví dụ nào?",
+      "queries": [
+        "Nếu tên thông dụng của thành phần đã chỉ rõ nguồn gây dị ứng, FDA minh họa điều đó bằng ví dụ nào?",
+        "FDA examples when common name of an ingredient identifies the allergen source"
+      ],
+      "rankings": {
+        "single_query": [
+          "fda:1:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:2:3",
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:4"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "fda:2:3",
+          "fda:1:1",
+          "fda:2:4"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.3119011
+          }
+        ],
+        [
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.56996183
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.56312987
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.51921973
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.44807066
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 2
+      }
+    },
+    {
+      "id": "FDA17",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Từ chỉ nguồn dị nguyên trong ngoặc đặt ở đâu nếu khai báo ngay trong danh sách thành phần?",
+      "evidence": "following the name of the ingredient",
+      "relevant_chunks": [
+        "fda:2:3"
+      ],
+      "router_action": "NONE",
+      "router_question": "Từ chỉ nguồn dị nguyên trong ngoặc đặt ở đâu nếu khai báo ngay trong danh sách thành phần?",
+      "queries": [
+        "Từ chỉ nguồn dị nguyên trong ngoặc đặt ở đâu nếu khai báo ngay trong danh sách thành phần?",
+        "Where should the allergen source be placed in parentheses when declared directly in the ingredient list?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:2:3",
+          "fda:1:2",
+          "fda:1:1",
+          "fda:2:4",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "fda:2:3",
+          "vn:14:1",
+          "fda:1:2",
+          "vn:26:2",
+          "fda:1:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.3059057
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.30345914
+          }
+        ],
+        [
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.51961673
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.50871408
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.42588625
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.34588127
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "FDA18",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Dòng cảnh báo Contains được đặt ở vị trí nào so với danh sách nguyên liệu?",
+      "evidence": "Immediately after or next to",
+      "relevant_chunks": [
+        "fda:2:3"
+      ],
+      "router_action": "NONE",
+      "router_question": "Dòng cảnh báo Contains được đặt ở vị trí nào so với danh sách nguyên liệu?",
+      "queries": [
+        "Dòng cảnh báo Contains được đặt ở vị trí nào so với danh sách nguyên liệu?",
+        "Where is the Contains warning placed relative to the ingredient list?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2",
+          "fda:1:2",
+          "fda:2:3",
+          "fda:1:1"
+        ],
+        "rewrite_max_cosine": [
+          "vn:14:1",
+          "vn:26:2",
+          "fda:1:2",
+          "fda:2:3",
+          "fda:1:1"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "fda:2:3",
+          "fda:1:1",
+          "vn:14:1",
+          "vn:26:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.40664709
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.39072836
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.38257569
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.33288581
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.31740344
+          }
+        ],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.38508561
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.36600321
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.31611223
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": 4,
+        "rewrite_max_cosine": 4,
+        "rewrite_rrf": 2
+      }
+    },
+    {
+      "id": "FDA19",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Lecithin bắt nguồn từ đậu nành được ghi thế nào trong ví dụ FDA?",
+      "evidence": "lecithin (soy)",
+      "relevant_chunks": [
+        "fda:2:3"
+      ],
+      "router_action": "NONE",
+      "router_question": "Lecithin bắt nguồn từ đậu nành được ghi thế nào trong ví dụ FDA?",
+      "queries": [
+        "Lecithin bắt nguồn từ đậu nành được ghi thế nào trong ví dụ FDA?",
+        "How is soy-derived lecithin listed in the FDA example?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1",
+          "fda:1:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:2:3",
+          "fda:1:1",
+          "vn:26:2",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "vn:26:2",
+          "fda:2:3",
+          "vn:14:1",
+          "fda:1:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.36716598
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.3554339
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.34321739
+          }
+        ],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.46984746
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.38442299
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.381787
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 2,
+        "rewrite_rrf": 3
+      }
+    },
+    {
+      "id": "FDA20",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Tờ hướng dẫn FDA ghi ví dụ nào cho whey có nguồn gốc từ sữa?",
+      "evidence": "whey (milk)",
+      "relevant_chunks": [
+        "fda:2:3"
+      ],
+      "router_action": "NONE",
+      "router_question": "Tờ hướng dẫn FDA ghi ví dụ nào cho whey có nguồn gốc từ sữa?",
+      "queries": [
+        "Tờ hướng dẫn FDA ghi ví dụ nào cho whey có nguồn gốc từ sữa?",
+        "FDA guidance example of whey derived from milk"
+      ],
+      "rankings": {
+        "single_query": [
+          "fda:1:2",
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "vn:14:1",
+          "fda:2:3",
+          "vn:26:2",
+          "fda:1:1"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "vn:14:1",
+          "fda:2:3",
+          "vn:26:2",
+          "fda:1:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.34376529
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.33832358
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.3273799
+          }
+        ],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.33938246
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.33400634
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.31711237
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 3,
+        "rewrite_rrf": 3
+      }
+    },
+    {
+      "id": "FDA21",
+      "corpus": "fda",
+      "page": "2",
+      "question": "FDA minh họa cách ghi bột mì có nguồn dị nguyên lúa mì ra sao?",
+      "evidence": "four (wheat)",
+      "relevant_chunks": [
+        "fda:2:3"
+      ],
+      "router_action": "NONE",
+      "router_question": "FDA minh họa cách ghi bột mì có nguồn dị nguyên lúa mì ra sao?",
+      "queries": [
+        "FDA minh họa cách ghi bột mì có nguồn dị nguyên lúa mì ra sao?",
+        "FDA example labeling wheat flour containing wheat allergen"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "fda:1:2",
+          "vn:14:1"
+        ],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:2:3",
+          "fda:1:1",
+          "fda:2:4",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "vn:26:2",
+          "fda:2:3",
+          "fda:1:1",
+          "vn:14:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.35456201
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.31748509
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.31490579
+          }
+        ],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.52605716
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.46454909
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.44593334
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.36727859
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 2,
+        "rewrite_rrf": 3
+      }
+    },
+    {
+      "id": "FDA22",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Nhãn phải nêu nguồn thực phẩm của dị nguyên chính ít nhất bao nhiêu lần nếu tên nguyên liệu chưa thể hiện nguồn?",
+      "evidence": "at least once",
+      "relevant_chunks": [
+        "fda:2:3"
+      ],
+      "router_action": "NONE",
+      "router_question": "Nhãn phải nêu nguồn thực phẩm của dị nguyên chính ít nhất bao nhiêu lần nếu tên nguyên liệu chưa thể hiện nguồn?",
+      "queries": [
+        "Nhãn phải nêu nguồn thực phẩm của dị nguyên chính ít nhất bao nhiêu lần nếu tên nguyên liệu chưa thể hiện nguồn?",
+        "How many times must a label state the food source of a major allergen if the ingredient name does not reveal the source?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2",
+          "fda:1:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:1:2",
+          "fda:2:3",
+          "fda:1:1",
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "vn:14:1",
+          "fda:2:3",
+          "vn:26:2",
+          "fda:1:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.45716642
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.4330736
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.30428887
+          }
+        ],
+        [
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.56516082
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.55570976
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.48410056
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.33031129
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 2,
+        "rewrite_rrf": 3
+      }
+    },
+    {
+      "id": "FDA23",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Sau khi ăn, triệu chứng dị ứng có thể bắt đầu trong khoảng thời gian nào?",
+      "evidence": "within a few minutes to a few hours",
+      "relevant_chunks": [
+        "fda:2:3"
+      ],
+      "router_action": "NONE",
+      "router_question": "Sau khi ăn, triệu chứng dị ứng có thể bắt đầu trong khoảng thời gian nào?",
+      "queries": [
+        "Sau khi ăn, triệu chứng dị ứng có thể bắt đầu trong khoảng thời gian nào?",
+        "When can food allergy symptoms begin after eating?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "fda:2:4"
+        ],
+        "rewrite_max_cosine": [
+          "fda:2:4",
+          "fda:2:3",
+          "fda:1:1",
+          "fda:1:2",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "fda:2:4",
+          "vn:14:1",
+          "fda:2:3",
+          "fda:1:1",
+          "fda:1:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.30888844
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.30017638
+          }
+        ],
+        [
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.61512127
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.55177559
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.47141749
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.4220026
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 2,
+        "rewrite_rrf": 3
+      }
+    },
+    {
+      "id": "FDA24",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Lượng dị nguyên ăn vào có phải là một yếu tố liên quan đến biểu hiện triệu chứng không?",
+      "evidence": "the amount of food allergen eaten",
+      "relevant_chunks": [
+        "fda:2:3"
+      ],
+      "router_action": "NONE",
+      "router_question": "Lượng dị nguyên ăn vào có phải là một yếu tố liên quan đến biểu hiện triệu chứng không?",
+      "queries": [
+        "Lượng dị nguyên ăn vào có phải là một yếu tố liên quan đến biểu hiện triệu chứng không?",
+        "Does the amount of allergen consumed affect symptom presentation?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:2:4",
+          "fda:2:3",
+          "fda:1:1",
+          "vn:14:1",
+          "fda:1:2"
+        ],
+        "rewrite_rrf": [
+          "fda:2:4",
+          "vn:14:1",
+          "fda:2:3",
+          "vn:26:2",
+          "fda:1:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.3856747
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.35447046
+          }
+        ],
+        [
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.4688052
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.45578148
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.38715713
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.38041549
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 2,
+        "rewrite_rrf": 3
+      }
+    },
+    {
+      "id": "FDA25",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Tài liệu FDA có liệt kê nổi mề đay là biểu hiện của dị ứng thực phẩm không?",
+      "evidence": "Hives",
+      "relevant_chunks": [
+        "fda:2:3",
+        "fda:2:4"
+      ],
+      "router_action": "NONE",
+      "router_question": "Tài liệu FDA có liệt kê nổi mề đay là biểu hiện của dị ứng thực phẩm không?",
+      "queries": [
+        "Tài liệu FDA có liệt kê nổi mề đay là biểu hiện của dị ứng thực phẩm không?",
+        "Does FDA guidance list hives as a symptom of food allergy?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:26:2",
+          "vn:14:1",
+          "fda:1:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:2:4",
+          "fda:2:3",
+          "fda:1:2",
+          "fda:1:1",
+          "vn:26:2"
+        ],
+        "rewrite_rrf": [
+          "fda:1:2",
+          "fda:2:4",
+          "vn:26:2",
+          "fda:2:3",
+          "vn:14:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.35198286
+          },
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.33684055
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.32750559
+          }
+        ],
+        [
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.52503164
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.51108352
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.47539403
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.44191064
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 2
+      }
+    },
+    {
+      "id": "FDA26",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Khò khè và ho có được liệt kê trong các triệu chứng dị ứng thức ăn không?",
+      "evidence": "Coughing or wheezing",
+      "relevant_chunks": [
+        "fda:2:3",
+        "fda:2:4"
+      ],
+      "router_action": "NONE",
+      "router_question": "Khò khè và ho có được liệt kê trong các triệu chứng dị ứng thức ăn không?",
+      "queries": [
+        "Khò khè và ho có được liệt kê trong các triệu chứng dị ứng thức ăn không?",
+        "Are wheezing and coughing listed as symptoms of food allergies?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:2:4",
+          "fda:2:3",
+          "fda:1:1",
+          "fda:1:2",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "fda:2:4",
+          "vn:14:1",
+          "fda:2:3",
+          "vn:26:2",
+          "fda:1:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.35521734
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.34595507
+          }
+        ],
+        [
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.61474087
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.56410887
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.46327853
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.457702
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "FDA27",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Các triệu chứng dị ứng thức ăn có giống nhau ở tất cả mọi người không?",
+      "evidence": "not always present or the same for every person",
+      "relevant_chunks": [
+        "fda:2:3"
+      ],
+      "router_action": "NONE",
+      "router_question": "Các triệu chứng dị ứng thức ăn có giống nhau ở tất cả mọi người không?",
+      "queries": [
+        "Các triệu chứng dị ứng thức ăn có giống nhau ở tất cả mọi người không?",
+        "Are food allergy symptoms the same for everyone?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2",
+          "fda:2:4"
+        ],
+        "rewrite_max_cosine": [
+          "fda:2:4",
+          "fda:2:3",
+          "fda:1:1",
+          "fda:1:2",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "fda:2:4",
+          "vn:14:1",
+          "fda:2:3",
+          "vn:26:2",
+          "fda:1:1"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.34475021
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.30808047
+          },
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.30634477
+          }
+        ],
+        [
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.58727303
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.54748802
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.48877299
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.42944243
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 2,
+        "rewrite_rrf": 3
+      }
+    },
+    {
+      "id": "FDA28",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Phản ứng dị ứng nặng, đe dọa tính mạng được gọi là gì trong tài liệu FDA?",
+      "evidence": "called anaphylaxis",
+      "relevant_chunks": [
+        "fda:2:4"
+      ],
+      "router_action": "NONE",
+      "router_question": "Phản ứng dị ứng nặng, đe dọa tính mạng được gọi là gì trong tài liệu FDA?",
+      "queries": [
+        "Phản ứng dị ứng nặng, đe dọa tính mạng được gọi là gì trong tài liệu FDA?",
+        "What is a severe, life-threatening allergic reaction called in FDA documents?"
+      ],
+      "rankings": {
+        "single_query": [
+          "vn:14:1",
+          "vn:26:2"
+        ],
+        "rewrite_max_cosine": [
+          "fda:2:4",
+          "fda:2:3",
+          "fda:1:2",
+          "fda:1:1",
+          "vn:14:1"
+        ],
+        "rewrite_rrf": [
+          "fda:2:4",
+          "vn:14:1",
+          "fda:2:3",
+          "vn:26:2",
+          "fda:1:2"
+        ]
+      },
+      "per_query_candidates": [
+        [
+          {
+            "chunk": "vn:14:1",
+            "cosine": 0.30788143
+          },
+          {
+            "chunk": "vn:26:2",
+            "cosine": 0.30509994
+          }
+        ],
+        [
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.5246283
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.4107145
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.41014816
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.37363349
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    },
+    {
+      "id": "FDA29",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Đường hô hấp có thể thay đổi ra sao trong phản vệ theo tờ hướng dẫn?",
+      "evidence": "constricted airways in the lungs",
+      "relevant_chunks": [
+        "fda:2:4"
+      ],
+      "router_action": "NONE",
+      "router_question": "",
+      "queries": [
+        "Đường hô hấp có thể thay đổi ra sao trong phản vệ theo tờ hướng dẫn?"
+      ],
+      "rankings": {
+        "single_query": [],
+        "rewrite_max_cosine": [],
+        "rewrite_rrf": []
+      },
+      "per_query_candidates": [
+        []
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": null,
+        "rewrite_rrf": null
+      }
+    },
+    {
+      "id": "FDA30",
+      "corpus": "fda",
+      "page": "2",
+      "question": "Tờ thông tin FDA mô tả huyết áp thay đổi thế nào khi bị phản vệ?",
+      "evidence": "severe lowering of blood pressure",
+      "relevant_chunks": [
+        "fda:2:4"
+      ],
+      "router_action": "NONE",
+      "router_question": "Tờ thông tin FDA mô tả huyết áp thay đổi thế nào khi bị phản vệ?",
+      "queries": [
+        "Tờ thông tin FDA mô tả huyết áp thay đổi thế nào khi bị phản vệ?",
+        "How does blood pressure change during anaphylaxis according to the FDA fact sheet?"
+      ],
+      "rankings": {
+        "single_query": [],
+        "rewrite_max_cosine": [
+          "fda:2:4",
+          "fda:2:3",
+          "fda:1:1",
+          "fda:1:2"
+        ],
+        "rewrite_rrf": [
+          "fda:2:4",
+          "fda:2:3",
+          "fda:1:1",
+          "fda:1:2"
+        ]
+      },
+      "per_query_candidates": [
+        [],
+        [
+          {
+            "chunk": "fda:2:4",
+            "cosine": 0.45588266
+          },
+          {
+            "chunk": "fda:2:3",
+            "cosine": 0.35577077
+          },
+          {
+            "chunk": "fda:1:1",
+            "cosine": 0.30984035
+          },
+          {
+            "chunk": "fda:1:2",
+            "cosine": 0.30950794
+          }
+        ]
+      ],
+      "first_relevant_rank": {
+        "single_query": null,
+        "rewrite_max_cosine": 1,
+        "rewrite_rrf": 1
+      }
+    }
+  ]
+}

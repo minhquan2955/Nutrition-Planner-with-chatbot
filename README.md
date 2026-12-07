@@ -24,7 +24,7 @@ Khi `DEMO_ENABLED=true`, backend tạo tài khoản mẫu nếu chưa có:
 
 Đổi mật khẩu mẫu trong `.env` trước khi chạy lần đầu. Khi đổi biến môi trường sau khi tài khoản đã tồn tại, mật khẩu DB không bị ghi đè. Tài khoản mới đăng ký có role USER. Dùng tài khoản USER để demo và tài khoản ADMIN khi cần chuẩn bị kho RAG.
 
-`docker compose stop` dừng ứng dụng và giữ dữ liệu. **Không dùng `down -v` nếu muốn giữ database.** Khi chạy qua HTTPS, đặt `COOKIE_SECURE=true`; cấu hình reverse proxy TLS tại môi trường triển khai.
+`docker compose stop` dừng ứng dụng và giữ dữ liệu. **Không dùng `down -v` nếu muốn giữ database.** Khi chạy qua HTTPS, đặt `COOKIE_SECURE=true`, cấu hình reverse proxy TLS và đặt `JWT_SECRET` thành khóa ngẫu nhiên ít nhất 32 byte mã hóa Base64 (ví dụ tạo bằng `openssl rand -base64 32`). Dùng cùng một khóa giữa các lần khởi động và các bản sao backend. Khi chạy dev qua HTTP và bỏ trống `JWT_SECRET`, backend tạo khóa tạm mỗi lần khởi động. Cookie từ phiên bản trước khi chuyển sang JWT cần đăng nhập lại.
 
 ## Chạy để phát triển
 
@@ -85,7 +85,7 @@ OpenAPI JSON: `/api/v1/openapi`; Swagger UI: `/api/v1/docs` trên gateway Docker
 | GET | /api/v1/health | Kiểm tra kết nối DB |
 | GET | /api/v1/auth/csrf | Lấy token + tên header CSRF |
 | POST | /api/v1/auth/register | Đăng ký email/mật khẩu/tên |
-| POST | /api/v1/auth/login | Đăng nhập, phát cookie HttpOnly |
+| POST | /api/v1/auth/login | Đăng nhập, phát JWT trong cookie HttpOnly |
 | GET | /api/v1/auth/me | Tài khoản hiện tại và sessionContext |
 | POST | /api/v1/auth/logout | Thu hồi phiên hiện tại |
 | POST | /api/v1/auth/change-password | Đổi mật khẩu, thu hồi mọi phiên |
@@ -93,10 +93,13 @@ OpenAPI JSON: `/api/v1/openapi`; Swagger UI: `/api/v1/docs` trên gateway Docker
 | DELETE | /api/v1/me/profile?expectedVersion={version} | Bỏ hồ sơ hiện tại, giữ lịch sử trong DB |
 | GET | /api/v1/me/metrics | Snapshot chỉ số cùng phiên bản quy tắc |
 | GET | /api/v1/ingredients | Đọc danh mục định danh nguyên liệu mẫu |
+| GET | /api/v1/food-lookup | Tra cứu năng lượng, đạm, béo và carbohydrate của thực phẩm trên 100 g phần ăn được |
 
-Mọi POST/PUT cần header CSRF từ `/auth/csrf`. Các thao tác đã xác thực cần thêm **`X-Session-Context`** từ `/auth/login` hoặc `/auth/me`, ngăn tab cũ ghi dữ liệu vào tài khoản vừa đổi. Header này không dùng để xác định chủ sở hữu: backend chỉ lấy chủ sở hữu từ cookie phiên đã xác thực. Phiên ngẫu nhiên 256 bit, lưu hash SHA-256 trong DB, hết hạn sau 8 giờ; kiểm tra tài khoản ACTIVE mỗi request.
+Mọi POST/PUT cần header CSRF từ `/auth/csrf`. Các thao tác đã xác thực cần thêm **`X-Session-Context`** từ `/auth/login` hoặc `/auth/me` để ngăn tab cũ ghi dữ liệu vào tài khoản vừa đổi. Backend xác định người dùng từ JWT trong cookie `NUTRITION_SESSION`. Mỗi request kiểm tra chữ ký HS256, thời hạn 8 giờ, hash SHA-256 của JWT trong PostgreSQL và trạng thái `ACTIVE` của tài khoản. Đăng xuất thu hồi JWT hiện tại, còn đổi mật khẩu thu hồi toàn bộ JWT của tài khoản.
 
 Hồ sơ cơ bản gồm ngày sinh, nhóm hệ số công thức, chiều cao, cân nặng, mức vận động và mục tiêu. Người dùng có thể tạo, xem, sửa và xóa hồ sơ hiện tại. Khi lưu, gửi `expectedVersion` (0 nếu chưa có hồ sơ hiện tại). Khi sửa hoặc xóa gặp xung đột phiên bản, API trả 409 và giao diện cho tải lại. Backend lưu một phiên bản mới khi cập nhật và giữ lịch sử. Người từ 18 tuổi nhận chỉ số ước tính theo tuổi tại lần lưu.
+
+Trong **Tra cứu**, người dùng có thể gõ tên thực phẩm có dấu hoặc không dấu. Mỗi mục dùng đơn vị trên 100 g phần ăn được và ghi trạng thái chế biến nếu xác định được. Flyway nạp 50 thực phẩm ban đầu và lưu nguồn nội bộ trong `food_lookup`. Danh mục công thức của luồng gợi ý thực đơn dùng dữ liệu riêng.
 
 ## Sao lưu và khôi phục thử
 

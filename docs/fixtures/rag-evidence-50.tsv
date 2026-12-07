@@ -1,0 +1,51 @@
+id	corpus	page	question	evidence
+VN01	vn	14	100 g gạo nếp cái cung cấp bao nhiêu năng lượng?	năng lượng 344 kcal
+VN02	vn	14	Hàm lượng chất đạm trong 100 g gạo nếp cái là bao nhiêu?	protein 8,6 g
+VN03	vn	14	Tra giúp lượng chất béo của thực phẩm mã 1001 trên 100 g phần ăn được.	lipid 1,5 g
+VN04	vn	14	Hàm lượng carbohydrate trong 100 g gạo nếp cái là bao nhiêu?	glucid 74,5 g
+VN05	vn	14	Mã thực phẩm nào được ghi cho gạo nếp cái?	Gạo nếp cái, mã thực phẩm 1001
+VN06	vn	14	Ở cùng khẩu phần chuẩn, gạo nếp cái có bao nhiêu protein và lipid?	protein 8,6 g, lipid 1,5 g
+VN07	vn	14	Gạo nếp cái có mức năng lượng trên 300 kcal mỗi 100 g không?	năng lượng 344 kcal
+VN08	vn	14	Bảng thành phần lấy khối lượng chuẩn nào để ghi các chất của gạo nếp cái?	Trong 100 g phần ăn được
+VN09	vn	14	Mã 1001 tên gì và một lạng cung cấp bao nhiêu kcal?	Gạo nếp cái, mã thực phẩm 1001. Trong 100 g phần ăn được: năng lượng 344 kcal
+VN10	vn	14	Trong 100 g gạo nếp cái, lượng đường bột và đạm được ghi là bao nhiêu?	protein 8,6 g, lipid 1,5 g, glucid 74,5 g
+VN11	vn	26	Một lạng bánh phở có bao nhiêu calo theo bảng thành phần?	năng lượng 143 kcal
+VN12	vn	26	Bánh phở có bao nhiêu gam đạm trên 100 g phần ăn được?	protein 3,2 g
+VN13	vn	26	Hàm lượng lipid của bánh phở mã 1013 là bao nhiêu?	lipid 0,4 g
+VN14	vn	26	100 g bánh phở chứa bao nhiêu gam glucid?	glucid 31,7 g
+VN15	vn	26	Trong bảng thành phần thực phẩm, bánh phở mang mã nào?	Bánh phở, mã thực phẩm 1013
+VN16	vn	26	Một lạng bánh phở có ít hơn một gam chất béo không?	lipid 0,4 g
+VN17	vn	26	Tên thực phẩm số 1013 là gì và hàm lượng năng lượng tương ứng ra sao?	Bánh phở, mã thực phẩm 1013. Trong 100 g phần ăn được: năng lượng 143 kcal
+VN18	vn	26	Cho mình lượng protein và chất béo của bánh phở tính trên cùng 100 g.	protein 3,2 g, lipid 0,4 g
+VN19	vn	26	Định lượng chuẩn để tra các dưỡng chất của bánh phở là phần ăn được nặng bao nhiêu?	Trong 100 g phần ăn được
+VN20	vn	26	Đường bột và chất béo trong 100 g bánh phở lần lượt là bao nhiêu?	lipid 0,4 g, glucid 31,7 g
+FDA01	fda	1	Vừng được Hoa Kỳ công nhận là dị nguyên thực phẩm chính thứ mấy?	as the 9th
+FDA02	fda	1	Yêu cầu khai báo mè là dị nguyên có hiệu lực từ ngày nào?	on January 1, 2023
+FDA03	fda	1	Đạo luật nào đưa vừng vào danh sách dị nguyên chính của Mỹ?	(FASTER) Act
+FDA04	fda	1	Khi nào đạo luật FASTER được ký thành luật?	April 23, 2021
+FDA05	fda	1	Luật ghi nhãn dị nguyên của Hoa Kỳ năm 2004 ban đầu xác định bao nhiêu thực phẩm chính?	eight foods as major food allergens
+FDA06	fda	1	FDA nêu những ví dụ nào về nhóm cá trong danh sách thực phẩm gây dị ứng chính?	bass, founder, cod
+FDA07	fda	1	Cua và tôm hùm thuộc nhóm dị nguyên chính nào trong danh sách FDA?	crab, lobster, shrimp
+FDA08	fda	1	Hạnh nhân và óc chó là ví dụ cho nhóm dị nguyên nào?	almonds, walnuts, pecans
+FDA09	fda	1	Loại đồ uống nào phần lớn thuộc cơ quan liên bang khác quản lý về nhãn theo tờ hướng dẫn?	alcoholic beverages
+FDA10	fda	1	Theo tài liệu FDA, sản phẩm gia cầm có thuộc phạm vi quản lý nhãn của cơ quan này không?	except poultry
+FDA11	fda	1	FDA mô tả mức độ của đa số phản ứng do dị nguyên thực phẩm như thế nào?	reactions cause mild symptoms
+FDA12	fda	1	Tờ thông tin FDA nói đã có phương pháp chữa khỏi dị ứng thực phẩm hay chưa?	there is no cure for food allergies
+FDA13	fda	1	Việc ghi nhãn dị nguyên đúng giúp người bị dị ứng làm được gì?	consumers identify foods or ingredients
+FDA14	fda	1	Sản phẩm bán trong giai đoạn chuyển tiếp vẫn có thể thiếu khai báo về dị nguyên nào?	that don’t list sesame
+FDA15	fda	1	Nhãn có phải nêu nguồn thực phẩm với thành phần chứa protein chiết từ dị nguyên chính không?	derived from a major food allergen
+FDA16	fda	2	Nếu tên thông dụng của thành phần đã chỉ rõ nguồn gây dị ứng, FDA minh họa điều đó bằng ví dụ nào?	buttermilk
+FDA17	fda	2	Từ chỉ nguồn dị nguyên trong ngoặc đặt ở đâu nếu khai báo ngay trong danh sách thành phần?	following the name of the ingredient
+FDA18	fda	2	Dòng cảnh báo Contains được đặt ở vị trí nào so với danh sách nguyên liệu?	Immediately after or next to
+FDA19	fda	2	Lecithin bắt nguồn từ đậu nành được ghi thế nào trong ví dụ FDA?	lecithin (soy)
+FDA20	fda	2	Tờ hướng dẫn FDA ghi ví dụ nào cho whey có nguồn gốc từ sữa?	whey (milk)
+FDA21	fda	2	FDA minh họa cách ghi bột mì có nguồn dị nguyên lúa mì ra sao?	four (wheat)
+FDA22	fda	2	Nhãn phải nêu nguồn thực phẩm của dị nguyên chính ít nhất bao nhiêu lần nếu tên nguyên liệu chưa thể hiện nguồn?	at least once
+FDA23	fda	2	Sau khi ăn, triệu chứng dị ứng có thể bắt đầu trong khoảng thời gian nào?	within a few minutes to a few hours
+FDA24	fda	2	Lượng dị nguyên ăn vào có phải là một yếu tố liên quan đến biểu hiện triệu chứng không?	the amount of food allergen eaten
+FDA25	fda	2	Tài liệu FDA có liệt kê nổi mề đay là biểu hiện của dị ứng thực phẩm không?	Hives
+FDA26	fda	2	Khò khè và ho có được liệt kê trong các triệu chứng dị ứng thức ăn không?	Coughing or wheezing
+FDA27	fda	2	Các triệu chứng dị ứng thức ăn có giống nhau ở tất cả mọi người không?	not always present or the same for every person
+FDA28	fda	2	Phản ứng dị ứng nặng, đe dọa tính mạng được gọi là gì trong tài liệu FDA?	called anaphylaxis
+FDA29	fda	2	Đường hô hấp có thể thay đổi ra sao trong phản vệ theo tờ hướng dẫn?	constricted airways in the lungs
+FDA30	fda	2	Tờ thông tin FDA mô tả huyết áp thay đổi thế nào khi bị phản vệ?	severe lowering of blood pressure

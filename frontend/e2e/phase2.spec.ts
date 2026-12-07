@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload", async ({ page }) => {
   let started = false;
   let complete = false;
+  let foodLookupAvailable = false;
   const jobId = "00000000-0000-0000-0000-000000000001";
   const planId = "00000000-0000-0000-0000-000000000002";
   const plan = {
@@ -25,6 +26,15 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
     if (path === "/recipes") return response([{
       id: "recipe", name: "Phở bò đơn giản", kcalPerServing: 416.7, ingredients: [],
     }]);
+    if (path === "/food-lookup") {
+      if (!foodLookupAvailable) return response({ message: "Không thể tải thực phẩm." }, 503);
+      return response([
+        { id: "bananas", name: "Chuối", preparationState: null,
+          kcalPer100g: 89, proteinPer100g: 1.09, fatPer100g: 0.33, carbohydratePer100g: 22.84 },
+        { id: "tofu", name: "Đậu phụ", preparationState: "Tươi",
+          kcalPer100g: 76, proteinPer100g: 8.08, fatPer100g: null, carbohydratePer100g: 0 },
+      ]);
+    }
     if (path === "/meal-plan-jobs" && route.request().method() === "POST") {
       started = true;
       return response({ jobId, status: "QUEUED" }, 202);
@@ -71,14 +81,28 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
   await expect(page.getByRole("textbox", { name: "Câu hỏi" })).toHaveValue("Gợi ý món có đậu phụ");
   await page.getByRole("button", { name: "Tổng quan", exact: true }).click();
   await page.getByRole("button", { name: "Tra cứu chi tiết" }).click();
-  await expect(page.getByRole("heading", { name: "Phở bò đơn giản" })).toBeVisible();
-  await page.getByRole("button", { name: "1,5 khẩu phần" }).click();
-  await expect(page.getByText("625,05 kcal", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Kết quả tra cứu" }).getByRole("alert")).toContainText("Không thể tải thực phẩm.");
+  foodLookupAvailable = true;
+  await page.getByRole("button", { name: "Tải lại danh mục" }).click();
+  const details = page.getByRole("region", { name: "Chi tiết thực phẩm" });
+  await expect(details.getByRole("heading", { name: "Chuối" })).toBeVisible();
+  await page.getByRole("button", { name: /Đậu phụ/ }).press("Enter");
+  await expect(details.getByRole("heading", { name: "Đậu phụ" })).toBeVisible();
+  await expect(details.getByText("Tươi", { exact: true })).toBeVisible();
+  await expect(details.getByText("Trong 100 g phần ăn được")).toBeVisible();
+  for (const value of ["76 kcal", "8,08 g", "Chưa có dữ liệu", "0 g"]) {
+    await expect(details.getByText(value, { exact: true })).toBeVisible();
+  }
   await page.screenshot({ path: "test-results/catalog-1440.png", fullPage: true });
-  await page.getByRole("searchbox", { name: "Tìm món ăn" }).fill("không có");
-  await expect(page.getByText("Không tìm thấy món phù hợp.")).toBeVisible();
-  await page.getByRole("searchbox", { name: "Tìm món ăn" }).fill("pho bo");
-  await expect(page.getByRole("heading", { name: "Phở bò đơn giản" })).toBeVisible();
+  const search = page.getByRole("searchbox", { name: "Tìm thực phẩm" });
+  await search.fill("không có");
+  await expect(page.getByText("Không tìm thấy thực phẩm phù hợp.")).toBeVisible();
+  await search.fill("dau phu");
+  await expect(details.getByRole("heading", { name: "Đậu phụ" })).toBeVisible();
+  for (const width of [360, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.locator("body").evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(width);
+  }
   await page.setViewportSize({ width: 360, height: 800 });
   await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
   await page.getByRole("button", { name: "Thực đơn", exact: true }).click();

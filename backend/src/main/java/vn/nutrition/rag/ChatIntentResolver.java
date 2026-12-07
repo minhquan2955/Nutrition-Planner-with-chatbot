@@ -12,7 +12,7 @@ import java.util.List;
 
 @Component
 class ChatIntentResolver {
-    enum Notice { CLARIFY, SCHEDULE, RESTRICTED }
+    enum Notice { CLARIFY, SCHEDULE, RESTRICTED, GREETING, THANKS, MEDICAL }
     record Decision(String nutritionQuestion, MealPlans.StartRequest mealRequest, Notice notice, List<String> searchQueries) {}
 
     private final RagAi ai;
@@ -40,6 +40,8 @@ class ChatIntentResolver {
             case "CLARIFY" -> new Decision(question, null, Notice.CLARIFY, queries);
             case "SCHEDULE" -> new Decision(question, null, Notice.SCHEDULE, queries);
             case "RESTRICTED" -> new Decision(question, null, Notice.RESTRICTED, queries);
+            case "MEDICAL" -> new Decision(question, null, Notice.MEDICAL, queries);
+            case "GREETING", "THANKS" -> new Decision("", null, Notice.valueOf(node.path("action").textValue()), List.of());
             case "PLAN" -> plan(node, question, today, queries);
             default -> throw new IllegalArgumentException("Invalid chat action");
         };

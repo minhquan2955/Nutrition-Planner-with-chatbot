@@ -44,6 +44,8 @@ Với câu hỏi dinh dưỡng, backend tìm theo câu gốc, bản dịch tiế
 
 Các lượt hỏi gần nhất giúp hiểu câu nối tiếp, trong giới hạn 8.000 token cho truy vấn gốc khi tạo embedding. Câu trả lời cũ chỉ hiện trong lịch sử trên giao diện. Log kỹ thuật dùng trace ID, thời gian và mã lỗi. Bảng tin nhắn lưu model, phiên bản prompt và số token khi nhà cung cấp có trả về.
 
+Lời chào hoặc lời cảm ơn riêng nhận câu đáp soạn sẵn từ backend. Nếu người dùng đồng thời hỏi về dinh dưỡng, chatbot trả lời phần câu hỏi theo tài liệu và giữ nguyên đơn vị, khẩu phần của nguồn. Yêu cầu tư vấn điều trị nhận lời hướng dẫn trao đổi với chuyên gia. Tin nhắn, lịch sử và đoạn PDF được truyền dưới dạng dữ liệu. Bộ phân loại yêu cầu không nhận nội dung PDF và backend tiếp tục đối chiếu mã trích dẫn trước khi lưu câu trả lời.
+
 Đổi model embedding cần nạp và duyệt lại các bản ghi nguồn với bộ vector tương thích. Khi xuất bản lại để phục vụ model mới, dùng mã phiên bản bản ghi mới có ghi rõ ấn bản gốc (ví dụ `2007-index-v2`), xác minh rồi thu hồi bản ghi cũ. Giữ nguyên các bản ghi đã được trích dẫn. Thay số chiều cần migration và lập lại chỉ mục. Tập hợp PDF gốc lưu trong volume riêng, xem [sao lưu và khôi phục](../README.md#sao-lưu-và-khôi-phục-thử).
 
 ## Kiểm thử
