@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("US01_US02_US04: đăng ký, hồ sơ, chỉ số, tải lại, đổi mật khẩu", async ({ page }) => {
   const email = `e2e-${Date.now()}@example.com`;
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
   await page.getByLabel("Họ và tên").fill("Người dùng kiểm thử");
   await page.getByLabel("Email", { exact: true }).fill(email);
@@ -80,7 +80,7 @@ for (const width of [360, 768, 1440]) {
   test(`NFR08: hiển thị ở ${width}px và dùng bàn phím`, async ({ page }) => {
     await page.route("**/api/v1/auth/me", route => route.fulfill({ status: 401, json: {} }));
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/app");
     await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.getByLabel("Email", { exact: true }).focus();
@@ -101,7 +101,7 @@ test("US01: kiểm tra xác nhận mật khẩu trước khi gửi đăng ký", 
     registrationRequests++;
     return route.fulfill({ status: 500, json: {} });
   });
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
   await page.getByLabel("Họ và tên").fill("Người dùng kiểm thử");
   await page.getByLabel("Email", { exact: true }).fill("ui@example.com");
@@ -118,7 +118,7 @@ test("US01: kiểm tra xác nhận mật khẩu trước khi gửi đăng ký", 
 
 test("FR02_TC02: form cũ bị chặn khi cookie đổi tài khoản", async ({ page }) => {
   const suffix = Date.now();
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
   await page.getByLabel("Họ và tên").fill("Tài khoản A");
   await page.getByLabel("Email", { exact: true }).fill(`stale-a-${suffix}@example.com`);

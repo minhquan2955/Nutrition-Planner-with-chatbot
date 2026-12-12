@@ -1,207 +1,96 @@
-"use client";
-import { useEffect, useRef, useState } from "react";
-import { api, ApiError, type Account, type ProfileView } from "../lib/api";
-import { AccountDetailsForm, AuthForm, Brand, Icon, MetricsDetails, Notice, PasswordForm, ProfileForm } from "./components";
-import { ChatScreen } from "./chat";
-import { Dashboard } from "./dashboard";
-import { MealPlanScreen } from "./meal-plan";
-import { Catalog } from "./catalog";
-import { RagDocumentsScreen } from "./rag-documents";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LandingMotion } from "./landing-motion";
+import styles from "./landing.module.css";
 
-const navigation = [
-  ["dashboard", "home", "Tổng quan"], ["catalog", "search", "Tra cứu"], ["chat", "smart_toy", "Chatbot"],
-  ["meals", "restaurant_menu", "Thực đơn"], ["metrics", "monitoring", "Chỉ số"], ["documents", "picture_as_pdf", "Tài liệu RAG"],
-] as const;
-const accountSections = [["profile", "person", "Hồ sơ"], ["account", "lock", "Tài khoản"]] as const;
-type AccountSection = typeof accountSections[number][0];
-type Screen = typeof navigation[number][0] | AccountSection;
-
-const headings: Record<Screen, [string, string]> = {
-  dashboard: ["Chào mừng trở lại với NutriPlan!", "Lên kế hoạch dinh dưỡng cá nhân hóa cùng AI, phù hợp với mục tiêu và lối sống của bạn."],
-  catalog: ["Tra cứu dinh dưỡng", "Tìm thực phẩm và xem thành phần dinh dưỡng."],
-  chat: ["Trợ lý dinh dưỡng NutriPlan AI", "Hỏi đáp thành phần món ăn, tính khẩu phần và xem tài liệu tham khảo."],
-  meals: ["Thực đơn một ngày", "Gợi ý bữa ăn theo kcal mục tiêu trong hồ sơ của bạn."],
-  metrics: ["BMI & TDEE", "Cập nhật thông số cơ thể để tính mức năng lượng và dinh dưỡng theo mục tiêu."],
-  profile: ["Tài khoản", "Quản lý thông tin cá nhân và bảo mật tài khoản."],
-  account: ["Tài khoản", "Quản lý thông tin cá nhân và bảo mật tài khoản."],
-  documents: ["Quản lý tài liệu RAG", "Nạp PDF, đối chiếu đoạn trích với bản gốc, rồi kích hoạt tài liệu cho Chatbot."],
+export const metadata: Metadata = {
+  title: "NutriPlan · Dinh dưỡng theo cách của bạn",
+  description: "Xem chỉ số dinh dưỡng ước tính, lên thực đơn theo mức năng lượng mục tiêu và hỏi trợ lý AI có dẫn nguồn PDF.",
 };
 
-function AccountMenu({ name, screen, onSelect }: { name: string; screen: Screen; onSelect: (section: AccountSection) => void }) {
-  const [mode, setMode] = useState<"closed" | "hover" | "open">("closed");
-  const container = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const expanded = mode !== "closed";
+const features = [
+  {
+    title: "Chỉ số dinh dưỡng",
+    description: "Lập hồ sơ để xem BMI, TDEE và mức năng lượng mục tiêu ước tính.",
+    icon: "M3 3v18h18M8 16v-3m5 3V8m5 8V5",
+  },
+  {
+    title: "Thực đơn một ngày",
+    description: "Nhận gợi ý món ăn và khẩu phần dựa trên mức năng lượng mục tiêu của bạn.",
+    icon: "M4 3v6a3 3 0 0 0 6 0V3M7 3v18m13 0V3c-3 2-5 5-5 9h5",
+  },
+  {
+    title: "Chatbot có dẫn nguồn",
+    description: "Hỏi về dinh dưỡng và mở đúng trang PDF được trích dẫn trong câu trả lời.",
+    icon: "M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.5-4.5a8.5 8.5 0 1 1 15.5-4ZM9 10h7m-7 4h5",
+  },
+] as const;
 
-  useEffect(() => {
-    if (!expanded) return;
-    function closeOutside(event: PointerEvent) {
-      if (event.target instanceof Node && !container.current?.contains(event.target)) setMode("closed");
-    }
-    document.addEventListener("pointerdown", closeOutside);
-    return () => document.removeEventListener("pointerdown", closeOutside);
-  }, [expanded]);
+export default function LandingPage() {
+  return <div className={styles.page}>
+    <a className={styles.skip} href="#landing-content">Đến nội dung chính</a>
+    <main className={styles.main} id="landing-content" tabIndex={-1}>
+      <section className={styles.frame} aria-labelledby="landing-title" data-enter>
+        <div className={styles.scrim} aria-hidden="true" />
 
-  return <div ref={container} className="account-menu"
-    onPointerEnter={event => {
-      if (event.pointerType === "mouse") setMode(previous => previous === "open" ? "open" : "hover");
-    }}
-    onPointerLeave={event => {
-      if (event.pointerType === "mouse" && !event.currentTarget.contains(document.activeElement)) {
-        setMode(previous => previous === "hover" ? "closed" : previous);
-      }
-    }}
-    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setMode("closed"); }}
-    onKeyDown={event => {
-      if (event.key === "Escape" && expanded) {
-        setMode("closed");
-        trigger.current?.focus();
-      }
-    }}>
-    <button ref={trigger} type="button" className="account" aria-label={`Tài khoản của ${name}`}
-      aria-expanded={expanded} aria-controls="account-navigation"
-      onClick={() => setMode(previous => previous === "open" ? "closed" : "open")}>
-      <span className="avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
-      <strong>{name}</strong><Icon name="chevron_right" />
-    </button>
-    <nav id="account-navigation" className="account-dropdown" aria-label="Menu tài khoản" hidden={!expanded}>
-      {accountSections.map(([id, icon, label]) => <button key={id} type="button" className="nav-item"
-        aria-current={screen === id ? "page" : undefined} onClick={() => {
-          setMode("closed");
-          onSelect(id);
-          trigger.current?.focus();
-        }}><Icon name={icon} />{label}</button>)}
-    </nav>
-  </div>;
-}
-
-async function fetchProfile() {
-  try { return await api<ProfileView>("/me/profile"); }
-  catch (error) { if (error instanceof ApiError && error.status === 404) return null; throw error; }
-}
-
-export default function Page() {
-  const [account, setAccount] = useState<Account | null>(null);
-  const [profile, setProfile] = useState<ProfileView | null>(null);
-  const [screen, setScreen] = useState<Screen>("dashboard");
-  const [loading, setLoading] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [chatDraft, setChatDraft] = useState("");
-  const [error, setError] = useState<unknown>(null);
-  const [notice, setNotice] = useState("");
-  useEffect(() => {
-    const onStorage = (event: StorageEvent) => { if (event.key === "nutrition-auth-change") window.location.reload(); };
-    const onSessionChanged = () => { setAccount(null); setProfile(null); setError(null); setNotice("Phiên đăng nhập đã thay đổi hoặc hết hạn. Vui lòng đăng nhập lại."); };
-    window.addEventListener("storage", onStorage); window.addEventListener("nutrition-session-changed", onSessionChanged);
-    return () => { window.removeEventListener("storage", onStorage); window.removeEventListener("nutrition-session-changed", onSessionChanged); };
-  }, []);
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      try {
-        const user = await api<Account>("/auth/me");
-        if (!active) return;
-        setAccount(user);
-        const p = await fetchProfile();
-        if (active) { setProfile(p); setScreen(p ? "dashboard" : "profile"); }
-      } catch (e) { if (active && !(e instanceof ApiError && e.status === 401)) setError(e); }
-      finally { if (active) setLoading(false); }
-    }
-    void load(); return () => { active = false; };
-  }, []);
-  async function loadProfile() {
-    const p = await fetchProfile();
-    setProfile(p); return p;
-  }
-  function saveProfile(p: ProfileView) {
-    setProfile(p);
-    setAccount(previous => previous ? { ...previous, birthDate: p.profile.birthDate } : null);
-  }
-  async function login(user: Account) {
-    const p = await loadProfile();
-    setAccount(user); setScreen(p ? "dashboard" : "profile"); setError(null); setNotice("");
-  }
-  function signedOut(message = "") { setMenuOpen(false); setAccount(null); setProfile(null); setError(null); setNotice(message); }
-  async function logout() {
-    try { await api("/auth/logout", "POST"); signedOut("Bạn đã đăng xuất."); }
-    catch (e) { if (e instanceof ApiError && e.status === 401) signedOut("Phiên đã hết hạn. Vui lòng đăng nhập lại."); else setError(e); }
-  }
-  function navigate(next: Screen) {
-    if (next === "chat") setChatDraft("");
-    setScreen(next);
-    setError(null);
-    setNotice("");
-    setMenuOpen(false);
-    window.scrollTo({ top: 0 });
-  }
-  function openChat(draft: string) {
-    navigate("chat");
-    setChatDraft(draft);
-  }
-  if (loading) return <main className="loading" role="status"><Brand /><p>Đang tải hồ sơ của bạn…</p></main>;
-  if (!account) return <AuthForm onLogin={login} notice={notice} loadError={error} />;
-
-  const [title, description] = headings[screen];
-  return <div className="app-layout">
-    <a className="skip-link" href="#content">Đến nội dung chính</a>
-    <aside className="sidebar" onKeyDown={event => {
-      if (event.key === "Escape" && menuOpen) {
-        setMenuOpen(false);
-        document.getElementById("menu-toggle")?.focus();
-      }
-    }}>
-      <div className="sidebar-heading">
-        <Brand />
-        <button id="menu-toggle" type="button" className="menu-toggle" aria-expanded={menuOpen} aria-label="Điều hướng"
-          aria-controls="main-navigation" onClick={() => setMenuOpen(open => !open)}><Icon name={menuOpen ? "close" : "menu"} /></button>
-      </div>
-      <nav id="main-navigation" className={menuOpen ? "menu-open" : ""} aria-label="Điều hướng chính">
-        {navigation.filter(([id]) => id !== "documents" || account.role === "ADMIN")
-          .map(([id, icon, label]) => <button key={id} className={screen === id ? "nav-item active" : "nav-item"}
-            aria-current={screen === id ? "page" : undefined} onClick={() => navigate(id)}>
-            <Icon name={icon} />{label}
-          </button>)}
-        <button className="nav-item logout" onClick={logout}><Icon name="logout" />Đăng xuất</button>
-      </nav>
-    </aside>
-    <div className="main-layout">
-      <main id="content" className="content">
-        <header className="page-heading">
-          <div><h1>{title}</h1><p className="muted">{description}</p></div>
-          <AccountMenu name={account.displayName} screen={screen} onSelect={navigate} />
-        </header>
-        <Notice error={error} />{notice && <div className="notice" role="status">{notice}</div>}
-        {(screen === "profile" || screen === "account") && <nav className="account-sections" aria-label="Các mục tài khoản">
-          {accountSections.map(([id, icon, label]) => <button key={id} type="button" className="nav-item"
-            aria-current={screen === id ? "page" : undefined} onClick={() => navigate(id)}><Icon name={icon} />{label}</button>)}
-        </nav>}
-        {screen === "dashboard" && <Dashboard view={profile} edit={() => navigate("profile")}
-          openMeals={() => navigate("meals")} openChat={openChat}
-          openCatalog={() => navigate("catalog")} openMetrics={() => navigate("metrics")} />}
-        {screen === "catalog" && <Catalog />}
-        {screen === "metrics" &&
-          <div className="metrics-layout">
-            <ProfileForm key={profile?.version || 0} current={profile} account={account} calculator
-              onSave={p => { saveProfile(p); setNotice("Đã cập nhật chỉ số."); }}
-              onDelete={() => undefined} onReload={async () => { await loadProfile(); }} />
-            <MetricsDetails view={profile} openMeals={() => navigate("meals")} />
+        <header className={styles.header}>
+          <div className={`${styles.brand} ${styles.enter}`}>
+            <svg width="42" height="42" viewBox="0 0 42 42" fill="currentColor" aria-hidden="true">
+              <path d="M20 35C9 35 4 28 4 17c10 0 16 6 16 18Z" />
+              <path d="M22 35C22 17 27 7 38 6c0 17-6 28-16 29Z" />
+            </svg>
+            <span>NutriPlan</span>
           </div>
-        }
-        {screen === "profile" && <ProfileForm key={profile?.version || 0} current={profile} account={account}
-          onSave={p => { saveProfile(p); if (!profile) navigate("dashboard"); setNotice("Đã lưu hồ sơ."); }}
-          onDelete={() => { setProfile(null); setNotice("Đã xóa hồ sơ hiện tại."); }}
-          onReload={async () => { await loadProfile(); }} />}
-        {screen === "meals" && <MealPlanScreen targetKcal={profile?.metrics?.targetKcal}
-          hasProfile={!!profile} editProfile={() => navigate("profile")} openChat={openChat} />}
-        {screen === "chat" && <ChatScreen initialDraft={chatDraft} openProfile={() => navigate("profile")} />}
-        {screen === "documents" && account.role === "ADMIN" && <RagDocumentsScreen />}
-        {screen === "account" && <div className="account-settings">
-          <AccountDetailsForm key={JSON.stringify([account.displayName, account.birthDate, profile?.version])} account={account} profile={profile}
-            onSaved={details => { setAccount(details.account); setProfile(details.profile); setNotice("Đã lưu thông tin tài khoản."); }}
-            onReload={async () => { const [user, p] = await Promise.all([api<Account>("/auth/me"), fetchProfile()]); setAccount(user); setProfile(p); }} />
-          <PasswordForm onChanged={() => signedOut("Đã đổi mật khẩu và đăng xuất tất cả phiên. Vui lòng đăng nhập lại.")} />
-        </div>}
-        <footer className="content-footer">NutriPlan · Thông tin tham khảo cho đồ án, không thay thế tư vấn chuyên môn.</footer>
-      </main>
-    </div></div>;
+          <nav className={`${styles.nav} ${styles.enter}`} aria-label="Điều hướng trang chủ">
+            <a className={`${styles.cut} ${styles.glass} ${styles.featuresLink}`} href="#tinh-nang"><span>Tính năng</span></a>
+            <Link className={`${styles.cut} ${styles.light}`} href="/app"><span>Đăng nhập</span></Link>
+          </nav>
+        </header>
+
+        <div className={styles.hero}>
+          <div className={styles.message}>
+            <p className={`${styles.eyebrow} ${styles.enter}`}>Trợ lý dinh dưỡng AI</p>
+            <h1 className={`${styles.title} ${styles.enter}`} id="landing-title">
+              Dinh dưỡng <span>theo cách của bạn.</span>
+            </h1>
+          </div>
+
+          <div className={styles.bottom}>
+            <p className={`${styles.summary} ${styles.enter}`}>Xem chỉ số ước tính, nhận gợi ý thực đơn một ngày và hỏi chatbot có dẫn nguồn PDF.</p>
+            <div className={`${styles.action} ${styles.enter}`}>
+              <Link href="/app" className={`${styles.cut} ${styles.light} ${styles.cta}`}>
+                <span>Bắt đầu với NutriPlan</span>
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 12h15m-6-6 6 6-6 6" />
+                </svg>
+              </Link>
+              <a className={styles.scrollLink} href="#tinh-nang">
+                Xem tính năng
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 4v15m-5-5 5 5 5-5" />
+                </svg>
+              </a>
+            </div>
+            <p className={`${styles.credit} ${styles.enter}`}>Đồ án thực tập cơ sở <span>Nhóm 9</span></p>
+          </div>
+        </div>
+        <LandingMotion />
+      </section>
+
+      <section className={styles.featureSection} id="tinh-nang" aria-labelledby="features-title" tabIndex={-1}>
+        <h2 id="features-title">Tính năng NutriPlan</h2>
+        <ul className={styles.featureGrid}>
+          {features.map(feature => <li className={styles.featureCard} key={feature.title}>
+            <div className={styles.featureIcon} aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d={feature.icon} />
+              </svg>
+            </div>
+            <h3>{feature.title}</h3>
+            <p>{feature.description}</p>
+          </li>)}
+        </ul>
+      </section>
+    </main>
+  </div>;
 }

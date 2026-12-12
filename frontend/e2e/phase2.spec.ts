@@ -49,7 +49,7 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
   });
 
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
   await page.getByRole("button", { name: "Thực đơn", exact: true }).click();
   await expect(page.getByRole("button", { name: "Điều hướng", exact: true })).toHaveAttribute("aria-expanded", "false");

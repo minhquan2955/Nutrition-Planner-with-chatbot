@@ -47,7 +47,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Mở **http://localhost:3000** và đăng ký tài khoản từ giao diện. Nếu cổng đã được dùng, đổi `APP_PORT` hoặc `DB_PORT` trong `.env` theo dịch vụ cần đổi. Dùng `docker compose stop` để dừng và giữ dữ liệu.
+Mở **http://localhost:3000** để xem trang giới thiệu. Chọn **Bắt đầu với NutriPlan** để đến màn hình đăng nhập và đăng ký tại `/app`. Nếu cổng đã được dùng, đổi `APP_PORT` hoặc `DB_PORT` trong `.env` theo dịch vụ cần đổi. Dùng `docker compose stop` để dừng và giữ dữ liệu.
 
 Muốn dùng thực đơn và chatbot, điền `OPENAI_API_KEY` và `OPENAI_MODEL` trong `.env`. Model chat cần hỗ trợ đầu ra có cấu trúc bằng JSON Schema. `OPENAI_EMBEDDING_MODEL` mặc định là `text-embedding-3-small`. Chatbot cần kho PDF đã được quản trị viên nạp, kiểm tra và kích hoạt. Hồ sơ, chỉ số và tra cứu vẫn dùng được khi chưa cấu hình OpenAI.
 

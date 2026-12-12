@@ -46,7 +46,7 @@ test("US07 TC-11 TC-14 TC-15 retries a question and reopens the preserved source
   });
 
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
   await page.getByRole("button", { name: "Chatbot", exact: true }).click();
   await expect(page.getByRole("button", { name: "Tài liệu RAG" })).toHaveCount(0);
@@ -97,7 +97,7 @@ test("US07 shows a cited answer alongside its seven-day plan and restores both",
     await page.getByRole("button", { name: "Chatbot", exact: true }).click();
     await page.getByRole("button", { name: /Thực đơn tuần/ }).click();
   }
-  await page.goto("/");
+  await page.goto("/app");
   await openChat();
   await page.getByRole("textbox", { name: "Câu hỏi", exact: true }).fill("Tạo thực đơn bảy ngày và cho biết kcal của bánh phở");
   await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
@@ -143,7 +143,7 @@ test("US05 TC-10 TC-15 uploads a PDF for review, activates it and revokes it", a
   });
 
   await page.setViewportSize({ width: 768, height: 900 });
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
   await page.getByRole("button", { name: "Tài liệu RAG" }).click();
   await page.getByLabel("Tiêu đề").fill("Bảng thành phần");
