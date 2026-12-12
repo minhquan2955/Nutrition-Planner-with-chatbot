@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, type ProfileView } from "../lib/api";
-import { FoodPlaceholder, Icon, Notice } from "./components";
+import { Icon, Notice } from "./components";
 import { mealIcons, mealLabels, planDays, type Plan } from "./meal-plan";
 
 const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
@@ -10,7 +10,7 @@ const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMetrics }: {
   view: ProfileView | null;
   edit: () => void;
-  openMeals: () => void;
+  openMeals: (date?: string, dayCount?: 1 | 7) => void;
   openChat: (draft: string) => void;
   openCatalog: () => void;
   openMetrics: () => void;
@@ -46,30 +46,27 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
         <button type="submit" className="text-button">Mở Chatbot <span aria-hidden="true">→</span></button>
       </form>
       <div className="overview-actions">
-        <button className="primary" onClick={metrics ? openMeals : edit}><Icon name="auto_awesome" /> Tạo thực đơn với AI</button>
+        <button className="primary" onClick={metrics ? () => openMeals() : edit}><Icon name="auto_awesome" /> Tạo thực đơn với AI</button>
         <button className="secondary" onClick={() => openChat("Gợi ý bữa sáng giàu protein")}><Icon name="fitness_center" /> Gợi ý bữa sáng giàu protein</button>
         <button className="secondary" onClick={() => openChat("Tra cứu dinh dưỡng của yến mạch")}><Icon name="eco" /> Tra cứu dinh dưỡng của yến mạch</button>
       </div>
     </section>
     <section className="panel overview-meals">
       <div className="panel-heading">
-        <h2><Icon name="calendar_today" /> {days.length > 1 ? "Thực đơn bảy ngày" : "Thực đơn một ngày"}</h2>
-        <button className="text-button" onClick={openMeals}>Xem thực đơn chi tiết →</button>
+        <h2><Icon name="calendar_today" /> {day ? <>Thực đơn ngày <time dateTime={day.date}>{day.date.split("-").reverse().join("/")}</time></> : "Thực đơn"}</h2>
+        <button className="text-button" onClick={() => openMeals(day?.date, days.length > 1 ? 7 : 1)}>{days.length > 1 ? `Mở lịch · ${days.length} ngày đã lưu` : "Xem thực đơn chi tiết"} →</button>
       </div>
       {loading && <p role="status">Đang tải gợi ý đã lưu…</p>}
       <Notice error={planError} />
       {day && <>
-        {days.length > 1 && <p className="muted">Ngày đầu · <time dateTime={day.date}>{day.date.split("-").reverse().join("/")}</time></p>}
         <dl className="meal-totals">
-          <div><dt>Kcal mục tiêu</dt><dd>{number.format(day.targetKcal)} kcal</dd></div>
           <div><dt>Tổng ước tính</dt><dd>{number.format(day.totalKcal)} kcal</dd></div>
+          {day.targetKcal !== null && <div><dt>Kcal mục tiêu</dt><dd>{number.format(day.targetKcal)} kcal</dd></div>}
         </dl>
         <div className="overview-meal-grid">
           {day.meals.map(meal => <section key={meal.slot} className="overview-meal">
-            <div className="meal-card-media"><FoodPlaceholder icon={mealIcons[meal.slot]} />
-              <span className="calorie-badge">{number.format(meal.items.reduce((total, item) => total + item.kcal, 0))} kcal</span>
-            </div>
-            <h3>{mealLabels[meal.slot]}</h3>
+            <div className="overview-meal-heading"><h3><Icon name={mealIcons[meal.slot]} /> {mealLabels[meal.slot]}</h3>
+              <span>{number.format(meal.items.reduce((total, item) => total + item.kcal, 0))} kcal</span></div>
             <ul>{meal.items.map(item => <li key={item.recipeId}>
               <strong>{item.recipeName}</strong>
               <span>{number.format(item.servings)} khẩu phần · {number.format(item.kcal)} kcal</span>
@@ -82,7 +79,7 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
       </p>}
       {!loading && !plan && !planError && <div className="overview-meal-grid meal-empty-grid">
         {(Object.keys(mealLabels) as (keyof typeof mealLabels)[]).map(slot => <section key={slot} className="overview-meal">
-          <FoodPlaceholder icon={mealIcons[slot]} /><h3>{mealLabels[slot]}</h3>
+          <h3><Icon name={mealIcons[slot]} /> {mealLabels[slot]}</h3>
         </section>)}
       </div>}
       <p className="muted">Gợi ý mang tính tham khảo và không kiểm tra dị ứng, thực phẩm loại trừ hoặc ngân sách.</p>

@@ -5,12 +5,16 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import vn.nutrition.auth.Account;
 import vn.nutrition.common.ApiException;
 
 import java.net.URI;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -36,9 +40,37 @@ public class MealPlanController {
     }
 
     @PostMapping("/meal-plan-jobs")
-    public ResponseEntity<MealPlans.Job> create(@AuthenticationPrincipal Account account) {
-        var job = plans.create(account);
+    public ResponseEntity<MealPlans.Job> create(@AuthenticationPrincipal Account account,
+                                               @RequestBody(required = false) CalendarRequest request) {
+        var job = plans.create(account, request == null ? null :
+            new MealPlans.StartRequest(request.startDate(), request.dayCount(), null));
         return ResponseEntity.accepted().location(URI.create("/api/v1/meal-plan-jobs/" + job.jobId())).body(job);
+    }
+
+    record CalendarRequest(LocalDate startDate, int dayCount) {}
+    record CalendarDecision(UUID candidateId, Boolean overwrite, UUID expectedSavedId) {}
+    record ManualDay(UUID expectedSavedId, List<MealSuggestion.ManualMeal> meals) {}
+
+    @GetMapping("/meal-plans/calendar")
+    public List<MealPlans.CalendarDay> calendar(@AuthenticationPrincipal Account account,
+                                               @RequestParam LocalDate startDate, @RequestParam int dayCount) {
+        return plans.calendar(account.id(), startDate, dayCount);
+    }
+
+    @PutMapping("/meal-plans/calendar/{date}")
+    public ResponseEntity<Void> resolve(@AuthenticationPrincipal Account account, @PathVariable LocalDate date,
+                                        @RequestBody CalendarDecision decision) {
+        if (decision.candidateId() == null || decision.overwrite() == null) {
+            throw ApiException.field("candidateId", "Hãy chọn thực đơn muốn giữ lại.");
+        }
+        plans.resolve(account.id(), date, decision.candidateId(), decision.overwrite(), decision.expectedSavedId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/meal-plans/calendar/{date}/manual")
+    public MealPlans.CalendarDay saveManual(@AuthenticationPrincipal Account account, @PathVariable LocalDate date,
+                                           @RequestBody ManualDay request) {
+        return plans.saveManual(account.id(), date, request.expectedSavedId(), request.meals());
     }
 
     @GetMapping("/meal-plan-jobs/latest")
@@ -56,7 +88,7 @@ public class MealPlanController {
 
     @GetMapping("/meal-plans/latest")
     public ResponseEntity<MealPlans.Plan> latestPlan(@AuthenticationPrincipal Account account) {
-        var plan = plans.plan(account.id(), null);
+        var plan = plans.latestSaved(account.id());
         return plan == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(plan);
     }
 

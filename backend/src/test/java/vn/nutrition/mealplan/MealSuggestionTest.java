@@ -6,8 +6,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -31,18 +33,29 @@ class MealSuggestionTest {
         assertThat(plan.meals().getFirst().items().getFirst().kcal()).isEqualByComparingTo("481.875");
     }
 
-    @Test void sevenDayOutputRequiresEverySlot() {
+    @Test void sevenDayOutputRequiresEverySlotAndDistinctDishCombinations() {
         String day = "{\"meals\":" + VALID.substring(VALID.indexOf('[')).strip();
-        String week = "{\"explanation\":\"Thực đơn bảy ngày\",\"days\":[" +
-            String.join(",", java.util.Collections.nCopies(7, day)) + "]}";
-        var result = validator.validateWeek(week, catalog);
+        String prefix = "{\"explanation\":\"Thực đơn bảy ngày\",\"days\":[";
+        var weeklyCatalog = new HashMap<>(catalog);
+        var days = IntStream.rangeClosed(2, 8).mapToObj(index -> {
+            UUID id = new UUID(RECIPE.getMostSignificantBits(), index);
+            weeklyCatalog.put(id, catalog.get(RECIPE));
+            return day.replaceFirst(RECIPE.toString(), id.toString());
+        }).toList();
+        String week = prefix + String.join(",", days) + "]}";
+        var result = validator.validateWeek(week, weeklyCatalog);
         assertThat(result.days()).hasSize(7).allSatisfy(plan -> {
             assertThat(plan.meals()).hasSize(3);
             assertThat(plan.totalKcal()).isEqualByComparingTo("963.750");
         });
-        assertThatThrownBy(() -> validator.validateWeek(week.replace("DINNER", "LUNCH"), catalog))
+        assertThatThrownBy(() -> validator.validateWeek(week.replace("DINNER", "LUNCH"), weeklyCatalog))
             .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> validator.validateWeek(week.replaceFirst(java.util.regex.Pattern.quote(day + ","), ""), catalog))
+        assertThatThrownBy(() -> validator.validateWeek(prefix + String.join(",", days.subList(0, 6)) + "]}", weeklyCatalog))
+            .isInstanceOf(IllegalArgumentException.class);
+        String swapped = days.getFirst().replace("BREAKFAST", "TEMP").replace("DINNER", "BREAKFAST").replace("TEMP", "DINNER")
+            .replace("1.5", "2.5");
+        String duplicate = prefix + String.join(",", days.subList(0, 6)) + "," + swapped + "]}";
+        assertThatThrownBy(() -> validator.validateWeek(duplicate, weeklyCatalog))
             .isInstanceOf(IllegalArgumentException.class);
     }
 

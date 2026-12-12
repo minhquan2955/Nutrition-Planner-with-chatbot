@@ -26,7 +26,7 @@ import java.util.UUID;
 @Component
 class OpenAiMealPlanner {
     static final String PROMPT_VERSION = "meal-day-v1";
-    static final String WEEK_PROMPT_VERSION = "meal-week-v1";
+    static final String WEEK_PROMPT_VERSION = "meal-week-v2";
     private static final String SYSTEM_PROMPT = """
         Đề xuất thực đơn tham khảo một ngày bằng tiếng Việt từ dữ liệu JSON được cung cấp.
         Dùng đúng ba bữa BREAKFAST, LUNCH, DINNER. Mỗi bữa chọn 1 đến 4 món khác nhau
@@ -106,7 +106,12 @@ class OpenAiMealPlanner {
         }
         var messages = List.<Message>of(new SystemMessage(input.dayCount() == 7
             ? SYSTEM_PROMPT.replace("một ngày", "bảy ngày liên tiếp") +
-                " Trả đúng bảy ngày, áp dụng targetKcal riêng cho từng ngày. Món có thể lặp giữa các ngày."
+                """
+                Trả đúng bảy ngày, áp dụng targetKcal riêng cho từng ngày.
+                Luân phiên các món giữa các ngày. Tập hợp recipeId của cả ba bữa phải khác nhau
+                giữa mọi cặp ngày. Có thể lặp một số món, nhưng đổi khẩu phần hoặc chuyển món
+                sang bữa khác không tạo thành một tổ hợp mới.
+                """
             : SYSTEM_PROMPT), new UserMessage(payload));
         var prompt = input.dayCount() == 7 ? new Prompt(messages, OpenAiChatOptions.builder().model(modelName)
             .responseFormat(new ResponseFormat(ResponseFormat.Type.JSON_SCHEMA, WEEK_SCHEMA))

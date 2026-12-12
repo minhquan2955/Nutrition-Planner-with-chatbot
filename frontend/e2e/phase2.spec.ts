@@ -1,18 +1,23 @@
 import { expect, test } from "@playwright/test";
 
 test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload", async ({ page }) => {
-  let started = false;
+  let generation = 0;
   let complete = false;
+  let overwritten = false;
   let foodLookupAvailable = false;
   const jobId = "00000000-0000-0000-0000-000000000001";
   const planId = "00000000-0000-0000-0000-000000000002";
   const plan = {
-    id: planId, date: "2026-11-21", targetKcal: 1900, totalKcal: 1875,
+    id: planId, date: new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()), targetKcal: 1900, totalKcal: 1875,
     explanation: "Chia đều các bữa.",
     meals: ["BREAKFAST", "LUNCH", "DINNER"].map(slot => ({
       slot, items: [{ recipeId: "recipe", recipeName: "Phở bò đơn giản", servings: 1.5, kcal: 625 }],
     })),
   };
+  const saved = { id: "saved-day", day: plan, explanation: plan.explanation };
+  const candidate = { id: "candidate-day", day: { ...plan, totalKcal: 1905, meals: plan.meals.map(meal => ({
+    ...meal, items: [{ recipeId: "replacement", recipeName: "Cơm với đậu phụ", servings: 2, kcal: 635 }],
+  })) }, explanation: "Gợi ý mới." };
   await page.route("**/api/v1/**", async route => {
     const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
     const response = (json: unknown, status = 200) => route.fulfill({ status, json });
@@ -23,9 +28,6 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
       profile: { goal: "MAINTAIN", activityLevel: "SEDENTARY", weightKg: 70, heightCm: 175 },
       metrics: { targetKcal: 1900, bmi: 23, estimatedBmr: 1580, tdee: 1900, proteinG: 95, fatG: 63, carbohydrateG: 237, waterMl: 2100 },
     });
-    if (path === "/recipes") return response([{
-      id: "recipe", name: "Phở bò đơn giản", kcalPerServing: 416.7, ingredients: [],
-    }]);
     if (path === "/food-lookup") {
       if (!foodLookupAvailable) return response({ message: "Không thể tải thực phẩm." }, 503);
       return response([
@@ -36,13 +38,21 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
       ]);
     }
     if (path === "/meal-plan-jobs" && route.request().method() === "POST") {
-      started = true;
-      return response({ jobId, status: "QUEUED" }, 202);
+      generation += 1;
+      return response({ jobId, status: "QUEUED", startDate: plan.date, dayCount: 1 }, 202);
     }
-    if (path === "/meal-plan-jobs/latest" && !started) return route.fulfill({ status: 204 });
+    if (path === "/meal-plan-jobs/latest" && !generation) return route.fulfill({ status: 204 });
     if (path.startsWith("/meal-plan-jobs/")) {
-      return response({ jobId, status: complete ? "SUCCEEDED" : "RUNNING", mealPlanId: complete ? planId : null });
+      return response({ jobId, status: complete ? "SUCCEEDED" : "RUNNING", mealPlanId: complete ? planId : null,
+        startDate: plan.date, dayCount: 1 });
     }
+    if (path === `/meal-plans/calendar/${plan.date}` && route.request().method() === "PUT") {
+      overwritten = route.request().postDataJSON().candidateId === candidate.id && route.request().postDataJSON().overwrite;
+      return route.fulfill({ status: 204 });
+    }
+    if (path === "/meal-plans/calendar") return response(complete ? [{ date: plan.date,
+      saved: overwritten ? candidate : saved, candidate: generation > 1 && !overwritten ? candidate : null,
+    }] : []);
     if (path === "/meal-plans/latest" && !complete) return route.fulfill({ status: 204 });
     if (path.startsWith("/meal-plans/") && complete) return response(plan);
     return route.fulfill({ status: 404, json: { code: "NOT_FOUND", message: "Không tìm thấy." } });
@@ -53,18 +63,54 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
   await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
   await page.getByRole("button", { name: "Thực đơn", exact: true }).click();
   await expect(page.getByRole("button", { name: "Điều hướng", exact: true })).toHaveAttribute("aria-expanded", "false");
+  const calendar = page.getByRole("region", { name: "Lịch thực đơn" });
+  const week = calendar.getByRole("table", { name: "Thực đơn 7 ngày" });
+  const dayPicker = calendar.getByRole("group", { name: "Chọn ngày trong tuần" });
+  await expect(week).toBeHidden();
+  await expect(dayPicker.getByRole("button")).toHaveCount(7);
+  await page.getByLabel("Đi đến ngày").fill("2026-12-09");
+  const dates = dayPicker.locator("time");
+  await expect(dates).toHaveText(["7/12", "8/12", "9/12", "10/12", "11/12", "12/12", "13/12"]);
+  await expect(dayPicker.getByRole("button", { name: /9\/12/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "7 ngày tiếp theo" }).click();
+  await expect(dates.first()).toHaveText("14/12");
+  await page.getByRole("button", { name: "7 ngày trước" }).click();
+  await expect(dates.first()).toHaveText("7/12");
+  await page.getByRole("button", { name: "Hôm nay", exact: true }).click();
+  await page.getByRole("button", { name: "1 ngày", exact: true }).click();
   await page.getByRole("button", { name: "Tạo gợi ý" }).click();
   await expect(page.getByRole("status")).toContainText("Đang");
   complete = true;
   await expect(page.getByRole("heading", { name: "Bữa sáng" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Tuần của thực đơn" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "Chưa có ảnh món ăn" })).toHaveCount(3);
-  await expect(page.getByRole("heading", { name: "Nguyên liệu cần chuẩn bị" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Lịch thực đơn" }).getByText("Có thực đơn", { exact: true })).toBeVisible();
+  await expect(page.getByText("Nguyên liệu cần chuẩn bị")).toHaveCount(0);
+  await expect(page.getByText("Danh mục món mẫu")).toHaveCount(0);
   await expect(page.getByText("1.875 kcal", { exact: true })).toBeVisible();
-  await expect(page.getByText("1.900 kcal", { exact: true })).toBeVisible();
+  await expect(page.locator(".calendar-totals").getByText("1.900 kcal", { exact: true })).toBeVisible();
   await expect(page.getByText(/không kiểm tra dị ứng/)).toBeVisible();
+  await page.getByRole("button", { name: "7 ngày", exact: true }).click();
+  await expect(calendar.getByRole("button", { name: /Có thực đơn/ })).toHaveCount(1);
+  await expect(calendar.getByRole("button", { name: /Trống/ })).toHaveCount(6);
+  await calendar.getByRole("button", { name: /Trống/ }).nth(1).click();
+  await expect(page.getByText("Chưa có thực đơn cho ngày này.")).toBeVisible();
+  await dayPicker.getByRole("button", { name: /Có thực đơn/ }).click();
+  await expect(page.getByRole("heading", { name: "Bữa sáng" })).toBeVisible();
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.locator("body").evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(width);
+    if (width === 360) {
+      await expect(week).toBeHidden();
+      await expect(dayPicker.getByRole("button")).toHaveCount(7);
+      await expect(page.getByRole("heading", { name: "Bữa tối" })).toBeVisible();
+    } else {
+      await expect(week.getByRole("columnheader")).toHaveCount(8);
+      await expect(week.getByRole("rowheader")).toHaveCount(3);
+      await expect(week.getByRole("cell", { name: "Phở bò đơn giản" }).first()).toHaveAttribute("data-status", "saved");
+    }
+    await page.screenshot({ path: `test-results/meal-calendar-${width}.png`, fullPage: true });
+  }
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Thực đơn một ngày" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Thực đơn ngày/ })).toBeVisible();
   await expect(page.locator(".overview-meals").getByText("Phở bò đơn giản", { exact: true })).toHaveCount(3);
   for (const width of [360, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -106,6 +152,95 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
   await page.setViewportSize({ width: 360, height: 800 });
   await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
   await page.getByRole("button", { name: "Thực đơn", exact: true }).click();
+  await page.getByRole("button", { name: "1 ngày", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Bữa tối" })).toBeVisible();
+  await page.getByRole("button", { name: "Tạo gợi ý mới" }).click();
+  const comparison = page.getByRole("dialog", { name: "So sánh thực đơn" });
+  await expect(comparison).toBeVisible();
+  await expect(comparison.getByText("Phở bò đơn giản", { exact: true })).toHaveCount(3);
+  await expect(comparison.getByText("Cơm với đậu phụ", { exact: true })).toHaveCount(3);
+  await expect(comparison.getByRole("button", { name: "Dùng gợi ý mới" })).toBeInViewport({ ratio: 1 });
+  await comparison.getByRole("button", { name: "Đóng so sánh" }).click();
+  await page.getByRole("button", { name: "7 ngày", exact: true }).click();
+  await expect(dayPicker.getByRole("button", { name: /Cần xem lại/ })).toHaveAttribute("data-status", "review");
+  const compareButton = page.getByRole("button", { name: "So sánh thực đơn" });
+  await compareButton.press("Enter");
+  await expect(comparison).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(comparison).toHaveCount(0);
+  await expect(compareButton).toBeFocused();
+  await compareButton.click();
+  await page.screenshot({ path: "test-results/meal-comparison-360.png" });
+  await comparison.getByRole("button", { name: "Dùng gợi ý mới" }).click();
+  await expect(comparison).toHaveCount(0);
+  await expect(dayPicker.getByRole("button", { name: /Có thực đơn/ })).toHaveAttribute("data-status", "saved");
+  await expect(page.locator(".meal-result").getByText("Cơm với đậu phụ", { exact: true })).toHaveCount(3);
   expect(await page.locator("body").evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("edits a manual meal plan on mobile without a nutrition profile", async ({ page }) => {
+  const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+  const menu = (savedId: string, servings: number) => ({
+    date, candidate: null,
+    saved: { id: savedId, explanation: "Thực đơn tự lập.", day: {
+      date, targetKcal: null, totalKcal: 200 * servings,
+      meals: [{ slot: "BREAKFAST", items: [{ recipeId: "rice", recipeName: "Cơm trắng", servings, kcal: 200 * servings }] }],
+    } },
+  });
+  let saved: ReturnType<typeof menu> | undefined;
+  let conflict = true;
+  await page.route("**/api/v1/**", async route => {
+    const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
+    const response = (json: unknown, status = 200) => route.fulfill({ status, json });
+    if (path === "/auth/me") return response({ id: "user", displayName: "Người dùng", role: "USER", sessionContext: "session" });
+    if (path === "/auth/csrf") return response({ headerName: "X-CSRF-TOKEN", token: "csrf" });
+    if (path === "/recipes") return response([{ id: "rice", name: "Cơm trắng", kcalPerServing: 200 }]);
+    if (path === "/meal-plans/calendar") return response(saved ? [saved] : []);
+    if (path === `/meal-plans/calendar/${date}/manual`) {
+      const body = route.request().postDataJSON();
+      if (conflict && saved) {
+        conflict = false;
+        saved = menu("changed", 1);
+        return response({ code: "MEAL_PLAN_EDIT_CONFLICT", message: "Thực đơn đã thay đổi." }, 409);
+      }
+      expect(body).toEqual({ expectedSavedId: saved?.saved.id ?? null, meals: [
+        { slot: "BREAKFAST", items: [{ recipeId: "rice", servings: saved ? 1.25 : 1.5 }] },
+      ] });
+      saved = menu("saved", body.meals[0].items[0].servings);
+      return response(saved);
+    }
+    return route.fulfill({ status: 204 });
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app");
+  const openCalendar = async () => {
+    await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
+    await page.getByRole("button", { name: "Thực đơn", exact: true }).click();
+  };
+  await openCalendar();
+  await page.getByRole("button", { name: "Tự lập thực đơn" }).click();
+  await page.getByRole("button", { name: "Thêm món vào bữa sáng" }).click();
+  await page.getByRole("searchbox", { name: "Tìm món" }).fill("com trang");
+  await page.getByRole("button", { name: /Cơm trắng/ }).click();
+  const amount = page.getByLabel("Khẩu phần Cơm trắng");
+  await amount.fill("1.5");
+  await expect(page.locator(".manual-summary")).toContainText("300 kcal");
+  await page.screenshot({ path: "test-results/manual-editor-390.png", fullPage: true });
+  await page.getByRole("button", { name: "Lưu thực đơn" }).click();
+  await expect(page.getByRole("status")).toContainText("Đã lưu thực đơn");
+  await page.reload();
+  await openCalendar();
+  await page.getByRole("button", { name: "Chỉnh thực đơn" }).click();
+  await expect(amount).toHaveValue("1.5");
+  await amount.fill("1.25");
+  await page.getByRole("button", { name: "Lưu thực đơn" }).click();
+  await expect(page.getByRole("region", { name: "Chỉnh thực đơn" }).getByRole("alert")).toContainText("Thực đơn đã thay đổi");
+  await expect(amount).toHaveValue("1.25");
+  await page.getByRole("button", { name: "Xem thực đơn mới nhất" }).click();
+  await expect(page.getByText("Bản đang lưu", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Lưu bản chỉnh sửa" }).click();
+  await expect(page.getByRole("status")).toContainText("Đã lưu thực đơn");
+  await expect(page.locator(".calendar-totals")).toContainText("250 kcal");
+  expect(await page.locator("body").evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(390);
 });

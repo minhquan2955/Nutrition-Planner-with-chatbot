@@ -12,16 +12,26 @@ Khẩu phần là quy ước của danh mục mẫu. Một số món dùng phiê
 
 Ví dụ, một phần **Phở bò đơn giản** là một phần tư công thức mẫu. Bánh phở tươi 800 g × 143 kcal/100 g, thăn bò nạc sống 300 g × 127 kcal/100 g và hành tây sống 100 g × 41 kcal/100 g cho **391,5 kcal/khẩu phần**.
 
+Trang **Tra cứu** có thêm 20 món đã chế biến từ nhóm 15, trang in 138–150 của [Bảng thành phần thực phẩm Việt Nam 2017](https://www.fao.org/food-composition/tables-and-databases/detail/%28viet-nam--2017%29-vietnamese-food-composition-table/en). Migration V17 ghi số trang và mã món trong bảng chính. Các giá trị áp dụng cho 100 g phần ăn được. Cột carbohydrate của nguồn 2017 dùng phương pháp tính theo hiệu số và bao gồm chất xơ.
+
 ## Luồng API và kiểm thử
 
 | Endpoint | Hành vi |
 |---|---|
 | `GET /api/v1/foods`, `GET /api/v1/recipes` | Liệt kê nguyên liệu hoặc món đang hoạt động, trạng thái, nguồn và kcal |
+| `GET /api/v1/food-lookup` | Liệt kê thực phẩm và món chế biến kèm kcal, đạm, béo và carbohydrate trên 100 g phần ăn được |
 | `POST /api/v1/meal-plan-jobs` | Trả `202` cùng mã tác vụ. Chỉ một tác vụ đang chờ hoặc đang chạy cho mỗi người dùng |
 | `GET /api/v1/meal-plan-jobs/{id}`, `GET /api/v1/meal-plan-jobs/latest` | Đọc trạng thái của chủ tài khoản |
 | `GET /api/v1/meal-plans/{id}`, `GET /api/v1/meal-plans/latest` | Đọc gợi ý đã lưu của chủ tài khoản |
+| `GET /api/v1/meal-plans/calendar?startDate=YYYY-MM-DD&dayCount=1` | Đọc ngày đã có thực đơn trong khoảng 1 hoặc 7 ngày, kèm gợi ý mới đang chờ so sánh |
+| `PUT /api/v1/meal-plans/calendar/{date}` | Gửi `candidateId`, `overwrite` và tùy chọn `expectedSavedId` để giữ hoặc thay thực đơn trong ngày. Trả `409` nếu phiên bản cần so sánh đã thay đổi |
+| `PUT /api/v1/meal-plans/calendar/{date}/manual` | Lưu một ngày do người dùng lập. Gửi `expectedSavedId` của bản đang chỉnh (hoặc `null` nếu ngày trống) và các bữa gồm mã món, khẩu phần. Trả `409` nếu ngày đã thay đổi |
 
-Các endpoint `latest` trả `204` khi chưa có dữ liệu. Tác vụ hết hạn sau 180 giây kể từ lúc gửi và dùng tối đa ba lượt gọi. Backend dùng Spring AI với JSON Schema, kiểm tra mã món và khẩu phần, tính kcal rồi lưu đầy đủ trong một giao dịch. Gợi ý tham khảo và không kiểm tra dị ứng, thực phẩm loại trừ hoặc ngân sách.
+Trang **Thực đơn** hiển thị lịch 1 hoặc 7 ngày. Lệnh tạo tác vụ nhận `startDate` và `dayCount` tùy chọn. Mỗi ngày trống tự nhận kết quả, còn ngày đã có thực đơn giữ bản hiện tại và chờ người dùng chọn sau khi đối chiếu món, khẩu phần và kcal. Khi nâng cấp, các ngày đã lưu dùng gợi ý thành công gần nhất của từng ngày. Các gợi ý đã tạo vẫn dùng được trong hội thoại qua mã thực đơn.
+
+Người dùng có thể lập hoặc chỉnh thực đơn một ngày từ danh mục món có khẩu phần chuẩn ngay trên lịch. Chọn ít nhất một món, tối đa bốn món khác nhau mỗi bữa, mỗi món từ 0,25 đến 3 khẩu phần. Backend tự tính kcal theo danh mục và lưu phiên bản mới. Luồng thủ công chạy độc lập với tác vụ AI và vẫn dùng được khi chưa có kcal mục tiêu. Gợi ý AI đang chờ so sánh được giữ lại khi người dùng lưu bản thủ công.
+
+Các endpoint `latest` trả `204` khi chưa có dữ liệu. Tác vụ hết hạn sau 180 giây kể từ lúc gửi và dùng tối đa ba lượt gọi. Backend dùng Spring AI với JSON Schema, kiểm tra mã món và khẩu phần, tính kcal rồi lưu đầy đủ trong một giao dịch. Với gợi ý 7 ngày, mỗi ngày phải có một tổ hợp món riêng. Backend so sánh mã món của cả ba bữa và thử lại nếu hai ngày dùng cùng một nhóm món. Gợi ý tham khảo và không kiểm tra dị ứng, thực phẩm loại trừ hoặc ngân sách.
 
 Các ca `MealSuggestionTest`, `OpenAiMealPlannerTest`, `MealPlanApiTest` và `phase2.spec.ts` bao phủ tính kcal, định dạng request, trường hợp từ chối hoặc sai đầu ra, quyền sở hữu, giới hạn thử lại, bỏ kết quả đến muộn và mở lại gợi ý trên giao diện.
 

@@ -80,7 +80,15 @@ class MealPlanApiTest {
         byte[] seededResponse = mvc.perform(get(FOOD_LOOKUP).cookie(user.cookie())).andExpect(status().isOk())
             .andReturn().getResponse().getContentAsByteArray();
         var seededFoods = json.readTree(seededResponse).valueStream().toList();
-        assertThat(seededFoods).hasSizeGreaterThanOrEqualTo(50)
+        assertThat(seededFoods)
+            .anySatisfy(food -> {
+                assertThat(food.path("name").asText()).isEqualTo("Phở bò chín");
+                assertThat(food.path("preparationState").asText()).isEqualTo("Đã chế biến");
+                assertThat(food.path("kcalPer100g").decimalValue()).isEqualByComparingTo("73");
+                assertThat(food.path("proteinPer100g").decimalValue()).isEqualByComparingTo("5.2");
+                assertThat(food.path("fatPer100g").decimalValue()).isEqualByComparingTo("0.9");
+                assertThat(food.path("carbohydratePer100g").decimalValue()).isEqualByComparingTo("11.1");
+            }).hasSizeGreaterThanOrEqualTo(70)
             .anySatisfy(food -> {
                 assertThat(food.path("name").asText()).isEqualTo("Gạo nếp cái");
                 assertThat(food.path("kcalPer100g").decimalValue()).isEqualByComparingTo("344");
@@ -184,9 +192,10 @@ class MealPlanApiTest {
         assertThat(finished(user, original).path("status").asText()).isEqualTo("FAILED");
 
         var day = json.createObjectNode().set("meals", json.readTree(VALID).path("meals"));
-        String output = json.createObjectNode().put("explanation", "Thực đơn bảy ngày")
+        String repeated = json.createObjectNode().put("explanation", "Thực đơn bảy ngày")
             .set("days", json.valueToTree(Collections.nCopies(7, day))).toString();
-        when(ai.generate(any())).thenAnswer(invocation -> {
+        String output = variedWeek(VALID);
+        when(ai.generate(any())).thenReturn(new OpenAiMealPlanner.Answer(repeated, 1, 1)).thenAnswer(invocation -> {
             assertThat(invocation.getArgument(0, OpenAiMealPlanner.Request.class).dayCount()).isEqualTo(7);
             return new OpenAiMealPlanner.Answer(output, 1, 1);
         });
@@ -204,18 +213,136 @@ class MealPlanApiTest {
         mvc.perform(get(PLANS + "/latest").cookie(user.cookie())).andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(planId)).andExpect(jsonPath("$.days.length()").value(7))
             .andExpect(jsonPath("$.days[6].meals.length()").value(3))
-            .andExpect(jsonPath("$.days[6].totalKcal").value(680.25));
+            .andExpect(jsonPath("$.days[0].totalKcal").value(680.25))
+            .andExpect(jsonPath("$.days[6].meals[0].items[0].recipeId").value("40000000-0000-0000-0000-000000000009"));
         mvc.perform(get(PLANS + "/" + planId).cookie(other.cookie())).andExpect(status().isNotFound());
         mvc.perform(get(path).cookie(user.cookie())).andExpect(status().isOk())
             .andExpect(jsonPath("$.messages[1].mealAction.jobId").value(original))
             .andExpect(jsonPath("$.messages[3].mealAction.jobId").value(retryJob));
         assertThat(db.queryForObject("SELECT count(*) FROM meal_plan_jobs", Integer.class)).isEqualTo(2);
+        assertThat(db.queryForObject("SELECT attempt_count FROM meal_plan_jobs WHERE id=?", Integer.class,
+            UUID.fromString(retryJob))).isEqualTo(2);
     }
 
     private JsonNode postChat(Session user, String path, Map<String, String> body) throws Exception {
         return json.readTree(mvc.perform(post(path).cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
             .contentType("application/json").content(json.writeValueAsString(body))).andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString());
+    }
+
+    @Test void calendarKeepsSavedDaysUntilTheOwnerChoosesAReplacement() throws Exception {
+        Session user = login("calendar@example.com");
+        Session other = login("calendar-other@example.com");
+        saveProfile(user, 30);
+        var date = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(2);
+        String calendar = PLANS + "/calendar";
+        when(ai.generate(any())).thenReturn(new OpenAiMealPlanner.Answer(VALID, 1, 1),
+            new OpenAiMealPlanner.Answer(variedWeek(VALID.replace("1.5", "2.5")), 1, 1),
+            new OpenAiMealPlanner.Answer(VALID.replace("1.5", "2"), 1, 1));
+
+        for (int duration : new int[]{1, 7}) {
+            var response = mvc.perform(post(JOBS).cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
+                .contentType("application/json").content(json.writeValueAsString(Map.of("startDate", date, "dayCount", duration))))
+                .andExpect(status().isAccepted()).andReturn().getResponse();
+            assertThat(finished(user, json.readTree(response.getContentAsString()).path("jobId").asText())
+                .path("status").asText()).isEqualTo("SUCCEEDED");
+        }
+        String response = mvc.perform(get(calendar).param("startDate", date.toString()).param("dayCount", "7").cookie(user.cookie()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(7))
+            .andExpect(jsonPath("$[0].saved.day.totalKcal").value(680.25))
+            .andExpect(jsonPath("$[0].candidate.day.totalKcal").value(757.75))
+            .andExpect(jsonPath("$[1].saved.day.meals[0].items[0].recipeId").value("40000000-0000-0000-0000-000000000004"))
+            .andExpect(jsonPath("$[1].candidate").isEmpty()).andReturn().getResponse().getContentAsString();
+        var savedDay = json.readTree(response).get(0);
+        String candidateId = savedDay.at("/candidate/id").asText();
+        var manualEdit = json.createObjectNode().put("expectedSavedId", savedDay.at("/saved/id").asText())
+            .set("meals", json.readTree(VALID.replace("1.5", "2")).path("meals"));
+        mvc.perform(put(calendar + "/" + date + "/manual").cookie(user.cookie())
+            .header("X-Session-Context", user.context()).with(csrf())
+            .contentType("application/json").content(manualEdit.toString())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.saved.day.totalKcal").value(719))
+            .andExpect(jsonPath("$.candidate.id").value(candidateId));
+        String staleDecision = json.writeValueAsString(Map.of("candidateId", candidateId, "overwrite", true,
+            "expectedSavedId", savedDay.at("/saved/id").asText()));
+        mvc.perform(put(calendar + "/" + date).cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
+            .contentType("application/json").content(staleDecision)).andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("MEAL_PLAN_REVIEW_CHANGED"));
+        String decision = json.writeValueAsString(Map.of("candidateId", candidateId, "overwrite", true));
+        mvc.perform(put(calendar + "/" + date).cookie(other.cookie()).header("X-Session-Context", other.context()).with(csrf())
+            .contentType("application/json").content(decision)).andExpect(status().isConflict());
+        mvc.perform(put(calendar + "/" + date).cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
+            .contentType("application/json").content(decision)).andExpect(status().isNoContent());
+        mvc.perform(get(calendar).param("startDate", date.toString()).param("dayCount", "1").cookie(user.cookie()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].saved.day.totalKcal").value(757.75))
+            .andExpect(jsonPath("$[0].candidate").isEmpty());
+        mvc.perform(put(calendar + "/" + date).cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
+            .contentType("application/json").content(decision)).andExpect(status().isConflict());
+
+        var third = mvc.perform(post(JOBS).cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(Map.of("startDate", date, "dayCount", 1))))
+            .andExpect(status().isAccepted()).andReturn().getResponse();
+        assertThat(finished(user, json.readTree(third.getContentAsString()).path("jobId").asText())
+            .path("status").asText()).isEqualTo("SUCCEEDED");
+        String pending = mvc.perform(get(calendar).param("startDate", date.toString()).param("dayCount", "1").cookie(user.cookie()))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String keep = json.writeValueAsString(Map.of("candidateId", json.readTree(pending).at("/0/candidate/id").asText(), "overwrite", false));
+        mvc.perform(put(calendar + "/" + date).cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
+            .contentType("application/json").content(keep)).andExpect(status().isNoContent());
+        mvc.perform(get(PLANS + "/latest").cookie(user.cookie())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.days[0].totalKcal").value(757.75));
+        mvc.perform(get(calendar).param("startDate", date.toString()).param("dayCount", "1").cookie(user.cookie()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].saved.day.totalKcal").value(757.75))
+            .andExpect(jsonPath("$[0].candidate").isEmpty());
+    }
+
+    private String variedWeek(String firstDay) throws Exception {
+        var week = json.createObjectNode().put("explanation", "Thực đơn bảy ngày");
+        var days = week.putArray("days");
+        days.addObject().set("meals", json.readTree(firstDay).path("meals"));
+        for (int recipe = 4; recipe <= 9; recipe++) {
+            String day = firstDay.replace("40000000-0000-0000-0000-000000000001",
+                "40000000-0000-0000-0000-00000000000" + recipe);
+            days.addObject().set("meals", json.readTree(day).path("meals"));
+        }
+        return week.toString();
+    }
+
+    @Test void manualCalendarDayWorksWithoutAiOrProfileAndRejectsStaleEdits() throws Exception {
+        Session owner = login("manual@example.com");
+        Session other = login("manual-other@example.com");
+        when(ai.modelName()).thenReturn("");
+        var date = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        String calendar = PLANS + "/calendar";
+        String editPath = calendar + "/" + date + "/manual";
+        String recipeId = "40000000-0000-0000-0000-000000000001";
+        var body = json.createObjectNode().putNull("expectedSavedId");
+        var item = body.putArray("meals").addObject().put("slot", "BREAKFAST")
+            .putArray("items").addObject().put("recipeId", recipeId).put("servings", 0);
+        mvc.perform(put(editPath).cookie(owner.cookie()).header("X-Session-Context", owner.context()).with(csrf())
+            .contentType("application/json").content(body.toString())).andExpect(status().isBadRequest());
+        item.put("servings", 2);
+        var created = mvc.perform(put(editPath).cookie(owner.cookie()).header("X-Session-Context", owner.context()).with(csrf())
+            .contentType("application/json").content(body.toString())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.saved.day.totalKcal").value(155))
+            .andExpect(jsonPath("$.saved.day.targetKcal").isEmpty()).andReturn().getResponse();
+        String savedId = json.readTree(created.getContentAsString()).at("/saved/id").asText();
+        mvc.perform(get(PLANS + "/latest").cookie(owner.cookie())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalKcal").value(155));
+        mvc.perform(get(PLANS + "/latest").cookie(other.cookie())).andExpect(status().isNoContent());
+        body.put("expectedSavedId", savedId);
+        item.put("servings", 1.5);
+        mvc.perform(put(editPath).cookie(other.cookie()).header("X-Session-Context", other.context()).with(csrf())
+            .contentType("application/json").content(body.toString())).andExpect(status().isConflict());
+        mvc.perform(put(editPath).cookie(owner.cookie()).header("X-Session-Context", owner.context()).with(csrf())
+            .contentType("application/json").content(body.toString())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.saved.day.totalKcal").value(116.25));
+        mvc.perform(put(editPath).cookie(owner.cookie()).header("X-Session-Context", owner.context()).with(csrf())
+            .contentType("application/json").content(body.toString())).andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("MEAL_PLAN_EDIT_CONFLICT"));
+        mvc.perform(get(calendar).param("startDate", date.toString()).param("dayCount", "1").cookie(owner.cookie()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].saved.day.meals[0].items[0].servings").value(1.5));
+        assertThat(db.queryForObject("SELECT count(*) FROM meal_plan_jobs", Integer.class)).isZero();
+        assertThat(db.queryForObject("SELECT count(*) FROM meal_plans", Integer.class)).isEqualTo(2);
     }
 
     @Test void US06_TC14_discards_valid_result_after_deadline() throws Exception {

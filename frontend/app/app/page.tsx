@@ -4,7 +4,7 @@ import { api, ApiError, type Account, type ProfileView } from "../../lib/api";
 import { AccountDetailsForm, AuthForm, Brand, Icon, MetricsDetails, Notice, PasswordForm, ProfileForm } from "../components";
 import { ChatScreen } from "../chat";
 import { Dashboard } from "../dashboard";
-import { MealPlanScreen } from "../meal-plan";
+import { MealPlanScreen, type Range } from "../meal-calendar";
 import { Catalog } from "../catalog";
 import { RagDocumentsScreen } from "../rag-documents";
 
@@ -20,7 +20,7 @@ const headings: Record<Screen, [string, string]> = {
   dashboard: ["Chào mừng trở lại với NutriPlan!", "Lên kế hoạch dinh dưỡng cá nhân hóa cùng AI, phù hợp với mục tiêu và lối sống của bạn."],
   catalog: ["Tra cứu dinh dưỡng", "Tìm thực phẩm và xem thành phần dinh dưỡng."],
   chat: ["Trợ lý dinh dưỡng NutriPlan AI", "Hỏi đáp thành phần món ăn, tính khẩu phần và xem tài liệu tham khảo."],
-  meals: ["Thực đơn một ngày", "Gợi ý bữa ăn theo kcal mục tiêu trong hồ sơ của bạn."],
+  meals: ["Thực đơn", "Xem và tạo gợi ý bữa ăn theo ngày."],
   metrics: ["BMI & TDEE", "Cập nhật thông số cơ thể để tính mức năng lượng và dinh dưỡng theo mục tiêu."],
   profile: ["Tài khoản", "Quản lý thông tin cá nhân và bảo mật tài khoản."],
   account: ["Tài khoản", "Quản lý thông tin cá nhân và bảo mật tài khoản."],
@@ -86,6 +86,7 @@ export default function Page() {
   const [screen, setScreen] = useState<Screen>("dashboard");
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mealRange, setMealRange] = useState<Range>();
   const [chatDraft, setChatDraft] = useState("");
   const [error, setError] = useState<unknown>(null);
   const [notice, setNotice] = useState("");
@@ -126,8 +127,9 @@ export default function Page() {
     try { await api("/auth/logout", "POST"); signedOut("Bạn đã đăng xuất."); }
     catch (e) { if (e instanceof ApiError && e.status === 401) signedOut("Phiên đã hết hạn. Vui lòng đăng nhập lại."); else setError(e); }
   }
-  function navigate(next: Screen) {
+  function navigate(next: Screen, range?: Range) {
     if (next === "chat") setChatDraft("");
+    if (next === "meals") setMealRange(range);
     setScreen(next);
     setError(null);
     setNotice("");
@@ -176,7 +178,7 @@ export default function Page() {
             aria-current={screen === id ? "page" : undefined} onClick={() => navigate(id)}><Icon name={icon} />{label}</button>)}
         </nav>}
         {screen === "dashboard" && <Dashboard view={profile} edit={() => navigate("profile")}
-          openMeals={() => navigate("meals")} openChat={openChat}
+          openMeals={(date, dayCount = 1) => navigate("meals", date ? { startDate: date, dayCount } : undefined)} openChat={openChat}
           openCatalog={() => navigate("catalog")} openMetrics={() => navigate("metrics")} />}
         {screen === "catalog" && <Catalog />}
         {screen === "metrics" &&
@@ -191,7 +193,7 @@ export default function Page() {
           onSave={p => { saveProfile(p); if (!profile) navigate("dashboard"); setNotice("Đã lưu hồ sơ."); }}
           onDelete={() => { setProfile(null); setNotice("Đã xóa hồ sơ hiện tại."); }}
           onReload={async () => { await loadProfile(); }} />}
-        {screen === "meals" && <MealPlanScreen targetKcal={profile?.metrics?.targetKcal}
+        {screen === "meals" && <MealPlanScreen initialRange={mealRange} targetKcal={profile?.metrics?.targetKcal}
           hasProfile={!!profile} editProfile={() => navigate("profile")} openChat={openChat} />}
         {screen === "chat" && <ChatScreen initialDraft={chatDraft} openProfile={() => navigate("profile")} />}
         {screen === "documents" && account.role === "ADMIN" && <RagDocumentsScreen />}

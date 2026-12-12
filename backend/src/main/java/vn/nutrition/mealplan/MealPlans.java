@@ -2,27 +2,41 @@ package vn.nutrition.mealplan;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.nutrition.auth.Account;
 import vn.nutrition.common.ApiException;
 
 import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class MealPlans {
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final LocalDate LAST_DATE = LocalDate.of(9999, 12, 31);
     private static final String PENDING = "status IN ('QUEUED', 'RUNNING')";
     private static final String EXPIRE = """
         UPDATE meal_plan_jobs SET status='TIMED_OUT', error_code='MEAL_PLAN_TIMEOUT', finished_at=clock_timestamp()
         WHERE deadline_at <= clock_timestamp() AND
         """ + PENDING;
+    private static final String DAY_COLUMNS = """
+        d.id AS day_id, d.date, d.target_kcal, m.meal_slot, i.recipe_id,
+        i.recipe_name_snapshot, i.serving_multiplier, i.kcal
+        """;
+    private static final String DAY_ITEMS = """
+        JOIN meals m ON m.plan_day_id=d.id JOIN meal_plan_items i ON i.meal_id=m.id
+        """;
 
     record Context(UUID id, LocalDate date, int dayCount, BigDecimal targetKcal, String goal, String modelName) {}
     public record Job(UUID jobId, String status, UUID mealPlanId, String errorCode, LocalDate startDate, int dayCount) {}
@@ -32,6 +46,8 @@ public class MealPlans {
     record PlanDay(LocalDate date, BigDecimal targetKcal, BigDecimal totalKcal, List<Meal> meals) {}
     record Plan(UUID id, LocalDate date, BigDecimal targetKcal, BigDecimal totalKcal, String explanation,
                 List<Meal> meals, List<PlanDay> days) {}
+    record CalendarPlan(UUID id, PlanDay day, String explanation) {}
+    record CalendarDay(LocalDate date, CalendarPlan saved, CalendarPlan candidate) {}
     public record StartRequest(LocalDate startDate, int dayCount, BigDecimal requestedTargetKcal) {}
     public enum StartStatus { CREATED, ALREADY_ACTIVE, PROFILE_REQUIRED, METRICS_REQUIRED, MEAL_TARGET_MISMATCH, MEAL_AI_NOT_CONFIGURED }
     public record StartResult(StartStatus status, Job job) {}
@@ -40,16 +56,21 @@ public class MealPlans {
     private final JdbcTemplate db;
     private final TransactionTemplate transaction;
     private final OpenAiMealPlanner planner;
+    private final MealCatalog catalog;
+    private final MealSuggestion validator;
 
-    MealPlans(JdbcTemplate db, TransactionTemplate transaction, OpenAiMealPlanner planner) {
+    MealPlans(JdbcTemplate db, TransactionTemplate transaction, OpenAiMealPlanner planner,
+              MealCatalog catalog, MealSuggestion validator) {
         this.db = db;
         this.transaction = transaction;
         this.planner = planner;
+        this.catalog = catalog;
+        this.validator = validator;
     }
 
     @Transactional
-    public Job create(Account account) {
-        var result = start(account, new StartRequest(LocalDate.now(ZONE), 1, null));
+    public Job create(Account account, StartRequest request) {
+        var result = start(account, request == null ? new StartRequest(LocalDate.now(ZONE), 1, null) : request);
         return switch (result.status()) {
             case CREATED, ALREADY_ACTIVE -> result.job();
             case PROFILE_REQUIRED -> throw new ApiException(409, "PROFILE_REQUIRED", "Hãy lưu hồ sơ dinh dưỡng trước khi tạo gợi ý.");
@@ -60,8 +81,8 @@ public class MealPlans {
 
     @Transactional
     public StartResult start(Account account, StartRequest request) {
-        if (request.startDate() == null || request.startDate().isBefore(LocalDate.now(ZONE)) ||
-            (request.dayCount() != 1 && request.dayCount() != 7)) {
+        validateRange(request.startDate(), request.dayCount());
+        if (request.startDate().isBefore(LocalDate.now(ZONE))) {
             throw ApiException.field("startDate", "Chọn ngày bắt đầu hợp lệ cho thực đơn một hoặc bảy ngày.");
         }
         UUID userId = account.id();
@@ -70,12 +91,7 @@ public class MealPlans {
         expire(userId);
         Job pending = findJob(userId, null, true);
         if (pending != null) return new StartResult(StartStatus.ALREADY_ACTIVE, pending);
-        var profile = db.query("""
-            SELECT p.id AS profile_id, c.id AS calculation_id, c.target_kcal
-            FROM nutrition_profiles p LEFT JOIN calculation_snapshots c ON c.profile_id=p.id
-            WHERE p.user_id=? AND p.is_current
-            """, (rs, row) -> new ProfileReference(rs.getObject("profile_id", UUID.class),
-                rs.getObject("calculation_id", UUID.class), rs.getBigDecimal("target_kcal")), userId).stream().findFirst().orElse(null);
+        var profile = currentProfile(userId);
         if (profile == null) return new StartResult(StartStatus.PROFILE_REQUIRED, null);
         if (profile.calculationId() == null) return new StartResult(StartStatus.METRICS_REQUIRED, null);
         if (request.requestedTargetKcal() != null && request.requestedTargetKcal().compareTo(profile.targetKcal()) != 0)
@@ -92,6 +108,15 @@ public class MealPlans {
             """, id, userId, profile.profileId(), profile.calculationId(), request.startDate(), request.dayCount(), model,
             request.dayCount() == 7 ? OpenAiMealPlanner.WEEK_PROMPT_VERSION : OpenAiMealPlanner.PROMPT_VERSION);
         return new StartResult(StartStatus.CREATED, new Job(id, "QUEUED", null, null, request.startDate(), request.dayCount()));
+    }
+
+    private ProfileReference currentProfile(UUID userId) {
+        return db.query("""
+            SELECT p.id AS profile_id, c.id AS calculation_id, c.target_kcal
+            FROM nutrition_profiles p LEFT JOIN calculation_snapshots c ON c.profile_id=p.id
+            WHERE p.user_id=? AND p.is_current
+            """, (rs, row) -> new ProfileReference(rs.getObject("profile_id", UUID.class),
+                rs.getObject("calculation_id", UUID.class), rs.getBigDecimal("target_kcal")), userId).stream().findFirst().orElse(null);
     }
 
     public Job job(UUID userId, UUID jobId) {
@@ -112,43 +137,146 @@ public class MealPlans {
                 rs.getObject("start_date", LocalDate.class), rs.getInt("day_count")), args).stream().findFirst().orElse(null);
     }
 
+    private static void validateRange(LocalDate startDate, int dayCount) {
+        if (dayCount != 1 && dayCount != 7) {
+            throw ApiException.field("dayCount", "Chọn lịch một hoặc bảy ngày.");
+        }
+        if (startDate == null || startDate.getYear() < 1 || startDate.isAfter(LAST_DATE.minusDays(dayCount - 1))) {
+            throw ApiException.field("startDate", "Chọn ngày bắt đầu hợp lệ.");
+        }
+    }
+
+    List<CalendarDay> calendar(UUID userId, LocalDate startDate, int dayCount) {
+        validateRange(startDate, dayCount);
+        return db.query("SELECT " + DAY_COLUMNS + """
+            , p.explanation, x.candidate
+            FROM meal_plan_calendar c
+            CROSS JOIN LATERAL (VALUES (c.saved_day_id, false), (c.candidate_day_id, true)) x(day_id, candidate)
+            JOIN meal_plan_days d ON d.id=x.day_id JOIN meal_plans p ON p.id=d.meal_plan_id
+            """ + DAY_ITEMS + """
+            WHERE c.user_id=? AND c.date>=? AND c.date<?
+            ORDER BY c.date, x.candidate, m.sequence_number, i.sequence_number
+            """, rs -> {
+                var saved = new LinkedHashMap<LocalDate, CalendarPlan>();
+                var candidates = new LinkedHashMap<LocalDate, CalendarPlan>();
+                while (rs.next()) {
+                    var plans = rs.getBoolean("candidate") ? candidates : saved;
+                    var date = rs.getObject("date", LocalDate.class);
+                    CalendarPlan version = plans.get(date);
+                    if (version == null) {
+                        version = new CalendarPlan(rs.getObject("day_id", UUID.class), readDay(rs), rs.getString("explanation"));
+                        plans.put(date, version);
+                    }
+                    addItem(version.day(), rs);
+                }
+                return saved.entrySet().stream().map(entry -> new CalendarDay(entry.getKey(),
+                    completeCalendarPlan(entry.getValue()), completeCalendarPlan(candidates.get(entry.getKey())))).toList();
+            }, userId, startDate, startDate.plusDays(dayCount));
+    }
+
+    void resolve(UUID userId, LocalDate date, UUID candidateId, boolean overwrite, UUID expectedSavedId) {
+        validateRange(date, 1);
+        if (db.update("""
+            UPDATE meal_plan_calendar
+            SET saved_day_id=CASE WHEN ? THEN candidate_day_id ELSE saved_day_id END, candidate_day_id=NULL
+            WHERE user_id=? AND date=? AND candidate_day_id=? AND saved_day_id=COALESCE(?, saved_day_id)
+            """, overwrite, userId, date, candidateId, expectedSavedId) == 0) {
+            throw new ApiException(409, "MEAL_PLAN_REVIEW_CHANGED", "Gợi ý cho ngày này đã thay đổi. Vui lòng xem lại lịch.");
+        }
+    }
+
+    @Transactional
+    CalendarDay saveManual(UUID userId, LocalDate date, UUID expectedSavedId, List<MealSuggestion.ManualMeal> meals) {
+        validateRange(date, 1);
+        var recipes = catalog.recipes();
+        var byId = recipes.stream().collect(Collectors.toMap(MealCatalog.Recipe::id, Function.identity()));
+        var kcalById = recipes.stream().collect(Collectors.toMap(MealCatalog.Recipe::id, MealCatalog.Recipe::kcalPerServing));
+        MealSuggestion.Plan plan;
+        try {
+            plan = validator.validateManual(meals, kcalById);
+        } catch (IllegalArgumentException e) {
+            throw ApiException.field("meals", "Chọn món có trong danh mục và nhập từ 0,25 đến 3 khẩu phần, tối đa 4 món khác nhau mỗi bữa.");
+        }
+        var profile = currentProfile(userId);
+        UUID planId = UUID.randomUUID();
+        db.update("INSERT INTO meal_plans (id, manual_user_id, explanation) VALUES (?, ?, ?)",
+            planId, userId, plan.explanation());
+        UUID dayId = saveDay(planId, date, profile == null ? null : profile.targetKcal(), plan, byId);
+        int changed = expectedSavedId == null ? db.update("""
+            INSERT INTO meal_plan_calendar (user_id, date, saved_day_id) VALUES (?, ?, ?)
+            ON CONFLICT (user_id, date) DO NOTHING
+            """, userId, date, dayId) : db.update("""
+            UPDATE meal_plan_calendar SET saved_day_id=? WHERE user_id=? AND date=? AND saved_day_id=?
+            """, dayId, userId, date, expectedSavedId);
+        if (changed == 0) {
+            throw new ApiException(409, "MEAL_PLAN_EDIT_CONFLICT", "Thực đơn đã thay đổi ở phiên khác. Hãy tải lại ngày này trước khi lưu.");
+        }
+        return calendar(userId, date, 1).getFirst();
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Plan latestSaved(UUID userId) {
+        return plan(userId, null, true);
+    }
+
     Plan plan(UUID userId, UUID planId) {
+        return plan(userId, planId, false);
+    }
+
+    private Plan plan(UUID userId, UUID planId, boolean onlySaved) {
         String filter = planId == null ? "" : " AND p.id=?";
+        if (onlySaved) filter += """
+            AND EXISTS (SELECT 1 FROM meal_plan_calendar c JOIN meal_plan_days d ON d.id=c.saved_day_id
+                        WHERE c.user_id=COALESCE(p.manual_user_id, j.user_id) AND d.meal_plan_id=p.id)
+            """;
         Object[] args = planId == null ? new Object[]{userId} : new Object[]{userId, planId};
         PlanHeader header = db.query("""
             SELECT p.id, p.explanation
-            FROM meal_plans p JOIN meal_plan_jobs j ON j.id=p.generation_job_id
-            WHERE j.user_id=? AND j.status='SUCCEEDED'
+            FROM meal_plans p LEFT JOIN meal_plan_jobs j ON j.id=p.generation_job_id AND j.status='SUCCEEDED'
+            WHERE COALESCE(p.manual_user_id, j.user_id)=?
             """ + filter + " ORDER BY p.created_at DESC, p.id DESC LIMIT 1",
             (rs, row) -> new PlanHeader(rs.getObject("id", UUID.class), rs.getString("explanation")),
             args).stream().findFirst().orElse(null);
         if (header == null) return null;
-        return db.query("""
-            SELECT d.date, d.target_kcal, m.meal_slot, i.recipe_id, i.recipe_name_snapshot, i.serving_multiplier, i.kcal
-            FROM meal_plan_days d JOIN meals m ON m.plan_day_id=d.id JOIN meal_plan_items i ON i.meal_id=m.id
-            WHERE d.meal_plan_id=? ORDER BY d.date, m.sequence_number, i.sequence_number
+        String savedDays = onlySaved ? " AND EXISTS (SELECT 1 FROM meal_plan_calendar c WHERE c.saved_day_id=d.id)" : "";
+        return db.query("SELECT " + DAY_COLUMNS + " FROM meal_plan_days d " + DAY_ITEMS
+            + " WHERE d.meal_plan_id=? " + savedDays + """
+            ORDER BY d.date, m.sequence_number, i.sequence_number
             """, rs -> {
-                var days = new java.util.LinkedHashMap<LocalDate, PlanDay>();
+                var days = new LinkedHashMap<LocalDate, PlanDay>();
                 while (rs.next()) {
                     LocalDate date = rs.getObject("date", LocalDate.class);
-                    BigDecimal target = rs.getBigDecimal("target_kcal");
-                    var day = days.computeIfAbsent(date, key -> new PlanDay(key, target, null, new ArrayList<>()));
-                    var meals = day.meals();
-                    String slot = rs.getString("meal_slot");
-                    if (meals.isEmpty() || !meals.getLast().slot().equals(slot)) meals.add(new Meal(slot, new ArrayList<>()));
-                    BigDecimal kcal = rs.getBigDecimal("kcal");
-                    meals.getLast().items().add(new Item(rs.getObject("recipe_id", UUID.class), rs.getString("recipe_name_snapshot"),
-                        rs.getBigDecimal("serving_multiplier"), kcal));
+                    if (!days.containsKey(date)) days.put(date, readDay(rs));
+                    addItem(days.get(date), rs);
                 }
-                var complete = days.values().stream().map(day -> new PlanDay(day.date(), day.targetKcal(),
-                    day.meals().stream().flatMap(meal -> meal.items().stream()).map(Item::kcal)
-                        .reduce(BigDecimal.ZERO, BigDecimal::add), day.meals())).toList();
+                var complete = days.values().stream().map(MealPlans::completeDay).toList();
                 if (complete.isEmpty()) return null;
                 var first = complete.getFirst();
                 boolean single = complete.size() == 1;
                 return new Plan(header.id(), first.date(), first.targetKcal(), single ? first.totalKcal() : null,
                     header.explanation(), single ? first.meals() : List.of(), complete);
             }, header.id());
+    }
+
+    private static PlanDay readDay(ResultSet rs) throws SQLException {
+        return new PlanDay(rs.getObject("date", LocalDate.class), rs.getBigDecimal("target_kcal"), null, new ArrayList<>());
+    }
+
+    private static void addItem(PlanDay day, ResultSet rs) throws SQLException {
+        var meals = day.meals();
+        String slot = rs.getString("meal_slot");
+        if (meals.isEmpty() || !meals.getLast().slot().equals(slot)) meals.add(new Meal(slot, new ArrayList<>()));
+        meals.getLast().items().add(new Item(rs.getObject("recipe_id", UUID.class), rs.getString("recipe_name_snapshot"),
+            rs.getBigDecimal("serving_multiplier"), rs.getBigDecimal("kcal")));
+    }
+
+    private static PlanDay completeDay(PlanDay day) {
+        var total = day.meals().stream().flatMap(meal -> meal.items().stream()).map(Item::kcal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new PlanDay(day.date(), day.targetKcal(), total, day.meals());
+    }
+
+    private static CalendarPlan completeCalendarPlan(CalendarPlan version) {
+        return version == null ? null : new CalendarPlan(version.id(), completeDay(version.day()), version.explanation());
     }
 
     void expire(UUID userId) {
@@ -209,6 +337,13 @@ public class MealPlans {
             for (int index = 0; index < ctx.dayCount(); index++) {
                 saveDay(planId, ctx.date().plusDays(index), ctx.targetKcal(), suggestion.days().get(index), recipes);
             }
+            db.update("""
+                INSERT INTO meal_plan_calendar (user_id, date, saved_day_id)
+                SELECT j.user_id, d.date, d.id FROM meal_plan_days d
+                JOIN meal_plans p ON p.id=d.meal_plan_id JOIN meal_plan_jobs j ON j.id=p.generation_job_id
+                WHERE p.id=? ORDER BY d.date
+                ON CONFLICT (user_id, date) DO UPDATE SET candidate_day_id=EXCLUDED.saved_day_id
+                """, planId);
             if (db.update("""
                 UPDATE meal_plan_jobs SET status='SUCCEEDED', finished_at=clock_timestamp()
                 WHERE id=? AND deadline_at>clock_timestamp()
@@ -218,7 +353,7 @@ public class MealPlans {
         expire(null);
     }
 
-    private void saveDay(UUID planId, LocalDate date, BigDecimal target, MealSuggestion.Plan day,
+    private UUID saveDay(UUID planId, LocalDate date, BigDecimal target, MealSuggestion.Plan day,
                          Map<UUID, MealCatalog.Recipe> recipes) {
         UUID dayId = UUID.randomUUID();
         db.update("INSERT INTO meal_plan_days (id, meal_plan_id, date, target_kcal) VALUES (?, ?, ?, ?)",
@@ -237,5 +372,6 @@ public class MealPlans {
                     """, mealId, recipe.id(), ++order, item.servings(), recipe.name(), recipe.ingredients().toString(), item.kcal());
             }
         }
+        return dayId;
     }
 }

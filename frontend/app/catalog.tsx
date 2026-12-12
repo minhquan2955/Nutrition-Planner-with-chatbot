@@ -2,13 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { searchKey } from "../lib/vietnamese-search";
 import { Icon, Notice } from "./components";
 
 const amount = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 3 });
-
-function searchKey(text: string) {
-  return text.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d").trim();
-}
 
 type Food = {
   id: string;
