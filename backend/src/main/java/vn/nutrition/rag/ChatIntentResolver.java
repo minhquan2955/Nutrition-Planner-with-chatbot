@@ -4,15 +4,22 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.stereotype.Component;
 import vn.nutrition.mealplan.MealPlans;
 
+import java.text.Normalizer;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
 @Component
 class ChatIntentResolver {
-    enum Notice { CLARIFY, SCHEDULE, RESTRICTED, GREETING, THANKS, MEDICAL }
+    enum Notice {
+        CLARIFY, SCHEDULE, RESTRICTED, MEDICAL,
+        GREETING, WELCOME_BACK, THANKS, GOODBYE, CHECK_IN, GOOD_MOOD, LOW_MOOD, CHAT,
+        INTRO, HELP, TRACKING, ACK, DECLINE, REPHRASE, OFF_TOPIC
+    }
     record Decision(String nutritionQuestion, MealPlans.StartRequest mealRequest, Notice notice, List<String> searchQueries) {}
 
     private final RagAi ai;
@@ -21,8 +28,75 @@ class ChatIntentResolver {
         this.ai = ai;
     }
 
-    Decision resolve(String message, List<String> recentUserMessages, LocalDate today, Duration timeout) {
-        return parse(ai.route(message, recentUserMessages, today, timeout), today);
+    private static final Pattern NEGATED_PLAN = Pattern.compile(
+        "\\b(?:dung|khoi|chua muon|khong(?: can| muon| phai)?|chua can) (?:ban )?(?:(?:tao|lap|len|lam|goi y) (?:cho (?:minh|toi) )?)?(?:thuc don|menu)\\b");
+
+    Decision resolve(String message, List<RagAi.RecentTurn> history, LocalDate today, Duration timeout) {
+        String key = normalize(message);
+        String previous = history.isEmpty() ? "" : history.getLast().outcome();
+        Notice local = smallTalk(key);
+        if (local == Notice.GREETING && !history.isEmpty()) return notice(Notice.WELCOME_BACK);
+        if (local != null) return notice(local);
+        if (key.matches("(?:ok+|oke+|okay|duoc|dong y|vang|co|uh|um|u|yes)(?: ban)?(?: nhe| nha| a)?")
+                && !"MEAL_TARGET_MISMATCH".equals(previous)) {
+            return notice(switch (previous) {
+                case "RESTRICTED", "MEDICAL" -> Notice.RESTRICTED;
+                case "CLARIFY" -> Notice.CLARIFY;
+                case "SCHEDULE" -> Notice.SCHEDULE;
+                default -> Notice.ACK;
+            });
+        }
+        Decision result = parse(ai.route(message, history, today, timeout), today);
+        if (result.mealRequest() != null && NEGATED_PLAN.matcher(key).find()) {
+            return result.nutritionQuestion().isEmpty() ? notice(Notice.DECLINE)
+                : new Decision(result.nutritionQuestion(), null, null, result.searchQueries());
+        }
+        return result;
+    }
+
+    private static Decision notice(Notice notice) {
+        return new Decision("", null, notice, List.of());
+    }
+
+    private static String normalize(String message) {
+        String lower = Normalizer.normalize(message.toLowerCase(Locale.ROOT), Normalizer.Form.NFC);
+        // Preserve distinctions lost when folding Vietnamese accents (chào/cháo, đừng/dùng).
+        return Normalizer.normalize(lower.replaceAll("(?U)\\bdùng\\b", "use").replaceAll("(?U)\\bcháo\\b", "porridge"), Normalizer.Form.NFD)
+            .replaceAll("\\p{M}+", "").replace('đ', 'd')
+            .replaceAll("[^\\p{L}\\p{N}]+", " ").strip();
+    }
+
+    // Only whole utterances qualify. A greeting must never swallow a question or an action.
+    private static Notice smallTalk(String key) {
+        if (key.length() > 120) return null;
+        String text = key.replaceFirst(" (?:nhe|nha|nhe ban|a|nha ban|nhe a|nhe ah)$", "");
+        String greeting = "(?:xin chao|chao|hi+|hello+|helo+|alo+(?: alo+)?|hey+|yo|chao buoi (?:sang|trua|chieu|toi))";
+        if (text.matches(greeting + "(?: (?:ban|bot|nutriplan|nutriplan ai|chatbot|ad|cau|em|anh|chi|tro ly))?(?: oi)?"
+                + "|(?:ban|bot|nutriplan|ad|cau) oi+|(?:ban )?co (?:o )?day (?:khong|ko|k)|minh hoi ti"))
+            return Notice.GREETING;
+        text = text.replaceFirst("^" + greeting + " ", "");
+        if (text.matches("(?:ok |minh |toi )?(?:cam on|camon|thanks?|thank you|tks|thank u)(?: ban| bot| cau| nutriplan)?(?: rat)?(?: nhieu| lam)?"))
+            return Notice.THANKS;
+        if (text.matches("(?:tam biet|bye+|bai bai|hen gap lai|chuc ngu ngon|ngu ngon)(?: ban| bot| nha)?"))
+            return Notice.GOODBYE;
+        if (text.matches("(?:(?:hom nay|dao nay) )?(?:ban |cau |bot )?(?:co )?khoe (?:khong|ko|k|hong|khum)|how are you"))
+            return Notice.CHECK_IN;
+        if (text.matches("(?:hom nay )?(?:minh|toi|to) (?:van |cung |rat )?(?:khoe|on|vui|tot)(?: lam| roi)?"))
+            return Notice.GOOD_MOOD;
+        if (text.matches("(?:hom nay )?(?:minh|toi|to) (?:hoi |rat )?(?:buon|chan|khong on|stress)(?: qua| lam)?"))
+            return Notice.LOW_MOOD;
+        if (text.matches("(?:(?:minh|toi) muon )?(?:noi chuyen|tam su|tro chuyen)(?: voi (?:minh|toi|ban))?(?: di| duoc khong)?"))
+            return Notice.CHAT;
+        if (text.matches("(?:ban|cau|bot|nutriplan) (?:la ai|la gi|ten (?:la )?gi)|gioi thieu (?:di|ban than)|who are you"))
+            return Notice.INTRO;
+        if (text.matches("help|tro giup|huong dan su dung|(?:ban|bot|nutriplan) (?:co the )?(?:lam|giup|ho tro)(?: minh| toi)? (?:duoc )?(?:nhung )?gi(?: duoc)?")
+                || text.matches("ban (?:co the )?(?:lap|tao|len) (?:thuc don|menu) (?:duoc )?(?:khong|ko|k)"))
+            return Notice.HELP;
+        if (text.matches("(?:thoi|khong|ko|k|khong can|bo qua|thoi khong can)(?: dau| nua| ban)?"))
+            return Notice.DECLINE;
+        if (text.matches("(?:ban )?(?:hieu sai(?: y minh)?|tra loi sai|sai)(?: roi)?|(?:khong phai|khong dung) y (?:minh|toi)(?: roi)?"))
+            return Notice.REPHRASE;
+        return null;
     }
 
     static Decision parse(JsonNode node, LocalDate today) {
@@ -41,7 +115,8 @@ class ChatIntentResolver {
             case "SCHEDULE" -> new Decision(question, null, Notice.SCHEDULE, queries);
             case "RESTRICTED" -> new Decision(question, null, Notice.RESTRICTED, queries);
             case "MEDICAL" -> new Decision(question, null, Notice.MEDICAL, queries);
-            case "GREETING", "THANKS" -> new Decision("", null, Notice.valueOf(node.path("action").textValue()), List.of());
+            case "GREETING", "THANKS", "GOODBYE", "CHECK_IN", "GOOD_MOOD", "LOW_MOOD", "CHAT", "INTRO", "HELP", "TRACKING",
+                 "ACK", "DECLINE", "REPHRASE", "OFF_TOPIC" -> notice(Notice.valueOf(node.path("action").textValue()));
             case "PLAN" -> plan(node, question, today, queries);
             default -> throw new IllegalArgumentException("Invalid chat action");
         };

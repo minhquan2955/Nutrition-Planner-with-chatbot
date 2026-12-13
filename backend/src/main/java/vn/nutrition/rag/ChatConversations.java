@@ -43,7 +43,7 @@ class ChatConversations {
     private static final int MAX_QUERY_TOKENS = 8000;
     private static final String NO_EVIDENCE =
         "Chưa đủ căn cứ trong tài liệu hiện có để mình trả lời. Bạn có thể hỏi cụ thể hơn, chẳng hạn nêu tên thực phẩm và chất dinh dưỡng bạn muốn tra.";
-    private static final String PROMPT_VERSION = "rag-answer-v2";
+    private static final String PROMPT_VERSION = "rag-answer-v3";
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final String RETRY_TEXT = "Thử tạo lại gợi ý thực đơn.";
     private static final Pattern GENERAL_PLAN = Pattern.compile("(?iu)^(?:tôi\\s+)?(?:đồng ý|chấp nhận|hãy tạo|tạo)\\s+(?:gợi ý|thực đơn)\\s+(?:thông thường|chung)(?:[.!]?|\\s+không kiểm tra ràng buộc[.!]?)$");
@@ -228,8 +228,9 @@ class ChatConversations {
         ChatIntentResolver.Decision decision = text.isBlank()
             ? new ChatIntentResolver.Decision("", null, ChatIntentResolver.Notice.CLARIFY, List.of())
             : awaitWork(() -> {
-                var history = new ArrayList<>(userHistory(account, id));
-                if (restriction != null && !history.contains(restriction)) history.addFirst(restriction);
+                var history = new ArrayList<>(recentTurns(account, id));
+                if (restriction != null && history.stream().noneMatch(turn -> restriction.equals(turn.message())))
+                    history.addFirst(new RagAi.RecentTurn(restriction, "RESTRICTED"));
                 return intents.resolve(text, history, LocalDate.now(ZONE), remaining(deadline));
             }, deadline);
         if (restriction != null && decision.mealRequest() != null &&
@@ -246,9 +247,10 @@ class ChatConversations {
             boolean mixed = decision.mealRequest() != null || decision.notice() != null;
             try {
                 long answerDeadline = mixed ? deadline - TimeUnit.MILLISECONDS.toNanos(Math.min(1500, timeoutMs / 3)) : deadline;
-                String nutritionQuestion = mixed ? decision.nutritionQuestion() : text;
+                String questionForAnswer = mixed ? decision.nutritionQuestion() : text;
+                String resolved = decision.nutritionQuestion();
                 var searchQueries = decision.searchQueries();
-                answer = awaitWork(() -> generate(account, id, nutritionQuestion, searchQueries, answerDeadline), answerDeadline);
+                answer = awaitWork(() -> generate(account, id, questionForAnswer, resolved, searchQueries, answerDeadline), answerDeadline);
             } catch (ApiException e) {
                 if (!mixed || e.status < 500) throw e;
                 nutritionError = "Chưa thể trả lời câu hỏi dinh dưỡng lúc này. Bạn có thể hỏi lại.";
@@ -306,7 +308,7 @@ class ChatConversations {
         }
     }
 
-    private Answer generate(Account account, UUID id, String question, List<String> searchQueries, long deadline) {
+    private Answer generate(Account account, UUID id, String question, String resolved, List<String> searchQueries, long deadline) {
         String model = ai.embeddingModel();
         boolean ready = Boolean.TRUE.equals(db.queryForObject("""
             SELECT EXISTS (SELECT 1 FROM rag_chunks c JOIN rag_documents d ON d.id=c.document_id
@@ -315,14 +317,20 @@ class ChatConversations {
         if (!ready) return new Answer(null, List.of());
         String text = sanitize(question, account);
         if (text.isBlank()) return new Answer(null, List.of());
-        var history = userHistory(account, id);
-        // Put the current question and newest context first so truncation drops older context.
-        String query = text + (history.isEmpty() ? "" : "\n" + String.join("\n", history.reversed()));
+        // Keep the user's own wording and supplement it with the resolved follow-up.
+        var history = recentTurns(account, id).stream()
+            .filter(turn -> "NUTRITION".equals(turn.outcome()) || "INSUFFICIENT_EVIDENCE".equals(turn.outcome()))
+            .map(RagAi.RecentTurn::message).toList();
+        String query = text;
         var encoding = RagAi.EMBEDDING_TOKENIZER;
         var encoded = encoding.encodeOrdinary(query, MAX_QUERY_TOKENS);
         if (encoded.isTruncated()) query = encoding.decode(encoded.getTokens());
         Map<String, String> queries = new LinkedHashMap<>();
         queries.put(queryKey(text), query);
+        if (!history.isEmpty()) {
+            String followUp = sanitize(resolved, account);
+            if (!followUp.isBlank()) queries.putIfAbsent(queryKey(followUp), followUp);
+        }
         for (String candidate : searchQueries) {
             String cleaned = sanitize(candidate, account);
             if (!cleaned.isBlank()) queries.putIfAbsent(queryKey(cleaned), cleaned);
@@ -362,12 +370,16 @@ class ChatConversations {
         return query.toLowerCase(Locale.ROOT).replaceAll("(?U)\\s+", " ").strip();
     }
 
-    private List<String> userHistory(Account account, UUID id) {
-        return db.queryForList("""
-            SELECT content FROM (SELECT content,turn_index FROM chat_messages
-            WHERE conversation_id=? AND role='USER' AND retry_of IS NULL
-            ORDER BY turn_index DESC LIMIT 3) recent ORDER BY turn_index
-            """, String.class, id).stream().map(value -> sanitize(value, account)).filter(value -> !value.isBlank()).toList();
+    private List<RagAi.RecentTurn> recentTurns(Account account, UUID id) {
+        return db.query("""
+            SELECT u.content, COALESCE(a.meal_notice,
+                CASE WHEN a.status='INSUFFICIENT_EVIDENCE' THEN a.status ELSE 'NUTRITION' END) AS outcome
+            FROM chat_messages u JOIN chat_messages a
+              ON a.conversation_id=u.conversation_id AND a.turn_index=u.turn_index AND a.role='ASSISTANT'
+            WHERE u.conversation_id=? AND u.role='USER' AND u.retry_of IS NULL
+            ORDER BY u.turn_index DESC LIMIT 3
+            """, (rs, row) -> new RagAi.RecentTurn(sanitize(rs.getString("content"), account),
+                rs.getString("outcome")), id).reversed();
     }
 
     private void storeTurn(Account account, UUID id, UUID token, UUID requestId, String question, UUID retryOf,
@@ -425,8 +437,21 @@ class ChatConversations {
 
     private static String noticeText(String notice) {
         return switch (notice) {
-            case "GREETING" -> "Chào bạn! Mình là NutriPlan. Bạn muốn hỏi về dinh dưỡng hay tạo gợi ý thực đơn?";
-            case "THANKS" -> "Không có gì! Mình sẵn sàng nếu bạn muốn hỏi thêm.";
+            case "GREETING" -> "Chào bạn! Mình là NutriPlan. Hôm nay bạn muốn mình giúp gì?";
+            case "WELCOME_BACK" -> "Mình đây! Bạn muốn tiếp tục chuyện lúc nãy hay hỏi điều gì khác?";
+            case "CHECK_IN" -> "Cảm ơn bạn đã hỏi thăm! Mình luôn sẵn sàng trò chuyện. Còn bạn, hôm nay thế nào?";
+            case "GOOD_MOOD" -> "Nghe vậy mình cũng vui! Hôm nay bạn có chuyện gì hay muốn kể không?";
+            case "LOW_MOOD" -> "Có vẻ hôm nay không dễ dàng với bạn. Nếu muốn, bạn có thể kể mình nghe chuyện gì đã xảy ra.";
+            case "CHAT" -> "Được chứ, mình đang nghe đây. Bạn muốn bắt đầu từ chuyện gì?";
+            case "INTRO" -> "Mình là NutriPlan, trợ lý AI về dinh dưỡng. Bạn có thể hỏi mình về món ăn, khẩu phần hoặc nhờ mình lên thực đơn.";
+            case "HELP" -> "Mình có thể tra thông tin dinh dưỡng kèm nguồn PDF hoặc tạo thực đơn 1 hay 7 ngày theo hồ sơ. Bạn thử hỏi “100 g cơm trắng có bao nhiêu kcal?” hoặc “Lên thực đơn từ ngày mai giúp mình” nhé.";
+            case "TRACKING" -> "Vào Tổng quan → Theo dõi chỉ số, chọn chỉ số và ngày, nhập giá trị rồi bấm Ghi lại. Khi có dữ liệu của hai ngày, bạn sẽ thấy biểu đồ.";
+            case "THANKS" -> "Không có gì, rất vui được giúp bạn!";
+            case "GOODBYE" -> "Tạm biệt bạn, hẹn gặp lại nhé!";
+            case "ACK" -> "Ừ, mình nghe đây. Bạn cứ hỏi tiếp nhé!";
+            case "DECLINE" -> "Được nhé, mình sẽ không tạo yêu cầu mới.";
+            case "REPHRASE" -> "Xin lỗi vì mình hiểu chưa đúng. Bạn muốn mình sửa phần nào trong câu trả lời vừa rồi?";
+            case "OFF_TOPIC" -> "Mình chủ yếu hỗ trợ về dinh dưỡng và cách dùng NutriPlan. Bạn có muốn hỏi về một món ăn hoặc bữa ăn cụ thể không?";
             case "MEDICAL" -> "Với câu hỏi về chế độ ăn điều trị, bạn nên trao đổi với bác sĩ hoặc chuyên gia dinh dưỡng để được tư vấn phù hợp.";
             case "CREATED" -> "Đã gửi yêu cầu tạo gợi ý thực đơn.";
             case "ALREADY_ACTIVE" -> "Yêu cầu trước vẫn đang xử lý. Bạn có thể gửi yêu cầu mới sau khi tác vụ này kết thúc.";

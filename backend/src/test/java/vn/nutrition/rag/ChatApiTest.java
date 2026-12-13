@@ -87,8 +87,8 @@ class ChatApiTest {
         String conversation = conversation(user);
         var actions = List.of("GREETING", "THANKS", "MEDICAL", "CLARIFY");
         var inputs = List.of("Chào bạn!", "Cảm ơn bạn", "Lập thực đơn điều trị cho mình", "Mình nên ăn gì?");
-        var replies = List.of("Chào bạn! Mình là NutriPlan. Bạn muốn hỏi về dinh dưỡng hay tạo gợi ý thực đơn?",
-            "Không có gì! Mình sẵn sàng nếu bạn muốn hỏi thêm.",
+        var replies = List.of("Chào bạn! Mình là NutriPlan. Hôm nay bạn muốn mình giúp gì?",
+            "Không có gì, rất vui được giúp bạn!",
             "Với câu hỏi về chế độ ăn điều trị, bạn nên trao đổi với bác sĩ hoặc chuyên gia dinh dưỡng để được tư vấn phù hợp.",
             "Bạn muốn hỏi thông tin dinh dưỡng hay tạo gợi ý thực đơn theo hồ sơ?");
         for (int i = 0; i < actions.size(); i++) {
@@ -103,6 +103,42 @@ class ChatApiTest {
         }
         verify(ai, never()).embed(anyList(), any());
         assertThat(db.queryForObject("SELECT count(*) FROM meal_plan_jobs", Integer.class)).isZero();
+    }
+
+    @Test void US07_socialTurnsDoNotNeedAnAiKeyOrStartJobs() throws Exception {
+        var user = login();
+        var id = conversation(user);
+        var messages = List.of("Hiii bạn ơi 👋", "Bạn khỏe ko?", "Bạn là ai?", "Ban lam duoc gi?",
+            "Cảm ơn bạn nhiều nha!", "Bye bạn");
+        var notices = List.of("GREETING", "CHECK_IN", "INTRO", "HELP", "THANKS", "GOODBYE");
+        for (int i = 0; i < messages.size(); i++) {
+            String path = "$.messages[" + (2*i+1) + "]";
+            mvc.perform(send(user, id, messages.get(i))).andExpect(status().isOk())
+                .andExpect(jsonPath(path + ".mealNotice").value(notices.get(i)))
+                .andExpect(jsonPath(path + ".sources").isEmpty())
+                .andExpect(jsonPath(path + ".mealAction").doesNotExist());
+        }
+        verify(ai, never()).route(anyString(), anyList(), any(), any());
+        verify(ai, never()).embed(anyList(), any());
+    }
+
+    @Test void US07_followupUsesPreviousOutcomeAndEmbedsNoSocialChatter() throws Exception {
+        var user = login();
+        var id = conversation(user);
+        mvc.perform(send(user, id, "Chào bạn")).andExpect(status().isOk());
+        mvc.perform(send(user, id, "Chuối có bao nhiêu kcal?")).andExpect(status().isOk());
+        document("ACTIVE", MODEL, 1);
+        when(ai.route(anyString(), anyList(), any(), any())).thenAnswer(call -> {
+            assertThat(call.<List<RagAi.RecentTurn>>getArgument(1)).containsExactly(
+                new RagAi.RecentTurn("Chào bạn", "GREETING"),
+                new RagAi.RecentTurn("Chuối có bao nhiêu kcal?", "INSUFFICIENT_EVIDENCE"));
+            return json.createObjectNode().put("action", "NONE").put("question", "Táo có bao nhiêu kcal?")
+                .put("days", 1).put("startDate", "").putNull("targetKcal");
+        });
+        when(ai.answer(anyString(), anyList(), anyList(), any())).thenReturn(
+            new RagAi.Result(false, "", List.of(), "fixture-chat", 1, 1));
+        mvc.perform(send(user, id, "Còn táo?")).andExpect(status().isOk());
+        verify(ai).embed(org.mockito.ArgumentMatchers.eq(List.of("Còn táo?", "Táo có bao nhiêu kcal?")), any());
     }
 
     @Test void greetingWithNutritionQuestionKeepsCitationAndDoesNotStartAJob() throws Exception {

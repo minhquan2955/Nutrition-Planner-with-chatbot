@@ -2,15 +2,60 @@ package vn.nutrition.rag;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
+import java.time.Duration;
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.*;
 
 class ChatIntentResolverTest {
     private final ObjectMapper json = new ObjectMapper();
     private final LocalDate today = LocalDate.of(2026, 12, 6);
+
+    @ParameterizedTest
+    @CsvSource({
+        "Xin chào NutriPlan!, GREETING", "hello bạn ơi, GREETING", "alo alo, GREETING",
+        "Ban khoe khong?, CHECK_IN", "Mình khỏe, GOOD_MOOD", "Hôm nay mình hơi buồn, LOW_MOOD",
+        "Nói chuyện với mình được không?, CHAT", "Bạn tạo thực đơn được không?, HELP",
+        "Bạn hiểu sai ý mình rồi, REPHRASE", "Tạm biệt bạn!, GOODBYE", "Cảm ơn nhiều, THANKS"
+    })
+    void US07_recognizesStandaloneConversationWithoutModel(String message, String expected) {
+        var ai = mock(RagAi.class);
+        var result = new ChatIntentResolver(ai).resolve(message, List.of(), today, Duration.ofSeconds(1));
+        assertThat(result.notice().name()).isEqualTo(expected);
+        assertThat(result.mealRequest()).isNull();
+        verifyNoInteractions(ai);
+    }
+
+    @Test void US07_doesNotConvertBareAgreementIntoAPlanOrLoseARestriction() {
+        var ai = mock(RagAi.class);
+        var resolver = new ChatIntentResolver(ai);
+        for (var outcome : List.of("RESTRICTED", "SCHEDULE", "CLARIFY")) {
+            var history = List.of(new RagAi.RecentTurn("Yêu cầu trước", outcome));
+            assertThat(resolver.resolve("OK nhé", history, today, Duration.ofSeconds(1)).notice().name())
+                .isEqualTo(outcome);
+        }
+        verifyNoInteractions(ai);
+    }
+
+    @Test void US07_rejectsNegatedActionEvenWhenModelChoosesPlan() {
+        var ai = mock(RagAi.class);
+        when(ai.route(anyString(), anyList(), any(), any())).thenReturn(json.createObjectNode()
+            .put("action","PLAN").put("question","Cơm có bao nhiêu kcal?").put("days",1)
+            .put("startDate","").putNull("targetKcal"));
+        var resolver = new ChatIntentResolver(ai);
+        var decision = resolver.resolve("Chào bạn, đừng tạo thực đơn, cơm có bao nhiêu kcal?",
+            List.of(), today, Duration.ofSeconds(1));
+        assertThat(decision.mealRequest()).isNull();
+        assertThat(decision.nutritionQuestion()).isEqualTo("Cơm có bao nhiêu kcal?");
+        assertThat(resolver.resolve("Cảm ơn, tạo thực đơn giúp mình", List.of(), today, Duration.ofSeconds(1))
+            .mealRequest()).isNotNull();
+    }
 
     @Test void mixedRequestKeepsTheQuestionAndDefaultsTheWeeklyDate() throws Exception {
         var result = ChatIntentResolver.parse(json.readTree("""
