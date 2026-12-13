@@ -13,7 +13,7 @@ export type Range = { startDate: string; dayCount: 1 | 7 };
 const firstDate = "0001-01-01";
 const lastDate = "9999-12-31";
 const lastWeekStart = "9999-12-25";
-const vietnamDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+export const vietnamDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
 const longDate = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const shortDate = new Intl.DateTimeFormat("vi-VN", { day: "numeric", month: "numeric", timeZone: "UTC" });
 const weekday = new Intl.DateTimeFormat("vi-VN", { weekday: "short", timeZone: "UTC" });
@@ -29,7 +29,7 @@ function dateValue(date: string) {
   return new Date(`${date}T12:00:00Z`);
 }
 
-function shiftDate(date: string, by: number) {
+export function shiftDate(date: string, by: number) {
   const shifted = dateValue(date);
   shifted.setUTCDate(shifted.getUTCDate() + by);
   if (shifted.getUTCFullYear() < 1) return firstDate;
@@ -44,7 +44,7 @@ function mondayOf(date: string) {
 
 const lastCalendarWeekStart = mondayOf(lastWeekStart);
 
-function calendarRange(date: string, dayCount: Range["dayCount"]): Range {
+export function calendarRange(date: string, dayCount: Range["dayCount"]): Range {
   if (dayCount === 1) return { startDate: date, dayCount };
   return { startDate: mondayOf(date > lastWeekStart ? lastWeekStart : date), dayCount };
 }

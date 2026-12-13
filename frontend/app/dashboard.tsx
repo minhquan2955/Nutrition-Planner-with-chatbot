@@ -1,91 +1,126 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { api, type ProfileView } from "../lib/api";
 import { Icon, Notice } from "./components";
-import { mealIcons, mealLabels, planDays, type Plan } from "./meal-plan";
+import { mealIcons, mealLabels, planDays, type Plan, type PlanDay } from "./meal-plan";
+import { calendarRange, shiftDate, vietnamDate } from "./meal-calendar";
+import type { CalendarDay } from "./manual-meal-editor";
+import { Checklist } from "./checklist";
+import { MetricTracker } from "./metric-tracker";
 
 const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+const fullDate = (date: string) => date.split("-").reverse().join("/");
+const slots = Object.keys(mealLabels) as (keyof typeof mealLabels)[];
 
-export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMetrics }: {
+export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMetrics, header, account, onSave }: {
   view: ProfileView | null;
   edit: () => void;
   openMeals: (date?: string, dayCount?: 1 | 7) => void;
   openChat: (draft: string) => void;
-  openCatalog: () => void;
+  openCatalog: (query: string) => void;
   openMetrics: () => void;
+  header: ReactNode;
+  account: ReactNode;
+  onSave: (profile: ProfileView) => void;
 }) {
-  const [plan, setPlan] = useState<Plan>();
-  const [planError, setPlanError] = useState<unknown>(null);
-  const [loading, setLoading] = useState(true);
-  const [question, setQuestion] = useState("");
+  const [today, setToday] = useState(() => vietnamDate.format(new Date()));
+  const [selected, setSelected] = useState("");
+  const [latest, setLatest] = useState<PlanDay[]>();
+  const [calendar, setCalendar] = useState<{start:string; days:PlanDay[]; error?:unknown}>();
+  const [attempt, setAttempt] = useState(0);
   const metrics = view?.metrics;
-  const days = plan ? planDays(plan) : [];
-  const day = days[0];
+  const date = selected || latest?.[0]?.date || today;
+  const start = calendarRange(date, 7).startDate;
+  const week = Array.from({length:7}, (_,i) => shiftDate(start,i));
+  const current = calendar?.start === start ? calendar : undefined;
+  const days = current?.days ?? [];
+  const day = days.find(d => d.date === date);
+  const target = day ? day.targetKcal : metrics?.targetKcal;
 
   useEffect(() => {
+    const tick = () => setToday(vietnamDate.format(new Date()));
+    const timer = setInterval(tick, 30000);
+    window.addEventListener("focus", tick);
+    return () => { clearInterval(timer); window.removeEventListener("focus", tick); };
+  }, []);
+  useEffect(() => {
     let active = true;
-    void api<Plan | undefined>("/meal-plans/latest")
-      .then(result => { if (active) setPlan(result); })
-      .catch(error => { if (active) setPlanError(error); })
-      .finally(() => { if (active) setLoading(false); });
+    api<Plan | undefined>("/meal-plans/latest")
+      .then(plan => { if (active) setLatest(plan ? planDays(plan) : []); })
+      .catch(() => { if (active) setLatest([]); });
     return () => { active = false; };
   }, []);
+  useEffect(() => {
+    if (!latest) return;
+    let active = true;
+    api<CalendarDay[]>("/meal-plans/calendar?startDate=" + start + "&dayCount=7")
+      .then(entries => {
+        if (active) setCalendar({ start, days: entries.map(entry => entry.saved.day) });
+      }).catch(error => {
+        if (active) setCalendar({ start, days: latest, error });
+      });
+    return () => { active = false; };
+  }, [start, latest, attempt]);
 
-  return <div className="overview">
-    <section className="panel overview-ai">
-      <div className="overview-ai-heading">
-        <div className="assistant-portrait" aria-hidden="true" />
-        <div><h2>NutriPlan AI <Icon name="auto_awesome" /></h2>
-          <p>Tra cứu dinh dưỡng và tạo thực đơn cá nhân hóa theo mục tiêu của bạn.</p></div>
+  return <>
+    <header className="page-heading">
+      {header}
+      <label className="date-control">
+        <Icon name="calendar_today"/>{fullDate(date)}<Icon name="chevron_right"/>
+        <input aria-label="Ngày thực đơn" type="date" min="0001-01-01" max="9999-12-31" value={date}
+          onChange={e => { if (e.target.validity.valid && e.target.value) setSelected(e.target.value); }}/>
+      </label>
+      {account}
+    </header>
+    <div className="overview">
+      <div className="dashboard-column">
+        <section className="panel overview-meals">
+          <div className="panel-heading">
+            <h2 aria-label={"Thực đơn ngày " + fullDate(date)}><Icon name="restaurant_menu"/>Thực đơn trong ngày</h2>
+            <button className="text-button" onClick={() => openMeals(date,7)}>Mở lịch{days.length === 7 && " · 7 ngày đã lưu"} →</button>
+          </div>
+          <div className="week-strip" role="group" aria-label="Ngày trong tuần">
+            {week.map((d,i) => {
+              const saved = days.some(entry => entry.date === d);
+              return <button key={d} aria-pressed={date === d} aria-label={fullDate(d) + (saved ? " · Có thực đơn" : "")}
+                onClick={() => setSelected(d)}>
+                {["T2","T3","T4","T5","T6","T7","CN"][i]}<b>{Number(d.slice(-2))}</b><i data-saved={saved}/>
+              </button>;
+            })}
+          </div>
+          {current?.error != null && <><Notice error={current.error}/><button className="text-button" onClick={() => { setCalendar(undefined); setAttempt(attempt+1); }}>Tải lại lịch</button></>}
+          <div className="dish-grid" key={date}>
+            {slots.map(slot => {
+              const meal = day?.meals.find(m => m.slot === slot);
+              return <button key={slot} onClick={() => openMeals(date,1)}>
+                <span className="dish-frame" aria-hidden="true"><span/></span>
+                <span className="slot-name"><Icon name={mealIcons[slot]}/>{mealLabels[slot]}</span>
+                {meal?.items.map(item => <strong key={item.recipeId}>{item.recipeName}</strong>)}
+              </button>;
+            })}
+          </div>
+          <div role="status">{!current ? "Đang tải thực đơn…" : !day && !current.error ? "Chưa có thực đơn cho ngày này." : null}</div>
+          {(day || target != null) && <div className="energy">
+            <span><Icon name="local_fire_department"/><b>{day ? number.format(day.totalKcal) : "—"} kcal</b> dự kiến</span>
+            {target != null && <span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="var(--green)" strokeWidth="2" aria-hidden="true">
+              <circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="4"/><path d="M11 13 22 2m-4 0v4h4"/>
+            </svg>Mục tiêu <b>{number.format(target)} kcal</b></span>}
+          </div>}
+          <p className="muted">Ảnh minh họa. Gợi ý mang tính tham khảo và không kiểm tra dị ứng, thực phẩm loại trừ hoặc ngân sách.</p>
+        </section>
+        {view && <MetricTracker key={today} today={today} view={view} onSave={onSave}/>}
       </div>
-      <form className="overview-question" onSubmit={event => { event.preventDefault(); openChat(question.trim()); }}>
-        <Icon name="chat_bubble" />
-        <input aria-label="Hỏi NutriPlan AI" placeholder="Hỏi NutriPlan AI để tra cứu dinh dưỡng..."
-          value={question} onChange={event => setQuestion(event.target.value)} />
-        <button type="submit" className="text-button">Mở Chatbot <span aria-hidden="true">→</span></button>
-      </form>
-      <div className="overview-actions">
-        <button className="primary" onClick={metrics ? () => openMeals() : edit}><Icon name="auto_awesome" /> Tạo thực đơn với AI</button>
-        <button className="secondary" onClick={() => openChat("Gợi ý bữa sáng giàu protein")}><Icon name="fitness_center" /> Gợi ý bữa sáng giàu protein</button>
-        <button className="secondary" onClick={() => openChat("Tra cứu dinh dưỡng của yến mạch")}><Icon name="eco" /> Tra cứu dinh dưỡng của yến mạch</button>
-      </div>
-    </section>
-    <section className="panel overview-meals">
-      <div className="panel-heading">
-        <h2><Icon name="calendar_today" /> {day ? <>Thực đơn ngày <time dateTime={day.date}>{day.date.split("-").reverse().join("/")}</time></> : "Thực đơn"}</h2>
-        <button className="text-button" onClick={() => openMeals(day?.date, days.length > 1 ? 7 : 1)}>{days.length > 1 ? `Mở lịch · ${days.length} ngày đã lưu` : "Xem thực đơn chi tiết"} →</button>
-      </div>
-      {loading && <p role="status">Đang tải gợi ý đã lưu…</p>}
-      <Notice error={planError} />
-      {day && <>
-        <dl className="meal-totals">
-          <div><dt>Tổng ước tính</dt><dd>{number.format(day.totalKcal)} kcal</dd></div>
-          {day.targetKcal !== null && <div><dt>Kcal mục tiêu</dt><dd>{number.format(day.targetKcal)} kcal</dd></div>}
-        </dl>
-        <div className="overview-meal-grid">
-          {day.meals.map(meal => <section key={meal.slot} className="overview-meal">
-            <div className="overview-meal-heading"><h3><Icon name={mealIcons[meal.slot]} /> {mealLabels[meal.slot]}</h3>
-              <span>{number.format(meal.items.reduce((total, item) => total + item.kcal, 0))} kcal</span></div>
-            <ul>{meal.items.map(item => <li key={item.recipeId}>
-              <strong>{item.recipeName}</strong>
-              <span>{number.format(item.servings)} khẩu phần · {number.format(item.kcal)} kcal</span>
-            </li>)}</ul>
-          </section>)}
-        </div>
-      </>}
-      {!loading && !plan && !planError && <p className="muted">
-        {metrics ? "Bạn chưa có gợi ý đã lưu." : "Hãy lưu hồ sơ có chỉ số ước tính để nhận gợi ý."}
-      </p>}
-      {!loading && !plan && !planError && <div className="overview-meal-grid meal-empty-grid">
-        {(Object.keys(mealLabels) as (keyof typeof mealLabels)[]).map(slot => <section key={slot} className="overview-meal">
-          <h3><Icon name={mealIcons[slot]} /> {mealLabels[slot]}</h3>
-        </section>)}
-      </div>}
-      <p className="muted">Gợi ý mang tính tham khảo và không kiểm tra dị ứng, thực phẩm loại trừ hoặc ngân sách.</p>
-    </section>
-    <div className="overview-bottom">
-      <section className="panel" id="metrics" tabIndex={-1}>
+      <div className="dashboard-column">
+        <Checklist key={today}/>
+        <section className="panel quick-search">
+          <h2><Icon name="search"/>Tra cứu thực phẩm</h2>
+          <form onSubmit={e => { e.preventDefault(); openCatalog(String(new FormData(e.currentTarget).get("food")).trim()); }}>
+            <input name="food" aria-label="Tìm thực phẩm" placeholder="Tìm yến mạch, trứng, đậu phụ…"/>
+            <button aria-label="Tra cứu chi tiết"><Icon name="search"/></button>
+          </form>
+        </section>
+        <section className="panel" id="metrics" tabIndex={-1}>
         <div className="panel-heading">
           <h2><Icon name="monitoring" /> Chỉ số cơ bản</h2>
           <button className="text-button" onClick={view ? openMetrics : edit}>{view ? "Xem chỉ số" : "Tạo hồ sơ"}</button>
@@ -99,13 +134,14 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
             : "Lưu hồ sơ để nhận chỉ số ước tính."}
         </p>}
       </section>
-      <section className="panel">
-        <div className="panel-heading">
-          <h2><Icon name="search" /> Tra cứu nhanh</h2>
-          <button className="text-button" onClick={openCatalog}>Tra cứu chi tiết →</button>
-        </div>
-        <p className="muted">Xem năng lượng, chất đạm, chất béo và carbohydrate trong 100 g phần ăn được.</p>
-      </section>
+        <button className="create-meal" onClick={metrics ? () => openMeals(date,1) : edit}>
+          <Icon name="auto_awesome"/>{metrics ? "Tạo thực đơn với AI" : "Cập nhật hồ sơ"}<Icon name="arrow_forward"/>
+        </button>
+        <form className="quick-chat" onSubmit={e => { e.preventDefault(); openChat(String(new FormData(e.currentTarget).get("question")).trim()); }}>
+          <input name="question" aria-label="Hỏi NutriPlan AI" placeholder="Hỏi NutriPlan AI…"/>
+          <button aria-label="Mở Chatbot" title="Mở Chatbot"/>
+        </form>
+      </div>
     </div>
-  </div>;
+  </>;
 }

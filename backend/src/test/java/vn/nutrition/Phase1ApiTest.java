@@ -25,8 +25,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(properties = {
-    "spring.datasource.url=jdbc:postgresql://localhost:${TEST_DB_PORT:5433}/nutrition?currentSchema=phase1_test",
-    "spring.flyway.schemas=phase1_test", "app.demo-enabled=false"
+    "spring.datasource.url=jdbc:postgresql://localhost:${TEST_DB_PORT:5433}/nutrition?currentSchema=phase1_dashboard_test",
+    "spring.flyway.schemas=phase1_dashboard_test", "app.demo-enabled=false"
 })
 @AutoConfigureMockMvc
 class Phase1ApiTest {
@@ -36,7 +36,7 @@ class Phase1ApiTest {
     private final Map<String,String> sessionContexts=new HashMap<>();
 
     @BeforeEach void clean() {
-        // Only the isolated phase1_test schema is cleared; never the application schema.
+        // Only the isolated phase1_dashboard_test schema is cleared; never the application schema.
         db.execute("TRUNCATE TABLE users CASCADE");
     }
 
@@ -137,6 +137,25 @@ class Phase1ApiTest {
         assertThat(db.queryForObject("SELECT weight_kg FROM nutrition_profiles WHERE version=1",Double.class)).isEqualTo(70);
         assertThat(db.queryForObject("SELECT count(*) FROM calculation_snapshots",Integer.class)).isEqualTo(2);
         mvc.perform(get("/api/v1/me/profile").cookie(a)).andExpect(jsonPath("version").value(2)).andExpect(jsonPath("profile.weightKg").value(75));
+        var today=java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+        String history="/api/v1/me/metric-history";
+        mvc.perform(get(history).cookie(a)).andExpect(jsonPath("points").isEmpty());
+        for (int weight : new int[]{73,74}) {
+            mvc.perform(put(history).cookie(a).header("X-Session-Context",sessionContexts.get(a.getValue())).with(csrf())
+                .contentType("application/json").content(json.writeValueAsString(Map.of("date",today,
+                    "metric","WEIGHT","amount",weight,"profileVersion",weight-71))))
+                .andExpect(status().isOk()).andExpect(jsonPath("profile.weightKg").value(weight));
+        }
+        mvc.perform(get(history).cookie(a)).andExpect(jsonPath("points.length()").value(1))
+            .andExpect(jsonPath("points[0].amount").value(74));
+        mvc.perform(get(history).cookie(b)).andExpect(jsonPath("points").isEmpty());
+        String path="/api/v1/me/checklist";
+        mvc.perform(put(path).cookie(a).header("X-Session-Context",sessionContexts.get(a.getValue())).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(Map.of("date",today,
+                "items",java.util.List.of(Map.of("label","Test","done",true))))))
+            .andExpect(status().isOk()).andExpect(jsonPath("streak").value(1));
+        mvc.perform(get(path).cookie(a)).andExpect(jsonPath("items[0].done").value(true));
+        mvc.perform(get(path).cookie(b)).andExpect(jsonPath("streak").value(0));
     }
     @Test void US04_TC04_metrics_match_hand_calculation_and_rule_version() throws Exception {
         register("a@example.com"); Cookie a=login("a@example.com","SecurePassword1!"); save(a,profile(),200);

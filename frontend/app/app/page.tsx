@@ -7,6 +7,7 @@ import { Dashboard } from "../dashboard";
 import { MealPlanScreen, type Range } from "../meal-calendar";
 import { Catalog } from "../catalog";
 import { RagDocumentsScreen } from "../rag-documents";
+import "../dashboard.css";
 
 const navigation = [
   ["dashboard", "home", "Tổng quan"], ["catalog", "search", "Tra cứu"], ["chat", "smart_toy", "Chatbot"],
@@ -17,7 +18,7 @@ type AccountSection = typeof accountSections[number][0];
 type Screen = typeof navigation[number][0] | AccountSection;
 
 const headings: Record<Screen, [string, string]> = {
-  dashboard: ["Chào mừng trở lại với NutriPlan!", "Lên kế hoạch dinh dưỡng cá nhân hóa cùng AI, phù hợp với mục tiêu và lối sống của bạn."],
+  dashboard: ["Tổng quan", "Kế hoạch dinh dưỡng của bạn"],
   catalog: ["Tra cứu dinh dưỡng", "Tìm thực phẩm và xem thành phần dinh dưỡng."],
   chat: ["Trợ lý dinh dưỡng NutriPlan AI", "Hỏi đáp thành phần món ăn, tính khẩu phần và xem tài liệu tham khảo."],
   meals: ["Thực đơn", "Xem và tạo gợi ý bữa ăn theo ngày."],
@@ -88,6 +89,7 @@ export default function Page() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mealRange, setMealRange] = useState<Range>();
   const [chatDraft, setChatDraft] = useState("");
+  const [search, setSearch] = useState("");
   const [error, setError] = useState<unknown>(null);
   const [notice, setNotice] = useState("");
   useEffect(() => {
@@ -128,6 +130,7 @@ export default function Page() {
     catch (e) { if (e instanceof ApiError && e.status === 401) signedOut("Phiên đã hết hạn. Vui lòng đăng nhập lại."); else setError(e); }
   }
   function navigate(next: Screen, range?: Range) {
+    setSearch("");
     if (next === "chat") setChatDraft("");
     if (next === "meals") setMealRange(range);
     setScreen(next);
@@ -144,7 +147,7 @@ export default function Page() {
   if (!account) return <AuthForm onLogin={login} notice={notice} loadError={error} />;
 
   const [title, description] = headings[screen];
-  return <div className="app-layout">
+  return <div className={screen === "dashboard" ? "app-layout home-screen" : "app-layout"}>
     <a className="skip-link" href="#content">Đến nội dung chính</a>
     <aside className="sidebar" onKeyDown={event => {
       if (event.key === "Escape" && menuOpen) {
@@ -168,19 +171,21 @@ export default function Page() {
     </aside>
     <div className="main-layout">
       <main id="content" className="content">
-        <header className="page-heading">
+        {screen !== "dashboard" && <header className="page-heading">
           <div><h1>{title}</h1><p className="muted">{description}</p></div>
           <AccountMenu name={account.displayName} screen={screen} onSelect={navigate} />
-        </header>
+        </header>}
         <Notice error={error} />{notice && <div className="notice" role="status">{notice}</div>}
         {(screen === "profile" || screen === "account") && <nav className="account-sections" aria-label="Các mục tài khoản">
           {accountSections.map(([id, icon, label]) => <button key={id} type="button" className="nav-item"
             aria-current={screen === id ? "page" : undefined} onClick={() => navigate(id)}><Icon name={icon} />{label}</button>)}
         </nav>}
-        {screen === "dashboard" && <Dashboard view={profile} edit={() => navigate("profile")}
+        {screen === "dashboard" && <Dashboard view={profile} edit={() => navigate("profile")} onSave={saveProfile}
+          header={<div><h1>{title}</h1><p>{description}</p></div>}
+          account={<AccountMenu name={account.displayName} screen={screen} onSelect={navigate} />}
           openMeals={(date, dayCount = 1) => navigate("meals", date ? { startDate: date, dayCount } : undefined)} openChat={openChat}
-          openCatalog={() => navigate("catalog")} openMetrics={() => navigate("metrics")} />}
-        {screen === "catalog" && <Catalog />}
+          openCatalog={query => { navigate("catalog"); setSearch(query); }} openMetrics={() => navigate("metrics")} />}
+        {screen === "catalog" && <Catalog initialQuery={search} />}
         {screen === "metrics" &&
           <div className="metrics-layout">
             <ProfileForm key={profile?.version || 0} current={profile} account={account} calculator

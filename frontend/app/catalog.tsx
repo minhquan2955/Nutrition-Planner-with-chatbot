@@ -24,11 +24,11 @@ const nutrients = [
   { key: "carbohydratePer100g", label: "Carbohydrate", unit: "g" },
 ] as const;
 
-export function Catalog() {
+export function Catalog({ initialQuery = "" }: { initialQuery?: string }) {
   const [foods, setFoods] = useState<Food[]>();
   const [error, setError] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [selectedId, setSelectedId] = useState("");
   const search = searchKey(query);
   const matches = foods?.filter(food => searchKey(food.name).includes(search)) ?? [];

@@ -1,0 +1,148 @@
+.home-screen {
+  --sidebar-width:clamp(190px,14.5vw,238px);
+  --green:#006737; --ink:#092c20; --line:#dce3de; --mint:#dff4db;
+  --lift:0 5px 16px #173d2410;
+  color:var(--ink); background:#fafaf7; font-family:var(--heading);
+  font-size:clamp(14px,1.08vw,17px);
+}
+.home-screen .main-layout { background:none }
+.home-screen .sidebar { background:#fdfdfb }
+.home-screen .sidebar .brand { font-size:clamp(20px,1.6vw,26px) }
+.home-screen .nav-item { font-size:1.06em; font-weight:550; gap:15px; min-height:50px }
+.home-screen .nav-item.active { font-weight:750 }
+.home-screen .content { max-width:1410px; padding:20px clamp(14px,1.8vw,32px) }
+.home-screen .page-heading { align-items:center; gap:18px; margin-bottom:24px }
+.home-screen .page-heading h1 { font-size:clamp(26px,2.65vw,42px); font-weight:800 }
+.home-screen .page-heading p { font-size:1.16em }
+.home-screen .account { padding:0 }
+.home-screen .account strong,.home-screen .account>.stitch-icon { display:none }
+.home-screen .avatar { width:46px; height:46px; font-size:1.2em }
+.date-control {
+  margin-left:auto; position:relative; display:flex; gap:12px; align-items:center;
+  background:white; padding:10px 16px; border:1px solid var(--line); border-radius:16px; font-weight:650;
+}
+.home-screen .date-control input { position:absolute; inset:0; opacity:0; cursor:pointer; height:100%; padding:0 }
+.date-control input::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; cursor:pointer }
+.date-control:focus-within { outline:3px solid var(--green) }
+.date-control .stitch-icon:nth-child(2) { rotate:90deg }
+.overview,.dashboard-column { display:grid; align-items:start; gap:clamp(12px,1.15vw,20px); min-width:0 }
+.overview { grid-template-columns:minmax(0,3fr) minmax(345px,2fr) }
+.dashboard-column { grid-template-columns:minmax(0,1fr) }
+.overview .panel { padding:clamp(12px,1.25vw,20px); min-width:0 }
+.overview .panel-heading,.track-choice,.task-actions,.overview-metrics>div { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:6px }
+.overview h2,.overview dt,.slot-name,.energy span,.daily-list strong,.reminder,.create-meal {
+  display:flex; align-items:center; gap:10px
+}
+.overview h2 { font-size:1.24em; font-weight:800; letter-spacing:-.028em }
+.overview-meals h2,.tracker h2 { font-size:1.4em }
+.home-screen .stitch-icon { font-size:23px; color:var(--green) }
+.overview h2 .stitch-icon { background:#e9f9e5; padding:7px; width:39px; height:39px; border-radius:11px; font-size:25px }
+.overview .text-button { min-height:44px; font-size:.94em }
+.overview .muted,.tracker small { font-size:.82em; color:#526058 }
+.week-strip,.dish-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:clamp(4px,.75vw,12px); margin:18px 0 }
+.week-strip button { display:grid; justify-items:center; border:1px solid var(--line); border-radius:14px; padding:7px 0; font-weight:550 }
+.week-strip b { font-size:1.2em; font-weight:800 }
+.week-strip i { width:7px; height:7px; border-radius:50%; margin-top:4px }
+.week-strip i[data-saved=true] { background:var(--green) }
+.week-strip button[aria-pressed=true] { background:var(--green); color:white }
+.week-strip [aria-pressed=true] i[data-saved=true] { background:white }
+.dish-grid { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start }
+.dish-grid button { display:grid; text-align:left; gap:6px; overflow-wrap:anywhere; font-weight:700 }
+.dish-frame { aspect-ratio:220/172; background:#eef5e8; border-radius:18px; overflow:hidden; width:100% }
+.dish-frame span { display:block; height:100%; background:url(/dashboard.png) 21% 36.9% / 698.18% auto no-repeat }
+.dish-grid button:nth-child(2) .dish-frame span { background-position-x:39.2% }
+.dish-grid button:nth-child(3) .dish-frame span { background-position-x:57.4% }
+.slot-name { width:fit-content; background:#ebfae6; border-radius:8px; padding:3px 8px; font-size:.87em; font-weight:600; gap:6px }
+.dish-grid strong { font-size:1.08em }
+.energy { display:flex; flex-wrap:wrap; justify-content:space-evenly; gap:10px; padding:14px 0 10px; border-top:1px solid var(--line); margin-top:12px }
+.energy span { flex-wrap:wrap; gap:6px }
+.energy b { font-size:1.17em; font-weight:800 }
+.overview .daily-list { background:linear-gradient(120deg,#f4fbee,#ebf8e8) }
+.daily-list .panel-heading strong { color:#9c3e04; background:#ffe6ab; font-size:.87em; padding:6px 10px; border-radius:16px; gap:3px }
+.daily-list strong .stitch-icon { color:#d74e00; font-variation-settings:"FILL" 1 }
+.daily-list label { display:flex; align-items:center; gap:14px; padding:9px 12px; min-height:44px; margin-top:8px; border-radius:12px; background:#ffffffdb; box-shadow:0 2px 9px #213b1e0a; cursor:pointer; font-weight:650; overflow-wrap:anywhere }
+.daily-list input[type=checkbox] { width:22px; height:22px; accent-color:#468714; cursor:pointer }
+.daily-list form,.quick-chat,.track-choice { display:flex; gap:10px; align-items:center; margin-top:10px }
+.task-actions { margin-top:10px; border-top:1px solid var(--line) }
+.task-actions b { margin-left:auto }
+.daily-list p { text-align:center }
+.quick-search form { position:relative; margin-top:10px }
+.quick-search form input { background:#f6f8f5; padding-right:48px }
+.quick-search button { position:absolute; right:0; top:0; height:100%; width:46px }
+.overview-metrics>div { min-height:46px; padding:5px 0; font-weight:550 }
+.overview-metrics>div+div { border-top:1px solid var(--line) }
+.overview-metrics dd,.track-choice strong { background:#e9f8e4; border-radius:12px; color:var(--green); font-size:1.1em; font-weight:800; padding:5px 12px; margin-left:auto }
+.overview-metrics dd { min-width:42%; text-align:right }
+.overview-metrics small { color:var(--ink); font-size:.82em; font-weight:500 }
+.create-meal { padding:17px 20px; border-radius:18px; background:var(--mint); font-weight:800; font-size:1.12em }
+.create-meal span:last-child { margin-left:auto }
+.quick-chat { margin:0 }
+.quick-chat button { flex:none; width:78px; height:78px; border-radius:50%; background:var(--green) url(/dashboard.png) 97.5% 97.45% / 1449% auto; box-shadow:var(--lift) }
+.overview input,.overview fieldset { min-width:0 }
+.tracker select { width:auto; max-width:100%; padding:8px; font-weight:600; min-height:44px }
+.tracker fieldset { display:grid; grid-template-columns:minmax(150px,1fr) minmax(90px,1fr) auto; gap:8px }
+.tracker small { display:block; margin-top:6px }
+.track-empty { margin:16px 0; padding:16px; border-radius:12px; background:#f7faf6; text-align:center; color:var(--muted) }
+.reminder { padding:8px 0; color:var(--green); font-weight:600; font-size:.9em }
+.reminder button { margin-left:auto; min-height:44px; text-decoration:underline; white-space:nowrap }
+.reminder[data-due=true] { background:#fff4d8; color:#834509; padding:10px; margin-top:12px; border-radius:12px }
+.amount-input { display:flex; min-width:0; align-items:center; border:1px solid var(--line); border-radius:12px; padding-right:8px; color:var(--muted); font-size:14px }
+.amount-input:focus-within { outline:2px solid var(--forest) }
+.tracker .amount-input input { padding-inline:8px; border:none; outline:none; appearance:textfield }
+.amount-input input::-webkit-inner-spin-button { appearance:none }
+.trend { display:flex; height:130px; margin:24px 18px 34px 0; font-size:12px }
+.trend-scale { display:flex; flex-direction:column; justify-content:space-between; text-align:right; margin:-8px 12px -8px 0 }
+.trend-plot { flex:1; position:relative; background:linear-gradient(#dfe8de 1px,transparent 1px) 0 0/100% 50%; border-bottom:1px solid #c3cec1 }
+.trend svg { width:100%; height:100%; overflow:visible }
+.trend-plot button { position:absolute; transform:translate(-50%,-50%); width:clamp(8px,3.6%,30px); height:32px; display:grid; place-items:center }
+.trend-plot button::after { content:""; width:10px; height:10px; background:#329013; border-radius:50% }
+.trend-dates { position:relative; margin-top:6px }
+.trend-dates span { position:absolute; transform:translateX(-50%) }
+
+@keyframes arrive { from { opacity:0; transform:translateY(18px) } }
+@keyframes checkIn { 0% {transform:scale(.75)} 55% {transform:scale(1.28)} }
+@keyframes traceTrend { from { clip-path:inset(-5% 100% -5% -5%) } to { clip-path:inset(-5%) } }
+@media (prefers-reduced-motion:no-preference) {
+  .home-screen .page-heading,.dashboard-column>*,.dish-grid button,.daily-list label { animation:arrive .46s cubic-bezier(.2,.75,.22,1) backwards }
+  .dashboard-column>:nth-child(2),.dish-grid button:nth-child(2) { animation-delay:90ms }
+  .dashboard-column>:nth-child(n+3),.dish-grid button:nth-child(3) { animation-delay:170ms }
+  .trend-plot { animation:traceTrend .75s ease-out }
+  .daily-list input:checked,.week-strip button[aria-pressed=true] b { animation:checkIn .34s ease-out }
+  .home-screen button,.dish-frame span,.daily-list label { transition:transform .22s,translate .2s,scale .15s,background-color .22s,box-shadow .22s }
+  .home-screen button:hover,.daily-list label:hover { translate:0 -2px }
+  .home-screen button:active { scale:.97 }
+  .dish-grid button:hover .dish-frame span { transform:scale(1.04) }
+  .home-screen .trend-plot button:hover { translate:none; scale:1.15 }
+}
+@media(max-width:1120px) {
+  .overview { grid-template-columns:minmax(0,1fr) }
+  .dashboard-column:nth-child(2) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .daily-list { grid-row:span 2 }
+}
+@media(max-width:940px) {
+  .dashboard-column:nth-child(2) { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:620px) {
+  .home-screen .page-heading { flex-wrap:wrap; gap:10px; margin-bottom:14px }
+  .home-screen .page-heading p { font-size:14px }
+  .home-screen .account-menu { margin-left:auto }
+  .date-control { order:3; margin:0; width:100%; justify-content:space-between }
+  .home-screen .content { padding-top:14px }
+  .overview h2 { font-size:1.12em; gap:6px }
+  .overview h2 .stitch-icon { font-size:20px; width:30px; height:30px; padding:5px }
+  .week-strip { margin:12px 0; font-size:13px }
+  .week-strip button { border-radius:10px }
+  .dish-grid { gap:8px; margin:12px 0 }
+  .dish-frame { border-radius:10px }
+  .slot-name { padding:3px; font-size:12px; gap:2px }
+  .slot-name .stitch-icon { display:none }
+  .dish-grid strong { font-size:13px }
+  .energy { justify-content:flex-start; font-size:13px }
+  .tracker fieldset { grid-template-columns:minmax(140px,1.4fr) minmax(86px,1fr) }
+  .tracker fieldset button { grid-column:1/-1 }
+  .track-choice strong { font-size:14px }
+  .tracker select { font-size:14px }
+  .overview input:not([type=checkbox]) { font-size:16px; padding-inline:8px }
+  .overview .quick-search input { padding-right:44px }
+  .quick-chat button { width:60px; height:60px }
+}

@@ -302,42 +302,7 @@ textarea { resize:vertical }
 .chat-messages:focus-visible,.rag-transcriptions summary:focus-visible { outline:3px solid var(--forest); outline-offset:4px }
 .skip-link { position:fixed; top:-100px; left:10px; padding:12px; background:white; z-index:10 }
 .skip-link:focus { top:10px }
-.overview { display:grid; gap:20px; }
-.overview .panel { min-width:0; }
-.overview h2 .stitch-icon,.overview-metrics .stitch-icon,.overview-question .stitch-icon { color:var(--green); }
-.overview .panel-heading { flex-wrap:wrap; gap:8px; }
-.overview .text-button { min-height:44px; }
-.overview-ai {
-  display:grid; gap:16px;
-  background:radial-gradient(ellipse 90% 120% at 105% 105%,var(--mint) 0 62%,transparent 63%),var(--surface);
-}
-.overview-ai-heading { display:flex; align-items:center; gap:16px; min-width:0; }
-.overview-ai-heading h2 { font-size:20px; }
-.overview-ai-heading p { margin-top:4px; color:var(--muted); }
-.assistant-portrait,.assistant-avatar { background:var(--mint) url("/stitch/assistant.png") center / cover no-repeat; }
-.assistant-portrait { flex:0 0 82px; height:82px; border-radius:16px; }
-.overview-question {
-  display:flex; align-items:center; gap:8px; padding:0 12px;
-  border:1px solid var(--line); border-radius:var(--radius); background:var(--surface);
-}
-.overview-question input { min-width:0; flex:1; padding:10px 4px; border:0; background:transparent; }
-.overview-question button { flex-shrink:0; }
-.overview-actions { display:flex; flex-wrap:wrap; gap:8px; }
-.overview-actions button { min-height:40px; gap:8px; padding:8px 12px; }
-.overview-actions .secondary { background:var(--surface); }
-.overview-actions .secondary:hover { background:var(--pale); }
-.overview-meal-grid,.overview-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-.overview-meal,.overview-metrics>div {
-  min-width:0; padding:12px; border:1px solid var(--line); border-radius:var(--radius);
-  overflow-wrap:anywhere; background:var(--surface);
-}
-.overview-meal h3,.overview-metrics dt { font-size:13px; font-weight:650; margin-bottom:4px; }
-.overview-meal li+li { margin-top:8px; }
-.overview-meal li span { display:block; font-size:13px; color:var(--muted); }
-.overview-metrics dd { font-size:20px; font-weight:700; }
-.overview-metrics dd small { font-weight:400; white-space:nowrap; }
-.overview-bottom { display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:20px; }
-.overview-meals>p { margin-block-start:12px; }
+.assistant-avatar { background:var(--mint) url(/stitch/assistant.png) center / cover no-repeat; }
 @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; transition:none!important } }
 .stitch-icon {
   display:inline-block; font:normal 20px/1 "Material Symbols Outlined";
@@ -349,9 +314,8 @@ textarea { resize:vertical }
   background:var(--pale); color:var(--green); border-radius:var(--radius);
 }
 
-.overview-metrics dd,.meal-totals dd { font-variant-numeric:tabular-nums; font-family:var(--mono); }
-.overview-metrics>div { background:var(--surface); }
-.nav-item,.chat-message,.chat-source,.rag-item,.overview-question { border-radius:var(--radius); }
+.meal-totals dd { font-variant-numeric:tabular-nums; font-family:var(--mono); }
+.nav-item,.chat-message,.chat-source,.rag-item { border-radius:var(--radius); }
 .chat-user,.notice,.pill,.helper-note { background:var(--pale); }
 .notice.error { background:#ffdad5; border-color:#ebada9; color:#930009; }
 .notice.warning { background:#fff1d6; border-color:#eed6a5; color:#6d4400; }
@@ -479,11 +443,6 @@ textarea { resize:vertical }
 .calendar-comparison-menu .meal-group { background:var(--surface); }
 .calendar-comparison-footer { display:grid; justify-items:end; gap:8px; border-top:1px solid var(--line); padding:10px 20px; }
 .calendar-comparison-footer .notice { justify-self:stretch; }
-.overview-meal-heading,.overview-meal-heading h3 { display:flex; align-items:center; gap:8px; }
-.overview-meal-heading { justify-content:space-between; flex-wrap:wrap; padding-bottom:8px; }
-.overview-meal-heading h3 { margin:0; }
-.overview-meal-heading>.stitch-icon,.overview-meal-heading h3>.stitch-icon { color:var(--green); }
-.overview-meal-heading>span { font-size:12px; font-weight:650; color:var(--green); }
 .manual-editor,.manual-editor form { display:grid; gap:16px; }
 .manual-editor .notice { margin:0; }
 .manual-meals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:12px; }
@@ -559,7 +518,7 @@ textarea { resize:vertical }
 .food-placeholder .stitch-icon { font-size:32px; }
 
 @media (max-width:1100px) {
-  .overview-bottom,.catalog-layout,.metrics-layout { grid-template-columns:1fr; }
+  .catalog-layout,.metrics-layout { grid-template-columns:1fr; }
   .catalog-results { max-height:15rem; }
   .profile-layout { grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:16px; }
   .profile-current dl { grid-template-columns:1fr; }
@@ -622,12 +581,7 @@ textarea { resize:vertical }
   .calendar-comparison-menu .meal-group { padding:7px; }
   .calendar-comparison-menu .calendar-meal-icon { display:none; }
   .page-heading h1 { font-size:21px; }
-  .overview-meal-grid,.overview-metrics,.profile-summary,.catalog-results,.form-grid { grid-template-columns:1fr; }
-  .overview-metrics>div { display:flex; justify-content:space-between; align-items:center; gap:10px; }
-  .overview-metrics dt { margin:0; }
-  .overview-question { padding-inline:8px; gap:4px; }
-  .overview-question>span { display:none; }
-  .assistant-portrait { flex-basis:62px; height:62px; }
+  .profile-summary,.catalog-results,.form-grid { grid-template-columns:1fr; }
   .analysis-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .meal-detail-grid .meal-group { grid-template-columns:minmax(60px,1fr) minmax(0,2fr); }
   .form-actions .primary,.form-actions .secondary { width:100%; }

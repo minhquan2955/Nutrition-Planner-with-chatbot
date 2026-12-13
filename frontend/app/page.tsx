@@ -1,28 +1,57 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FeatureGrid } from "./feature-grid";
+import { LandingFooter, LandingHeader } from "./landing-chrome";
 import { LandingMotion } from "./landing-motion";
+import { LandingSections } from "./landing-sections";
 import styles from "./landing.module.css";
 
+const title = "NutriPlan · Dinh dưỡng theo cách của bạn";
+const description = "Công cụ dinh dưỡng tiếng Việt giúp bạn lập hồ sơ, lên thực đơn theo mục tiêu và tra cứu thông tin từ tài liệu PDF.";
+
 export const metadata: Metadata = {
-  title: "NutriPlan · Dinh dưỡng theo cách của bạn",
-  description: "Xem chỉ số dinh dưỡng ước tính, lên thực đơn theo mức năng lượng mục tiêu và hỏi trợ lý AI có dẫn nguồn PDF.",
+  title,
+  description,
+  openGraph: { title, description, siteName: "NutriPlan", locale: "vi_VN", type: "website" },
+  twitter: { card: "summary", title, description },
 };
 
 const features = [
   {
+    id: "chi-so-dinh-duong",
+    tag: "Chỉ số dinh dưỡng",
     title: "Chỉ số dinh dưỡng",
     description: "Lập hồ sơ để xem BMI, TDEE và mức năng lượng mục tiêu ước tính.",
     icon: "M3 3v18h18M8 16v-3m5 3V8m5 8V5",
+    preview: <div className={styles.metricPreview}>
+      {["BMI", "TDEE", "Kcal mục tiêu"].map(label => <div className={styles.metricRow} key={label}>
+        <span>{label}</span><span className={styles.metricTrack}><i /></span>
+      </div>)}
+    </div>,
   },
   {
+    id: "thuc-don",
+    tag: "Thực đơn một ngày",
     title: "Thực đơn một ngày",
     description: "Nhận gợi ý món ăn và khẩu phần dựa trên mức năng lượng mục tiêu của bạn.",
     icon: "M4 3v6a3 3 0 0 0 6 0V3M7 3v18m13 0V3c-3 2-5 5-5 9h5",
+    preview: <div className={styles.mealPreview}>
+      <div><span>Sáng</span><strong>Cháo yến mạch</strong></div>
+      <div><span>Trưa</span><strong>Cơm gà áp chảo</strong></div>
+      <div><span>Tối</span><strong>Canh đậu phụ</strong></div>
+    </div>,
   },
   {
+    id: "chatbot-pdf",
+    tag: "Chatbot PDF",
     title: "Chatbot có dẫn nguồn",
     description: "Hỏi về dinh dưỡng và mở đúng trang PDF được trích dẫn trong câu trả lời.",
     icon: "M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.5-4.5a8.5 8.5 0 1 1 15.5-4ZM9 10h7m-7 4h5",
+    preview: <div className={styles.chatPreview}>
+      <span className={styles.chatQuestion}>Yến mạch có chất xơ không?</span>
+      <span className={styles.chatAnswer}>Có, yến mạch chứa chất xơ.</span>
+      <span className={styles.chatSource}><b>PDF</b> Trang trích dẫn <span>↗</span></span>
+    </div>,
   },
 ] as const;
 
@@ -30,22 +59,10 @@ export default function LandingPage() {
   return <div className={styles.page}>
     <a className={styles.skip} href="#landing-content">Đến nội dung chính</a>
     <main className={styles.main} id="landing-content" tabIndex={-1}>
-      <section className={styles.frame} aria-labelledby="landing-title" data-enter>
+      <section className={styles.frame} id="trang-chu" aria-labelledby="landing-title" tabIndex={-1} data-enter>
         <div className={styles.scrim} aria-hidden="true" />
 
-        <header className={styles.header}>
-          <div className={`${styles.brand} ${styles.enter}`}>
-            <svg width="42" height="42" viewBox="0 0 42 42" fill="currentColor" aria-hidden="true">
-              <path d="M20 35C9 35 4 28 4 17c10 0 16 6 16 18Z" />
-              <path d="M22 35C22 17 27 7 38 6c0 17-6 28-16 29Z" />
-            </svg>
-            <span>NutriPlan</span>
-          </div>
-          <nav className={`${styles.nav} ${styles.enter}`} aria-label="Điều hướng trang chủ">
-            <a className={`${styles.cut} ${styles.glass} ${styles.featuresLink}`} href="#tinh-nang"><span>Tính năng</span></a>
-            <Link className={`${styles.cut} ${styles.light}`} href="/app"><span>Đăng nhập</span></Link>
-          </nav>
-        </header>
+        <LandingHeader />
 
         <div className={styles.hero}>
           <div className={styles.message}>
@@ -53,10 +70,14 @@ export default function LandingPage() {
             <h1 className={`${styles.title} ${styles.enter}`} id="landing-title">
               Dinh dưỡng <span>theo cách của bạn.</span>
             </h1>
+            <nav className={`${styles.tags} ${styles.enter}`} aria-label="Đi nhanh đến tính năng">
+              {features.map(feature =>
+                <a className={`${styles.cut} ${styles.glass}`} key={feature.id} href={`#${feature.id}`}>{feature.tag}</a>
+              )}
+            </nav>
           </div>
 
           <div className={styles.bottom}>
-            <p className={`${styles.summary} ${styles.enter}`}>Xem chỉ số ước tính, nhận gợi ý thực đơn một ngày và hỏi chatbot có dẫn nguồn PDF.</p>
             <div className={`${styles.action} ${styles.enter}`}>
               <Link href="/app" className={`${styles.cut} ${styles.light} ${styles.cta}`}>
                 <span>Bắt đầu với NutriPlan</span>
@@ -77,20 +98,27 @@ export default function LandingPage() {
         <LandingMotion />
       </section>
 
-      <section className={styles.featureSection} id="tinh-nang" aria-labelledby="features-title" tabIndex={-1}>
-        <h2 id="features-title">Tính năng NutriPlan</h2>
-        <ul className={styles.featureGrid}>
-          {features.map(feature => <li className={styles.featureCard} key={feature.title}>
-            <div className={styles.featureIcon} aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                <path d={feature.icon} />
-              </svg>
+      <section className={`${styles.glassPanel} ${styles.featureSection}`} id="tinh-nang" aria-labelledby="features-title" tabIndex={-1}>
+        <h2 id="features-title">Tính năng <span>NutriPlan</span></h2>
+        <FeatureGrid>
+          {features.map(feature => <li className={styles.featureCard} id={feature.id} key={feature.id} tabIndex={-1}>
+            <div className={styles.featureCopy}>
+              <div className={styles.featureIcon} aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d={feature.icon} />
+                </svg>
+              </div>
+              <h3>{feature.title}</h3>
+              <p>{feature.description}</p>
             </div>
-            <h3>{feature.title}</h3>
-            <p>{feature.description}</p>
+            <div className={styles.featurePreview} aria-hidden="true">
+              <div className={styles.previewContent}>{feature.preview}</div>
+            </div>
           </li>)}
-        </ul>
+        </FeatureGrid>
       </section>
+      <LandingSections />
     </main>
+    <LandingFooter />
   </div>;
 }

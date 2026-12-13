@@ -22,6 +22,18 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
     const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
     const response = (json: unknown, status = 200) => route.fulfill({ status, json });
     if (path === "/auth/me") return response({ id: "user", displayName: "Người dùng", role: "USER", sessionContext: "session" });
+    if (path === "/me/metric-history") return response({
+      selected: "WEIGHT",
+      points: [72,71.4,71.6,71].map((amount,index) => ({
+        metric: "WEIGHT", amount,
+        date: new Date(Date.parse(plan.date) - (3-index)*7*86400000).toISOString().slice(0,10),
+      })),
+    });
+    if (path === "/me/checklist") return response({
+      date: plan.date, streak: 4,
+      items: ["Uống 1 ly nước sau khi thức dậy","Ăn rau trong một bữa","Chuẩn bị thực đơn ngày mai"]
+        .map((label,index) => ({label, done:index < 2})),
+    });
     if (path === "/auth/csrf") return response({ headerName: "X-CSRF-TOKEN", token: "csrf" });
     if (path === "/me/profile") return response({
       id: "profile", version: 1, adult: true,
@@ -112,6 +124,11 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
   await page.reload();
   await expect(page.getByRole("heading", { name: /Thực đơn ngày/ })).toBeVisible();
   await expect(page.locator(".overview-meals").getByText("Phở bò đơn giản", { exact: true })).toHaveCount(3);
+  await expect(page.locator(".trend-plot button")).toHaveCount(4);
+  await expect(page.getByText("4 ngày liên tiếp")).toBeVisible();
+  await page.locator(".overview").evaluate(async element => {
+    await Promise.all(element.getAnimations({ subtree:true }).map(animation => animation.finished));
+  });
   for (const width of [360, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.locator("body").evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(width);
