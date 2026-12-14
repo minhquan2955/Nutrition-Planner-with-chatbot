@@ -56,7 +56,7 @@ const features = [
 ] as const;
 
 export default function LandingPage() {
-  return <div className={styles.page}>
+  return <div className={`${styles.theme} ${styles.page}`}>
     <a className={styles.skip} href="#landing-content">Đến nội dung chính</a>
     <main className={styles.main} id="landing-content" tabIndex={-1}>
       <section className={styles.frame} id="trang-chu" aria-labelledby="landing-title" tabIndex={-1} data-enter>

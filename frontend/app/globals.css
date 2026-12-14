@@ -51,76 +51,6 @@ textarea { resize:vertical }
 .notice ul { padding-left:18px; margin:8px 0 0 }
 .error { background:#fff1ed; border-color:#efd4ca; color:#913f34 }
 .warning { background:#fff5e7; border-color:#ecd7b6; color:#76582e }
-.auth-layout {
-  min-height:100dvh;
-  display:grid;
-  grid-template-columns:minmax(0,5fr) minmax(0,7fr);
-  background:var(--cream);
-}
-.auth-intro { position:relative; }
-.auth-layout:not(.auth-register) .auth-intro {
-  background:var(--mint) url("/auth-salad.png") 0% center / cover no-repeat;
-  clip-path:ellipse(100% 78% at 0 50%);
-  clip-path:shape(from 0 0, line to 87% 0, curve to 93% 70% with 100% 28% / 82% 46%, curve to 100% 100% with 96% 84% / 98% 94%, line to 0 100%, close);
-}
-.auth-register {
-  grid-template-columns:minmax(0,5fr) minmax(0,7fr);
-  align-items:center;
-  gap:32px;
-  padding:32px max(24px, calc((100% - 1120px) / 2));
-  background:var(--cream) url("/auth-salad.png") left bottom / cover no-repeat;
-}
-.auth-register .auth-intro {
-  align-self:start;
-  background:color-mix(in srgb, var(--cream) 94%, transparent);
-  border:1px solid var(--line);
-  border-radius:24px;
-  padding:24px;
-}
-.auth-intro-title { font:700 clamp(30px,4vw,40px)/1.2 var(--heading); color:var(--green); margin:20px 0 12px; }
-.auth-intro-copy p+p { max-width:36ch; color:var(--muted); font-size:16px; }
-.auth-area {
-  display:grid;
-  place-items:center;
-  padding:40px 24px;
-  background:radial-gradient(ellipse 80% 22% at 85% 110%,var(--mint) 96%,transparent 97%);
-}
-.auth-register .auth-area { justify-items:end; padding:0; background:none; }
-.auth-card {
-  width:min(100%,460px);
-  display:grid;
-  gap:20px;
-  padding:36px 40px;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:24px;
-  box-shadow:var(--lift);
-}
-.auth-card .brand { justify-content:center; }
-.auth-card h1 { text-align:center; font-size:32px; }
-.auth-register .auth-card { width:min(100%,500px); gap:14px; }
-.auth-register .auth-card .brand { display:none; }
-.auth-register .auth-card h1 { color:var(--green); font-size:24px; }
-.signup-description,.auth-switch { text-align:center; color:var(--muted); }
-.auth-card .field { margin-bottom:14px; }
-.auth-card .notice { margin-bottom:0; }
-.auth-layout:not(.auth-register) .auth-card .field label {
-  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
-}
-.auth-field-input,.password-input { position:relative; }
-.auth-card input:not([type=checkbox]) { padding-inline-start:44px; }
-.auth-card .password-input input { padding-inline-end:46px; }
-.auth-field-symbol {
-  position:absolute; inset:50% auto auto 14px; translate:0 -50%; color:var(--green); pointer-events:none;
-}
-.password-input button {
-  position:absolute; inset:4px 4px 4px auto; display:grid; place-items:center;
-  width:38px; padding:0; border-radius:10px;
-}
-.password-input button:hover { background:var(--pale); }
-.auth-switch .text-button { min-height:44px; text-decoration:underline; font-size:inherit; }
-
-.loading { min-height:100dvh; display:grid; align-content:center; justify-items:center; gap:16px; color:var(--muted); }
 .app-layout { display:grid; grid-template-columns:var(--sidebar-width) minmax(0,1fr); min-height:100dvh; }
 .sidebar {
   position:sticky; top:0; height:100dvh; min-width:0; padding:24px 16px;
@@ -531,15 +461,6 @@ textarea { resize:vertical }
 }
 @media (max-width:768px) {
   .calendar-meals,.manual-meals { grid-template-columns:1fr; }
-  .auth-layout,.auth-register { display:block; padding:0; background:var(--cream); }
-  .auth-intro,.auth-register .auth-intro,.auth-layout:not(.auth-register) .auth-intro {
-    height:190px; background:var(--mint) url("/auth-salad.png") 12% 62% / cover no-repeat;
-    clip-path:ellipse(78% 100% at 50% 0); border:0; border-radius:0; padding:0;
-  }
-  .auth-intro>* { display:none; }
-  .auth-area,.auth-register .auth-area { position:relative; margin-top:-24px; padding:0 16px 24px; justify-items:center; }
-  .auth-card { padding:24px; gap:14px; }
-  .auth-register .auth-card .brand { display:flex; }
   .app-layout { display:block; }
   .sidebar { height:auto; overflow:visible; padding:8px 16px; border:0; border-bottom:1px solid var(--line); }
   .sidebar-heading { margin:0; }

@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type Account, type ProfileView } from "../../lib/api";
-import { AccountDetailsForm, AuthForm, Brand, Icon, MetricsDetails, Notice, PasswordForm, ProfileForm } from "../components";
+import { AuthForm } from "../auth-form";
+import { AccountDetailsForm, Brand, Icon, MetricsDetails, Notice, PasswordForm, ProfileForm } from "../components";
 import { ChatScreen } from "../chat";
 import { Dashboard } from "../dashboard";
 import { MealPlanScreen, type Range } from "../meal-calendar";
@@ -143,8 +144,7 @@ export default function Page() {
     navigate("chat");
     setChatDraft(draft);
   }
-  if (loading) return <main className="loading" role="status"><Brand /><p>Đang tải hồ sơ của bạn…</p></main>;
-  if (!account) return <AuthForm onLogin={login} notice={notice} loadError={error} />;
+  if (loading || !account) return <AuthForm onLogin={login} notice={notice} loadError={error} loading={loading} />;
 
   const [title, description] = headings[screen];
   return <div className={screen === "dashboard" ? "app-layout home-screen" : "app-layout"}>

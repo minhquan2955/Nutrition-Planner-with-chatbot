@@ -1,4 +1,4 @@
-.page {
+.theme {
   --gutter: clamp(20px, 4.2vw, 72px);
   --frame-padding: clamp(8px, 1.15vw, 16px);
   --edge: clamp(24px, 4.5vh, 48px);
@@ -10,13 +10,13 @@
   --glass-ink: #0e2740;
   --sky-poster: url('/landing/motion-poster.webp');
   --frame-radius: clamp(14px, 1.65vw, 24px);
-  position: relative;
-  isolation: isolate;
   padding: var(--frame-padding);
   background: #122b42;
   color: var(--white);
   font-family: var(--heading);
 }
+
+.page { position: relative; isolation: isolate; }
 
 .page::before {
   position: fixed;
@@ -116,7 +116,7 @@
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
-  transition: transform .17s var(--ease);
+  transition: translate .17s var(--ease), transform .17s var(--ease);
 }
 
 .cut::before,
@@ -481,7 +481,7 @@
 }
 
 @media (max-width: 767px) {
-  .page { --edge: 22px; }
+  .theme { --edge: 22px; }
   .brand svg { width: 34px; height: 34px; }
   .brand { font-size: 10px; }
   .header { grid-template-columns: 1fr auto; gap: 6px 12px; }
