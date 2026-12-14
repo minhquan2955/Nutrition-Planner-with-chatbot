@@ -31,7 +31,8 @@ class OpenAiMealPlannerTest {
             assertThat(input.path("targetKcal").decimalValue()).isEqualByComparingTo("1950");
             assertThat(input.path("goal").asText()).isEqualTo("MAINTAIN");
             var candidate = input.path("recipes").get(0);
-            assertThat(candidate.size()).isEqualTo(3);
+            assertThat(candidate.size()).isEqualTo(4);
+            assertThat(candidate.path("dessert").booleanValue()).isFalse();
             assertThat(candidate.path("recipeId").asText()).isEqualTo(recipeId.toString());
             assertThat(candidate.path("kcalPerServing").decimalValue()).isEqualByComparingTo("77.5");
             var response = new MockClientHttpResponse("""
@@ -44,7 +45,7 @@ class OpenAiMealPlannerTest {
         });
         var planner = new OpenAiMealPlanner(json, "test-key", "test-model", http);
         var input = new OpenAiMealPlanner.Request(new BigDecimal("1950"), "MAINTAIN",
-            List.of(new OpenAiMealPlanner.Candidate(recipeId, "Trứng luộc chín", new BigDecimal("77.5"))));
+            List.of(new OpenAiMealPlanner.Candidate(recipeId, "Trứng luộc chín", new BigDecimal("77.5"), false)));
         assertThat(planner.generate(input)).isEqualTo(new OpenAiMealPlanner.Answer("{}", 100, 20));
     }
 }

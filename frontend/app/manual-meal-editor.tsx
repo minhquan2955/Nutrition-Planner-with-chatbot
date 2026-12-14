@@ -13,6 +13,7 @@ type Recipe = { id: string; name: string; kcalPerServing: number };
 type Slot = keyof typeof mealLabels;
 type DraftItem = { recipeId: string; name: string; servings: string };
 type Draft = Record<Slot, DraftItem[]>;
+type Picker = { slot: Slot; item?: DraftItem; trigger: HTMLButtonElement };
 const slots = Object.keys(mealLabels) as Slot[];
 const MAX_ITEMS = 4;
 
@@ -44,7 +45,7 @@ export function ManualMealEditor({ date, label, saved, initial, targetKcal, onCa
   const [recipes, setRecipes] = useState<Recipe[]>();
   const [catalogError, setCatalogError] = useState<unknown>();
   const [catalogAttempt, setCatalogAttempt] = useState(0);
-  const [pickerSlot, setPickerSlot] = useState<Slot>();
+  const [picker, setPicker] = useState<Picker>();
   const [query, setQuery] = useState("");
   const [error, setError] = useState<unknown>();
   const [saving, setSaving] = useState(false);
@@ -59,12 +60,12 @@ export function ManualMealEditor({ date, label, saved, initial, targetKcal, onCa
 
   useEffect(() => { heading.current?.focus(); }, []);
   useEffect(() => {
-    if (pickerSlot) search.current?.focus();
+    if (picker) search.current?.focus();
     else if (focusNext.current) {
       servingsInputs.current.get(focusNext.current)?.focus();
       focusNext.current = null;
     }
-  }, [pickerSlot]);
+  }, [picker]);
   useEffect(() => {
     let active = true;
     void api<Recipe[]>("/recipes").then(items => { if (active) setRecipes(items); })
@@ -77,18 +78,35 @@ export function ManualMealEditor({ date, label, saved, initial, targetKcal, onCa
   const total = items.reduce((sum, item) => sum + (byId.get(item.recipeId)?.kcalPerServing ?? 0) * (servingAmount(item.servings) ?? 0), 0);
   const invalid = items.some(item => !byId.has(item.recipeId) || servingAmount(item.servings) === null);
   const conflict = error instanceof ApiError && error.code === "MEAL_PLAN_EDIT_CONFLICT";
-  const result = pickerSlot ? recipes?.filter(recipe => !draft[pickerSlot].some(item => item.recipeId === recipe.id) &&
+  const result = picker ? recipes?.filter(recipe => !draft[picker.slot].some(item => item.recipeId === recipe.id) &&
     searchKey(recipe.name).includes(searchKey(query))) : undefined;
 
   function closePicker() {
-    if (pickerSlot) pickButtons.current[pickerSlot]?.focus();
-    setPickerSlot(undefined);
+    picker?.trigger.focus();
+    setPicker(undefined);
   }
 
-  function add(slot: Slot, recipe: Recipe) {
-    setDraft(current => ({ ...current, [slot]: [...current[slot], { recipeId: recipe.id, name: recipe.name, servings: "1" }] }));
+  function openPicker(slot: Slot, trigger: HTMLButtonElement, item?: DraftItem) {
+    if (picker?.trigger === trigger) {
+      closePicker();
+      return;
+    }
+    setQuery("");
+    setPicker({ slot, item, trigger });
+  }
+
+  function chooseRecipe(recipe: Recipe) {
+    if (!picker) return;
+    const { slot, item } = picker;
+    const replacement = { recipeId: recipe.id, name: recipe.name };
+    setDraft(current => ({
+      ...current,
+      [slot]: item
+        ? current[slot].map(row => row.recipeId === item.recipeId ? { ...row, ...replacement } : row)
+        : [...current[slot], { ...replacement, servings: "1" }],
+    }));
     focusNext.current = `${slot}-${recipe.id}`;
-    setPickerSlot(undefined);
+    setPicker(undefined);
   }
 
   async function reviewLatest() {
@@ -159,31 +177,36 @@ export function ManualMealEditor({ date, label, saved, initial, targetKcal, onCa
                       }} />
                   </label>
                   {recipe && amount !== null && <span>{kcal.format(recipe.kcalPerServing * amount)} kcal</span>}
+                  <button type="button" className="secondary" aria-label={`Đổi món ${item.name}`}
+                    aria-expanded={picker?.slot === slot && picker.item?.recipeId === item.recipeId}
+                    disabled={saving || !recipes}
+                    onClick={event => openPicker(slot, event.currentTarget, item)}>Đổi món</button>
                   <button type="button" className="secondary manual-icon-button" aria-label={`Bỏ ${item.name} khỏi ${mealLabels[slot].toLocaleLowerCase("vi")}`}
                     disabled={saving} onClick={() => {
+                      if (picker?.slot === slot && picker.item?.recipeId === item.recipeId) setPicker(undefined);
                       setDraft(current => ({ ...current, [slot]: current[slot].filter(row => row.recipeId !== item.recipeId) }));
                       requestAnimationFrame(() => pickButtons.current[slot]?.focus());
                     }}><Icon name="close" /></button>
                 </div>
                 {invalidAmount && <small id={`${itemKey}-error`} className="field-error">Nhập từ 0,25 đến 3 khẩu phần, tối đa 3 chữ số thập phân.</small>}
-                {recipes && !recipe && <small className="field-error">Món này đã ngừng sử dụng. Bỏ món để lưu thay đổi.</small>}
+                {recipes && !recipe && <small className="field-error">Món này đã ngừng sử dụng. Đổi hoặc bỏ món để lưu thay đổi.</small>}
               </li>;
             })}
           </ul> : <p className="muted">Chưa thêm món.</p>}
-          <button type="button" className="secondary manual-add" aria-expanded={pickerSlot === slot}
+          <button type="button" className="secondary manual-add" aria-expanded={picker?.slot === slot && !picker.item}
             aria-label={`Thêm món vào ${mealLabels[slot].toLocaleLowerCase("vi")}`} disabled={saving || !recipes || draft[slot].length >= MAX_ITEMS}
             ref={node => { if (node) pickButtons.current[slot] = node; else delete pickButtons.current[slot]; }}
-            onClick={() => { if (pickerSlot === slot) closePicker(); else { setQuery(""); setPickerSlot(slot); } }}><Icon name="add" /> Thêm món</button>
+            onClick={event => openPicker(slot, event.currentTarget)}><Icon name="add" /> Thêm món</button>
           {draft[slot].length === MAX_ITEMS && <small className="muted">Đã đủ 4 món.</small>}
-          {pickerSlot === slot && <div className="manual-picker">
-            <label htmlFor="manual-recipe-search">Tìm món</label>
+          {picker?.slot === slot && <div className="manual-picker">
+            <label htmlFor="manual-recipe-search">{picker.item ? `Chọn món thay cho ${picker.item.name}` : "Tìm món"}</label>
             <input ref={search} id="manual-recipe-search" value={query} onChange={event => setQuery(event.target.value)}
               type="search" disabled={saving} placeholder="Ví dụ: phở bò" onKeyDown={event => {
                 if (event.key === "Enter") event.preventDefault();
                 if (event.key === "Escape") closePicker();
               }} />
             {result?.length ? <ul>{result.map(recipe => <li key={recipe.id}>
-              <button type="button" disabled={saving} onClick={() => add(slot, recipe)}><strong>{recipe.name}</strong>
+              <button type="button" disabled={saving} onClick={() => chooseRecipe(recipe)}><strong>{recipe.name}</strong>
                 <small>{kcal.format(recipe.kcalPerServing)} kcal/khẩu phần</small></button>
             </li>)}</ul> : <p className="muted" role="status">Không tìm thấy món phù hợp.</p>}
           </div>}

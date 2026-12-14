@@ -11,10 +11,11 @@ import java.util.UUID;
 
 @Component
 class MealCatalog {
-    static final String VERSION = "phase2-v1";
+    static final String VERSION = "phase2-v3";
 
     record Food(UUID id, String name, String preparationState, BigDecimal kcalPer100g, String source) {}
-    record Recipe(UUID id, String name, BigDecimal kcalPerServing, String source, String instructions, JsonNode ingredients) {}
+    record Recipe(UUID id, String name, BigDecimal kcalPerServing, String source, String instructions, JsonNode ingredients,
+                  boolean dessert) {}
 
     private final JdbcTemplate db;
     private final ObjectMapper json;
@@ -36,7 +37,8 @@ class MealCatalog {
 
     public List<Recipe> recipes() {
         return db.query("""
-            SELECT r.id, r.name, r.instructions, round(sum(n.kcal * ri.quantity_g / n.basis_grams) / r.standard_servings, 3) AS kcal,
+            SELECT r.id, r.name, r.instructions, r.is_dessert,
+                   round(sum(n.kcal * ri.quantity_g / n.basis_grams) / r.standard_servings, 3) AS kcal,
                    s.title || ' · ' || r.source_locator AS source,
                    jsonb_agg(jsonb_build_object(
                        'name', i.name, 'preparationState', i.preparation_state,
@@ -52,7 +54,8 @@ class MealCatalog {
             HAVING bool_and(i.status='ACTIVE') AND sum(n.kcal * ri.quantity_g) > 0
             ORDER BY r.name, r.id
             """, (rs, row) -> new Recipe(rs.getObject("id", UUID.class), rs.getString("name"),
-                rs.getBigDecimal("kcal"), rs.getString("source"), rs.getString("instructions"), readJson(rs.getString("ingredients"))));
+                rs.getBigDecimal("kcal"), rs.getString("source"), rs.getString("instructions"),
+                readJson(rs.getString("ingredients")), rs.getBoolean("is_dessert")));
     }
 
     private JsonNode readJson(String value) {

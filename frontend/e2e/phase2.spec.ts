@@ -195,13 +195,15 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
   expect(await page.locator("body").evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-test("edits a manual meal plan on mobile without a nutrition profile", async ({ page }) => {
+test("replaces a catalog dish and resolves an edit conflict on mobile without a nutrition profile", async ({ page }) => {
   const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
-  const menu = (savedId: string, servings: number) => ({
+  const rice = { id: "rice", name: "Cơm trắng", kcalPerServing: 200 };
+  const egg = { id: "egg", name: "Trứng luộc", kcalPerServing: 80 };
+  const menu = (savedId: string, servings: number, recipe = rice) => ({
     date, candidate: null,
     saved: { id: savedId, explanation: "Thực đơn tự lập.", day: {
-      date, targetKcal: null, totalKcal: 200 * servings,
-      meals: [{ slot: "BREAKFAST", items: [{ recipeId: "rice", recipeName: "Cơm trắng", servings, kcal: 200 * servings }] }],
+      date, targetKcal: null, totalKcal: recipe.kcalPerServing * servings,
+      meals: [{ slot: "BREAKFAST", items: [{ recipeId: recipe.id, recipeName: recipe.name, servings, kcal: recipe.kcalPerServing * servings }] }],
     } },
   });
   let saved: ReturnType<typeof menu> | undefined;
@@ -211,7 +213,7 @@ test("edits a manual meal plan on mobile without a nutrition profile", async ({ 
     const response = (json: unknown, status = 200) => route.fulfill({ status, json });
     if (path === "/auth/me") return response({ id: "user", displayName: "Người dùng", role: "USER", sessionContext: "session" });
     if (path === "/auth/csrf") return response({ headerName: "X-CSRF-TOKEN", token: "csrf" });
-    if (path === "/recipes") return response([{ id: "rice", name: "Cơm trắng", kcalPerServing: 200 }]);
+    if (path === "/recipes") return response([rice, egg]);
     if (path === "/meal-plans/calendar") return response(saved ? [saved] : []);
     if (path === `/meal-plans/calendar/${date}/manual`) {
       const body = route.request().postDataJSON();
@@ -221,9 +223,9 @@ test("edits a manual meal plan on mobile without a nutrition profile", async ({ 
         return response({ code: "MEAL_PLAN_EDIT_CONFLICT", message: "Thực đơn đã thay đổi." }, 409);
       }
       expect(body).toEqual({ expectedSavedId: saved?.saved.id ?? null, meals: [
-        { slot: "BREAKFAST", items: [{ recipeId: "rice", servings: saved ? 1.25 : 1.5 }] },
+        { slot: "BREAKFAST", items: [{ recipeId: saved ? "egg" : "rice", servings: 1.5 }] },
       ] });
-      saved = menu("saved", body.meals[0].items[0].servings);
+      saved = menu("saved", body.meals[0].items[0].servings, saved ? egg : rice);
       return response(saved);
     }
     return route.fulfill({ status: 204 });
@@ -250,14 +252,20 @@ test("edits a manual meal plan on mobile without a nutrition profile", async ({ 
   await openCalendar();
   await page.getByRole("button", { name: "Chỉnh thực đơn" }).click();
   await expect(amount).toHaveValue("1.5");
-  await amount.fill("1.25");
+  await page.getByRole("button", { name: "Đổi món Cơm trắng" }).click();
+  await expect(page.getByRole("searchbox", { name: "Chọn món thay cho Cơm trắng" })).toBeFocused();
+  await page.getByRole("button", { name: /Trứng luộc/ }).click();
+  await expect(amount).toHaveCount(0);
+  const replacementAmount = page.getByLabel("Khẩu phần Trứng luộc");
+  await expect(replacementAmount).toHaveValue("1.5");
+  await expect(page.locator(".manual-summary")).toContainText("120 kcal");
   await page.getByRole("button", { name: "Lưu thực đơn" }).click();
   await expect(page.getByRole("region", { name: "Chỉnh thực đơn" }).getByRole("alert")).toContainText("Thực đơn đã thay đổi");
-  await expect(amount).toHaveValue("1.25");
+  await expect(replacementAmount).toHaveValue("1.5");
   await page.getByRole("button", { name: "Xem thực đơn mới nhất" }).click();
   await expect(page.getByText("Bản đang lưu", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Lưu bản chỉnh sửa" }).click();
   await expect(page.getByRole("status")).toContainText("Đã lưu thực đơn");
-  await expect(page.locator(".calendar-totals")).toContainText("250 kcal");
+  await expect(page.locator(".calendar-totals")).toContainText("120 kcal");
   expect(await page.locator("body").evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(390);
 });

@@ -42,9 +42,14 @@ class MealPlanApiTest {
     private static final String VALID = """
         {"explanation":"Ba bữa với các món mẫu.",
          "meals":[
-           {"slot":"BREAKFAST","items":[{"recipeId":"40000000-0000-0000-0000-000000000001","servings":1.5}]},
-           {"slot":"LUNCH","items":[{"recipeId":"40000000-0000-0000-0000-000000000002","servings":1}]},
-           {"slot":"DINNER","items":[{"recipeId":"40000000-0000-0000-0000-000000000003","servings":2}]}
+           {"slot":"BREAKFAST","items":[{"recipeId":"40000000-0000-0000-0000-000000000001","servings":1.5},
+             {"recipeId":"40000000-0000-0000-0000-000000000002","servings":0.25}]},
+           {"slot":"LUNCH","items":[{"recipeId":"40000000-0000-0000-0000-000000000002","servings":1},
+             {"recipeId":"40000000-0000-0000-0000-000000000001","servings":0.25},
+             {"recipeId":"40000000-0000-0000-0000-000000000013","servings":0.25}]},
+           {"slot":"DINNER","items":[{"recipeId":"40000000-0000-0000-0000-000000000003","servings":2},
+             {"recipeId":"40000000-0000-0000-0000-000000000001","servings":0.25},
+             {"recipeId":"40000000-0000-0000-0000-000000000013","servings":0.25}]}
          ]}
         """;
 
@@ -64,7 +69,10 @@ class MealPlanApiTest {
     @Test void US03_TC05_recipe_kcal_matches_documented_ingredients() throws Exception {
         Session user = login("catalog@example.com");
         mvc.perform(get("/api/v1/recipes").cookie(user.cookie()))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(13))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(24))
+            .andExpect(jsonPath("$[?(@.name == 'Cam' && @.dessert == true)].kcalPerServing").value(38.0))
+            .andExpect(jsonPath("$[?(@.name == 'Ức gà nướng không sốt, bỏ da')].kcalPerServing").value(211.2))
+            .andExpect(jsonPath("$[?(@.name == 'Đu đủ chín' && @.dessert == true)].kcalPerServing").value(33.0))
             .andExpect(jsonPath("$[?(@.name == 'Phở bò đơn giản')].kcalPerServing").value(391.5))
             .andExpect(jsonPath("$[?(@.name == 'Phở bò đơn giản')].ingredients[?(@.name == 'Bánh phở tươi')].kcalPer100g").value(143.0));
     }
@@ -96,6 +104,16 @@ class MealPlanApiTest {
             }).anySatisfy(food -> {
                 assertThat(food.path("name").asText()).isEqualTo("Bánh phở tươi");
                 assertThat(food.path("kcalPer100g").decimalValue()).isEqualByComparingTo("143");
+            }).anySatisfy(food -> {
+                assertThat(food.path("id").asText()).isEqualTo("usda-fdc-2705968");
+                assertThat(food.path("kcalPer100g").decimalValue()).isEqualByComparingTo("176");
+                assertThat(food.path("proteinPer100g").decimalValue()).isEqualByComparingTo("29.62");
+                assertThat(food.path("fatPer100g").decimalValue()).isEqualByComparingTo("5.45");
+                assertThat(food.path("carbohydratePer100g").decimalValue()).isZero();
+            }).anySatisfy(food -> {
+                assertThat(food.path("id").asText()).isEqualTo("mext-2023-07109");
+                assertThat(food.path("kcalPer100g").decimalValue()).isEqualByComparingTo("33");
+                assertThat(food.path("carbohydratePer100g").decimalValue()).isEqualByComparingTo("9.5");
             });
         db.update("""
             INSERT INTO food_lookup
@@ -139,8 +157,14 @@ class MealPlanApiTest {
                 .containsExactlyInAnyOrder("targetKcal", "goal", "recipes");
             assertThat(request.path("targetKcal").decimalValue()).isEqualByComparingTo("1978.5");
             assertThat(request.path("goal").textValue()).isEqualTo("MAINTAIN");
-            assertThat(request.path("recipes").size()).isEqualTo(13);
-            return new OpenAiMealPlanner.Answer(VALID, 15, 30);
+            assertThat(request.path("recipes").size()).isEqualTo(24);
+            String mangoId = "40000000-0000-0000-0000-000000000019";
+            assertThat(request.path("recipes").valueStream().toList()).anySatisfy(recipe -> {
+                assertThat(recipe.path("recipeId").asText()).isEqualTo(mangoId);
+                assertThat(recipe.path("dessert").asBoolean()).isTrue();
+                assertThat(recipe.path("kcalPerServing").decimalValue()).isEqualByComparingTo("99");
+            });
+            return new OpenAiMealPlanner.Answer(VALID.replaceFirst("40000000-0000-0000-0000-000000000013", mangoId), 15, 30);
         });
         mvc.perform(get(JOBS + "/latest").cookie(user.cookie())).andExpect(status().isNoContent());
         String id = enqueue(user);
@@ -151,7 +175,11 @@ class MealPlanApiTest {
         mvc.perform(get(PLANS + "/" + planId).cookie(other.cookie())).andExpect(status().isNotFound());
         mvc.perform(get(PLANS + "/latest").cookie(user.cookie())).andExpect(status().isOk())
             .andExpect(jsonPath("id").value(planId)).andExpect(jsonPath("targetKcal").value(1978.5))
-            .andExpect(jsonPath("totalKcal").value(680.25)).andExpect(jsonPath("meals.length()").value(3))
+            .andExpect(jsonPath("totalKcal").value(816.75)).andExpect(jsonPath("meals.length()").value(3))
+            .andExpect(jsonPath("meals[0].items.length()").value(2))
+            .andExpect(jsonPath("meals[1].items.length()").value(3))
+            .andExpect(jsonPath("meals[1].items[?(@.recipeName == 'Xoài tươi')].kcal").value(24.75))
+            .andExpect(jsonPath("meals[2].items.length()").value(3))
             .andExpect(jsonPath("meals[0].items[0].kcal").value(116.25));
         assertThat(db.queryForMap("SELECT attempt_count, input_tokens, output_tokens FROM meal_plan_jobs WHERE id=?", UUID.fromString(id)))
             .containsAllEntriesOf(Map.of("attempt_count", 2, "input_tokens", 27L, "output_tokens", 31L));
@@ -213,7 +241,7 @@ class MealPlanApiTest {
         mvc.perform(get(PLANS + "/latest").cookie(user.cookie())).andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(planId)).andExpect(jsonPath("$.days.length()").value(7))
             .andExpect(jsonPath("$.days[6].meals.length()").value(3))
-            .andExpect(jsonPath("$.days[0].totalKcal").value(680.25))
+            .andExpect(jsonPath("$.days[0].totalKcal").value(816.25))
             .andExpect(jsonPath("$.days[6].meals[0].items[0].recipeId").value("40000000-0000-0000-0000-000000000009"));
         mvc.perform(get(PLANS + "/" + planId).cookie(other.cookie())).andExpect(status().isNotFound());
         mvc.perform(get(path).cookie(user.cookie())).andExpect(status().isOk())
@@ -249,18 +277,22 @@ class MealPlanApiTest {
         }
         String response = mvc.perform(get(calendar).param("startDate", date.toString()).param("dayCount", "7").cookie(user.cookie()))
             .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(7))
-            .andExpect(jsonPath("$[0].saved.day.totalKcal").value(680.25))
-            .andExpect(jsonPath("$[0].candidate.day.totalKcal").value(757.75))
+            .andExpect(jsonPath("$[0].saved.day.totalKcal").value(816.25))
+            .andExpect(jsonPath("$[0].candidate.day.totalKcal").value(893.75))
             .andExpect(jsonPath("$[1].saved.day.meals[0].items[0].recipeId").value("40000000-0000-0000-0000-000000000004"))
             .andExpect(jsonPath("$[1].candidate").isEmpty()).andReturn().getResponse().getContentAsString();
         var savedDay = json.readTree(response).get(0);
         String candidateId = savedDay.at("/candidate/id").asText();
+        String replacement = VALID.replace("1.5", "2").replaceFirst("40000000-0000-0000-0000-000000000001",
+            "40000000-0000-0000-0000-000000000023");
         var manualEdit = json.createObjectNode().put("expectedSavedId", savedDay.at("/saved/id").asText())
-            .set("meals", json.readTree(VALID.replace("1.5", "2")).path("meals"));
+            .set("meals", json.readTree(replacement).path("meals"));
         mvc.perform(put(calendar + "/" + date + "/manual").cookie(user.cookie())
             .header("X-Session-Context", user.context()).with(csrf())
             .contentType("application/json").content(manualEdit.toString())).andExpect(status().isOk())
-            .andExpect(jsonPath("$.saved.day.totalKcal").value(719))
+            .andExpect(jsonPath("$.saved.day.totalKcal").value(936))
+            .andExpect(jsonPath("$.saved.day.meals[0].items[0].recipeName").value("Đậu nành non luộc"))
+            .andExpect(jsonPath("$.saved.day.meals[0].items[0].kcal").value(236))
             .andExpect(jsonPath("$.candidate.id").value(candidateId));
         String staleDecision = json.writeValueAsString(Map.of("candidateId", candidateId, "overwrite", true,
             "expectedSavedId", savedDay.at("/saved/id").asText()));
@@ -273,7 +305,7 @@ class MealPlanApiTest {
         mvc.perform(put(calendar + "/" + date).cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
             .contentType("application/json").content(decision)).andExpect(status().isNoContent());
         mvc.perform(get(calendar).param("startDate", date.toString()).param("dayCount", "1").cookie(user.cookie()))
-            .andExpect(status().isOk()).andExpect(jsonPath("$[0].saved.day.totalKcal").value(757.75))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].saved.day.totalKcal").value(893.75))
             .andExpect(jsonPath("$[0].candidate").isEmpty());
         mvc.perform(put(calendar + "/" + date).cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
             .contentType("application/json").content(decision)).andExpect(status().isConflict());
@@ -289,9 +321,9 @@ class MealPlanApiTest {
         mvc.perform(put(calendar + "/" + date).cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
             .contentType("application/json").content(keep)).andExpect(status().isNoContent());
         mvc.perform(get(PLANS + "/latest").cookie(user.cookie())).andExpect(status().isOk())
-            .andExpect(jsonPath("$.days[0].totalKcal").value(757.75));
+            .andExpect(jsonPath("$.days[0].totalKcal").value(893.75));
         mvc.perform(get(calendar).param("startDate", date.toString()).param("dayCount", "1").cookie(user.cookie()))
-            .andExpect(status().isOk()).andExpect(jsonPath("$[0].saved.day.totalKcal").value(757.75))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].saved.day.totalKcal").value(893.75))
             .andExpect(jsonPath("$[0].candidate").isEmpty());
     }
 
@@ -300,7 +332,7 @@ class MealPlanApiTest {
         var days = week.putArray("days");
         days.addObject().set("meals", json.readTree(firstDay).path("meals"));
         for (int recipe = 4; recipe <= 9; recipe++) {
-            String day = firstDay.replace("40000000-0000-0000-0000-000000000001",
+            String day = firstDay.replaceFirst("40000000-0000-0000-0000-000000000001",
                 "40000000-0000-0000-0000-00000000000" + recipe);
             days.addObject().set("meals", json.readTree(day).path("meals"));
         }

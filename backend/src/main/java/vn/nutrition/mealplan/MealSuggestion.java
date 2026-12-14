@@ -38,7 +38,7 @@ class MealSuggestion {
             .with(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
     }
 
-    Plan validate(String output, Map<UUID, BigDecimal> catalog) {
+    Plan validate(String output, Map<UUID, BigDecimal> catalog, Set<UUID> desserts) {
         require(output != null && output.length() <= 12_000);
         try {
             JsonNode root = reader.readTree(output);
@@ -46,13 +46,13 @@ class MealSuggestion {
             String explanation = root.path("explanation").textValue();
             require(explanation != null && !explanation.isBlank() && explanation.length() <= 280);
             var entries = root.path("meals");
-            return day(explanation, entries, catalog);
+            return day(explanation, entries, catalog, desserts);
         } catch (JsonProcessingException e) {
             throw new IllegalArgumentException("Malformed meal suggestion", e);
         }
     }
 
-    Week validateWeek(String output, Map<UUID, BigDecimal> catalog) {
+    Week validateWeek(String output, Map<UUID, BigDecimal> catalog, Set<UUID> desserts) {
         require(output != null && output.length() <= 24_000);
         try {
             JsonNode root = reader.readTree(output);
@@ -65,7 +65,7 @@ class MealSuggestion {
             var dishCombinations = new HashSet<Set<UUID>>();
             for (JsonNode entry : entries) {
                 require(entry.isObject() && entry.size() == 1 && entry.has("meals"));
-                Plan plan = day(explanation, entry.path("meals"), catalog);
+                Plan plan = day(explanation, entry.path("meals"), catalog, desserts);
                 var dishes = plan.meals().stream().flatMap(meal -> meal.items().stream())
                     .map(Item::recipeId).collect(Collectors.toSet());
                 require(dishCombinations.add(dishes));
@@ -97,7 +97,7 @@ class MealSuggestion {
         return new Plan("Thực đơn tự lập.", List.copyOf(meals.values()), total);
     }
 
-    private Plan day(String explanation, JsonNode entries, Map<UUID, BigDecimal> catalog) {
+    private Plan day(String explanation, JsonNode entries, Map<UUID, BigDecimal> catalog, Set<UUID> desserts) {
             var meals = new EnumMap<Slot, Meal>(Slot.class);
             require(entries.isArray() && entries.size() == Slot.values().length);
             BigDecimal total = BigDecimal.ZERO;
@@ -107,7 +107,8 @@ class MealSuggestion {
                 Slot slot = Slot.valueOf(entry.path("slot").textValue());
                 require(!meals.containsKey(slot));
                 var items = entry.path("items");
-                require(items.isArray() && !items.isEmpty() && items.size() <= 4);
+                boolean breakfast = slot == Slot.BREAKFAST;
+                require(items.isArray() && (breakfast ? items.size() == 2 : items.size() >= 3 && items.size() <= 4));
                 var used = new HashSet<UUID>();
                 var validated = new ArrayList<Item>();
                 for (JsonNode item : items) {
@@ -121,6 +122,7 @@ class MealSuggestion {
                     validated.add(validatedItem);
                     total = total.add(validatedItem.kcal());
                 }
+                require(breakfast || used.stream().filter(desserts::contains).count() == 1);
                 meals.put(slot, new Meal(slot, List.copyOf(validated)));
             }
             return new Plan(explanation.trim(), List.copyOf(meals.values()), total);

@@ -25,13 +25,16 @@ import java.util.UUID;
 
 @Component
 class OpenAiMealPlanner {
-    static final String PROMPT_VERSION = "meal-day-v1";
-    static final String WEEK_PROMPT_VERSION = "meal-week-v2";
+    static final String PROMPT_VERSION = "meal-day-v2";
+    static final String WEEK_PROMPT_VERSION = "meal-week-v3";
     private static final String SYSTEM_PROMPT = """
         Đề xuất thực đơn tham khảo một ngày bằng tiếng Việt từ dữ liệu JSON được cung cấp.
-        Dùng đúng ba bữa BREAKFAST, LUNCH, DINNER. Mỗi bữa chọn 1 đến 4 món khác nhau
+        Mỗi ngày có đúng ba bữa BREAKFAST, LUNCH, DINNER. Bữa sáng có đúng 2 món.
+        Bữa trưa và tối ưu tiên 3 món, chỉ dùng 4 món khi cần để cân đối bữa hoặc sát
+        targetKcal hơn. Trong tổng số món của mỗi bữa trưa và tối, có đúng một món
+        tráng miệng (dessert=true), xếp cuối bữa. Chọn các món khác nhau trong từng bữa
         từ danh mục, dùng nguyên recipeId. Mỗi món từ 0,25 đến 3 khẩu phần, tối đa ba
-        chữ số thập phân. Cân đối các bữa và chọn tổng kcal gần targetKcal nhất có thể.
+        chữ số thập phân. Điều chỉnh khẩu phần để tổng kcal gần targetKcal.
         goal là mục tiêu dinh dưỡng: MAINTAIN (duy trì), LOSE (giảm cân), GAIN (tăng cân),
         MUSCLE (tăng cơ). Giải thích cách bố trí bữa, tối đa 280 ký tự, không ghi số kcal,
         không đưa lời khuyên y khoa, không tuyên bố phù hợp với dị ứng hay ngân sách.
@@ -61,7 +64,7 @@ class OpenAiMealPlanner {
         }}
         """.formatted(MEALS_PROPERTY);
 
-    record Candidate(UUID recipeId, String name, BigDecimal kcalPerServing) {}
+    record Candidate(UUID recipeId, String name, BigDecimal kcalPerServing, boolean dessert) {}
     record Request(BigDecimal targetKcal, String goal, List<Candidate> recipes, @JsonIgnore int dayCount) {
         Request(BigDecimal targetKcal, String goal, List<Candidate> recipes) {
             this(targetKcal, goal, recipes, 1);

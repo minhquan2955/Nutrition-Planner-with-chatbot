@@ -49,14 +49,16 @@ class MealPlanWorker {
             return;
         }
         var recipes = catalog.recipes();
-        if (recipes.isEmpty()) {
+        var desserts = recipes.stream().filter(MealCatalog.Recipe::dessert)
+            .map(MealCatalog.Recipe::id).collect(Collectors.toSet());
+        if (desserts.isEmpty() || recipes.size() - desserts.size() < 2) {
             plans.fail(job.id(), "EMPTY_MEAL_CATALOG");
             return;
         }
         var byId = recipes.stream().collect(Collectors.toMap(MealCatalog.Recipe::id, Function.identity()));
         var kcalById = recipes.stream().collect(Collectors.toMap(MealCatalog.Recipe::id, MealCatalog.Recipe::kcalPerServing));
         var candidates = recipes.stream()
-            .map(r -> new OpenAiMealPlanner.Candidate(r.id(), r.name(), r.kcalPerServing())).toList();
+            .map(r -> new OpenAiMealPlanner.Candidate(r.id(), r.name(), r.kcalPerServing(), r.dessert())).toList();
         var input = new OpenAiMealPlanner.Request(job.targetKcal(), job.goal(), candidates, job.dayCount());
         String error = "MEAL_AI_UNAVAILABLE";
         for (int attempt = 0; attempt < 3; attempt++) {
@@ -80,9 +82,9 @@ class MealPlanWorker {
             MealSuggestion.Week suggestion;
             try {
                 if (job.dayCount() == 7) {
-                    suggestion = validator.validateWeek(answer.text(), kcalById);
+                    suggestion = validator.validateWeek(answer.text(), kcalById, desserts);
                 } else {
-                    var day = validator.validate(answer.text(), kcalById);
+                    var day = validator.validate(answer.text(), kcalById, desserts);
                     suggestion = new MealSuggestion.Week(day.explanation(), List.of(day));
                 }
             } catch (IllegalArgumentException e) {
