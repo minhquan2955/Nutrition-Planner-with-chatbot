@@ -43,7 +43,7 @@ class ChatConversations {
     private static final int MAX_QUERY_TOKENS = 8000;
     private static final String NO_EVIDENCE =
         "Chưa đủ căn cứ trong tài liệu hiện có để mình trả lời. Bạn có thể hỏi cụ thể hơn, chẳng hạn nêu tên thực phẩm và chất dinh dưỡng bạn muốn tra.";
-    private static final String PROMPT_VERSION = "rag-answer-v3";
+    private static final String PROMPT_VERSION = "rag-answer-v4";
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final String RETRY_TEXT = "Thử tạo lại gợi ý thực đơn.";
     private static final Pattern GENERAL_PLAN = Pattern.compile("(?iu)^(?:tôi\\s+)?(?:đồng ý|chấp nhận|hãy tạo|tạo)\\s+(?:gợi ý|thực đơn)\\s+(?:thông thường|chung)(?:[.!]?|\\s+không kiểm tra ràng buộc[.!]?)$");
@@ -437,13 +437,13 @@ class ChatConversations {
 
     private static String noticeText(String notice) {
         return switch (notice) {
-            case "GREETING" -> "Chào bạn! Mình là NutriPlan. Hôm nay bạn muốn mình giúp gì?";
+            case "GREETING" -> "Chào bạn! Mình là Greenie. Hôm nay bạn muốn mình giúp gì?";
             case "WELCOME_BACK" -> "Mình đây! Bạn muốn tiếp tục chuyện lúc nãy hay hỏi điều gì khác?";
             case "CHECK_IN" -> "Cảm ơn bạn đã hỏi thăm! Mình luôn sẵn sàng trò chuyện. Còn bạn, hôm nay thế nào?";
             case "GOOD_MOOD" -> "Nghe vậy mình cũng vui! Hôm nay bạn có chuyện gì hay muốn kể không?";
             case "LOW_MOOD" -> "Có vẻ hôm nay không dễ dàng với bạn. Nếu muốn, bạn có thể kể mình nghe chuyện gì đã xảy ra.";
             case "CHAT" -> "Được chứ, mình đang nghe đây. Bạn muốn bắt đầu từ chuyện gì?";
-            case "INTRO" -> "Mình là NutriPlan, trợ lý AI về dinh dưỡng. Bạn có thể hỏi mình về món ăn, khẩu phần hoặc nhờ mình lên thực đơn.";
+            case "INTRO" -> "Mình là Greenie, trợ lý AI về dinh dưỡng. Bạn có thể hỏi mình về món ăn, khẩu phần hoặc nhờ mình lên thực đơn.";
             case "HELP" -> "Mình có thể tra thông tin dinh dưỡng kèm nguồn PDF hoặc tạo thực đơn 1 hay 7 ngày theo hồ sơ. Bạn thử hỏi “100 g cơm trắng có bao nhiêu kcal?” hoặc “Lên thực đơn từ ngày mai giúp mình” nhé.";
             case "TRACKING" -> "Vào Tổng quan → Theo dõi chỉ số, chọn chỉ số và ngày, nhập giá trị rồi bấm Ghi lại. Khi có dữ liệu của hai ngày, bạn sẽ thấy biểu đồ.";
             case "THANKS" -> "Không có gì, rất vui được giúp bạn!";

@@ -1,7 +1,5 @@
 package vn.nutrition.profile;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -20,14 +18,12 @@ import java.util.List;
 public class DashboardController {
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private final JdbcTemplate db;
-    private final ObjectMapper json;
 
     private final ProfileService profiles;
 
-    public DashboardController(JdbcTemplate db, ObjectMapper json, ProfileService profiles) {
+    public DashboardController(JdbcTemplate db, ProfileService profiles) {
         this.profiles = profiles;
         this.db = db;
-        this.json = json;
     }
 
     public enum Metric {
@@ -88,38 +84,4 @@ public class DashboardController {
         return updated == null ? profiles.get(account) : updated;
     }
 
-    public record Task(@NotBlank @Size(max = 100) String label, boolean done) {}
-    public record Update(@NotNull LocalDate date, @NotEmpty @Size(max = 20) List<@NotNull @Valid Task> items) {}
-    public record Checklist(LocalDate date, List<Task> items, int streak) {}
-
-    @GetMapping("/checklist")
-    public Checklist checklist(@AuthenticationPrincipal Account account) throws JsonProcessingException {
-        LocalDate today = LocalDate.now(ZONE);
-        var rows = db.queryForList("SELECT items::text FROM daily_checklists WHERE user_id=? AND day=?",
-            String.class, account.id(), today);
-        List<Task> items = rows.isEmpty() ? List.of(new Task("Uống 1 ly nước sau khi thức dậy", false),
-            new Task("Ăn rau trong một bữa", false), new Task("Chuẩn bị thực đơn ngày mai", false))
-            : List.of(json.readValue(rows.getFirst(), Task[].class));
-        int previous = db.queryForObject("""
-            SELECT count(*) FROM (
-                SELECT day, row_number() OVER (ORDER BY day DESC) AS sequence
-                FROM daily_checklists WHERE user_id=? AND day < ? AND complete
-            ) days WHERE day = ?::date - sequence::int
-            """, Integer.class, account.id(), today, today);
-        return new Checklist(today, items, previous + (items.stream().allMatch(Task::done) ? 1 : 0));
-    }
-
-    @Transactional
-    @PutMapping("/checklist")
-    public Checklist save(@AuthenticationPrincipal Account account, @Valid @RequestBody Update update)
-            throws JsonProcessingException {
-        if (!LocalDate.now(ZONE).equals(update.date()))
-            throw ApiException.field("date", "Đã sang ngày mới. Hãy tải lại danh sách.");
-        db.update("""
-            INSERT INTO daily_checklists(user_id, day, items, complete) VALUES (?, ?, ?::jsonb, ?)
-            ON CONFLICT (user_id, day) DO UPDATE SET items=excluded.items, complete=excluded.complete
-            """, account.id(), update.date(), json.writeValueAsString(update.items()),
-            update.items().stream().allMatch(Task::done));
-        return checklist(account);
-    }
 }

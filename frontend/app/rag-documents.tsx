@@ -143,7 +143,7 @@ export function RagDocumentsScreen() {
 
   async function update(action: "activate" | "revoke") {
     if (!detail || busy || listLoading || detailLoading) return;
-    if (action === "revoke" && !window.confirm("Thu hồi tài liệu này? Chatbot sẽ ngừng dùng tài liệu và người dùng sẽ không thể mở PDF từ trích dẫn cũ.")) return;
+    if (action === "revoke" && !window.confirm("Thu hồi tài liệu này? Greenie sẽ ngừng dùng tài liệu và người dùng sẽ không thể mở PDF từ trích dẫn cũ.")) return;
     setOperation(action);
     setActionError(null);
     try {

@@ -86,8 +86,8 @@ class ChatApiTest {
         Session user = login();
         String conversation = conversation(user);
         var actions = List.of("GREETING", "THANKS", "MEDICAL", "CLARIFY");
-        var inputs = List.of("Chào bạn!", "Cảm ơn bạn", "Lập thực đơn điều trị cho mình", "Mình nên ăn gì?");
-        var replies = List.of("Chào bạn! Mình là NutriPlan. Hôm nay bạn muốn mình giúp gì?",
+        var inputs = List.of("Chào Greenie!", "Cảm ơn bạn", "Lập thực đơn điều trị cho mình", "Mình nên ăn gì?");
+        var replies = List.of("Chào bạn! Mình là Greenie. Hôm nay bạn muốn mình giúp gì?",
             "Không có gì, rất vui được giúp bạn!",
             "Với câu hỏi về chế độ ăn điều trị, bạn nên trao đổi với bác sĩ hoặc chuyên gia dinh dưỡng để được tư vấn phù hợp.",
             "Bạn muốn hỏi thông tin dinh dưỡng hay tạo gợi ý thực đơn theo hồ sơ?");
@@ -108,7 +108,7 @@ class ChatApiTest {
     @Test void US07_socialTurnsDoNotNeedAnAiKeyOrStartJobs() throws Exception {
         var user = login();
         var id = conversation(user);
-        var messages = List.of("Hiii bạn ơi 👋", "Bạn khỏe ko?", "Bạn là ai?", "Ban lam duoc gi?",
+        var messages = List.of("Hiii bạn ơi 👋", "Bạn khỏe ko?", "Greenie là ai?", "Ban lam duoc gi?",
             "Cảm ơn bạn nhiều nha!", "Bye bạn");
         var notices = List.of("GREETING", "CHECK_IN", "INTRO", "HELP", "THANKS", "GOODBYE");
         for (int i = 0; i < messages.size(); i++) {

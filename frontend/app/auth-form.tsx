@@ -85,9 +85,9 @@ export function AuthForm({ onLogin, notice, loadError, loading }: {
       </header>
       <main className={styles.content}>
         <div className={styles.intro}>
-          <p className={landing.eyebrow}>Trợ lý dinh dưỡng AI</p>
+          <p className={landing.eyebrow}>Ứng dụng dinh dưỡng cá nhân</p>
           <p className={`${landing.title} ${styles.tagline}`}>Dinh dưỡng <span>theo cách của bạn.</span></p>
-          <p className={styles.introCopy}>Xem chỉ số dinh dưỡng, lên thực đơn theo mục tiêu và hỏi chatbot có dẫn nguồn PDF.</p>
+          <p className={styles.introCopy}>Xem chỉ số dinh dưỡng, lên thực đơn theo mục tiêu và hỏi Greenie để nhận câu trả lời có dẫn nguồn PDF.</p>
         </div>
         <section className={styles.card} aria-labelledby={loading ? undefined : "auth-title"} aria-busy={busy}>
           {loading ? <p className={styles.loading} role="status">Đang kiểm tra phiên đăng nhập…</p> : <>

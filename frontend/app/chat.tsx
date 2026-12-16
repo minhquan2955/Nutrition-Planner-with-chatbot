@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "../lib/api";
-import { Icon, Notice } from "./components";
+import { createUuid } from "../lib/uuid";
+import { BotAvatar, Icon, Notice } from "./components";
 import { isPending, PlanDays, type Job, type Plan } from "./meal-plan";
 
 type Conversation = { id: string; title: string; createdAt: string };
@@ -15,14 +16,6 @@ type Thread = Conversation & { messages: Message[] };
 const conversationsPath = "/conversations";
 const threadPath = (id: string) => `${conversationsPath}/${encodeURIComponent(id)}`;
 const date = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
-
-function newRequestId() {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
-  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
-}
 
 export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: string; openProfile?: () => void }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -88,7 +81,7 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
     setBusy("sending");
     setSendError(null);
     try {
-      requestId.current ??= newRequestId();
+      requestId.current ??= createUuid();
       let current = thread;
       if (!current) {
         const created = await api<Conversation>(conversationsPath, "POST", { title: "" });
@@ -111,7 +104,7 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
 
   async function retryMeal(messageId: string) {
     if (busy || !thread) return;
-    const id = retryIds.current.get(messageId) ?? newRequestId();
+    const id = retryIds.current.get(messageId) ?? createUuid();
     retryIds.current.set(messageId, id);
     setBusy("sending");
     setSendError(null);
@@ -130,15 +123,15 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
   return <div className="rag-layout chat-layout">
       <section className="panel chat-thread" aria-labelledby="chat-thread-title">
         <div className="chat-thread-top">
-          <span className="assistant-avatar" aria-hidden="true" />
-          <div><h2 id="chat-thread-title">NutriPlan AI</h2><small>{thread?.title ?? "Trợ lý dinh dưỡng"}</small></div>
+          <BotAvatar />
+          <div><h2 id="chat-thread-title">Greenie</h2><small>{thread?.title ?? "Trợ lý dinh dưỡng"}</small></div>
           <span className="pill">{busy ? "Đang xử lý" : "Sẵn sàng"}</span>
           <button className="secondary" aria-label="Hỏi mới" onClick={startNew} disabled={!!busy}><Icon name="add" /> Hội thoại mới</button>
         </div>
         <div ref={log} className="chat-messages" role="log" aria-label="Tin nhắn" tabIndex={0}>
           {!thread?.messages.length && <div className="chat-empty">
-            <span className="icon-well"><Icon name="auto_awesome" /></span>
-            <h3>Chào bạn, mình là NutriPlan!</h3>
+            <BotAvatar size={64} />
+            <h3>Chào bạn, mình là Greenie!</h3>
             <p className="muted">Bạn muốn hỏi về món ăn, tra cứu khẩu phần hay lên thực đơn theo hồ sơ?</p>
             {!busy && <div className="chat-prompts">
               {["Tạo thực đơn bảy ngày cho tôi", "Một khẩu phần cơm nên dùng bao nhiêu?"].map(prompt =>
@@ -150,7 +143,9 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
             </div>}
           </div>}
           {thread?.messages.map(message => <article key={message.id} className={message.role === "USER" ? "chat-message chat-user" : "chat-message"}>
-            <strong className="chat-role">{message.role === "USER" ? "Bạn" : "Chatbot"}</strong>
+            <strong className="chat-role">
+              {message.role === "USER" ? "Bạn" : <><BotAvatar size={28} />Greenie</>}
+            </strong>
             <p className="rag-text">{message.content}</p>
             {message.sources.length > 0 && <ul className="chat-sources" aria-label="Nguồn trích dẫn">
               {message.sources.map(source => <li key={source.id} className="chat-source">
@@ -174,11 +169,11 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
               busy={!!busy} retry={() => void retryMeal(message.id)} />}
           </article>)}
         </div>
-        {busy && <p className="muted" role="status">{busy === "opening" ? "Đang mở hội thoại…" : "NutriPlan đang trả lời…"}</p>}
+        {busy && <p className="muted" role="status">{busy === "opening" ? "Đang mở hội thoại…" : "Greenie đang trả lời…"}</p>}
         <Notice error={sendError} />
         <form onSubmit={send} className="chat-form">
           <label htmlFor="chat-question">Câu hỏi</label>
-          <textarea ref={question} id="chat-question" rows={2} value={draft} readOnly={!!busy} placeholder="Hỏi NutriPlan AI về dinh dưỡng…"
+          <textarea ref={question} id="chat-question" rows={2} value={draft} readOnly={!!busy} placeholder="Hỏi Greenie về dinh dưỡng…"
             required maxLength={4000} onChange={event => {
               requestId.current = null;
               setDraft(event.target.value);

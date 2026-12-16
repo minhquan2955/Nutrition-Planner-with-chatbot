@@ -71,11 +71,11 @@ class ChatIntentResolver {
         if (key.length() > 120) return null;
         String text = key.replaceFirst(" (?:nhe|nha|nhe ban|a|nha ban|nhe a|nhe ah)$", "");
         String greeting = "(?:xin chao|chao|hi+|hello+|helo+|alo+(?: alo+)?|hey+|yo|chao buoi (?:sang|trua|chieu|toi))";
-        if (text.matches(greeting + "(?: (?:ban|bot|nutriplan|nutriplan ai|chatbot|ad|cau|em|anh|chi|tro ly))?(?: oi)?"
-                + "|(?:ban|bot|nutriplan|ad|cau) oi+|(?:ban )?co (?:o )?day (?:khong|ko|k)|minh hoi ti"))
+        if (text.matches(greeting + "(?: (?:ban|bot|greenie|nutriplan|nutriplan ai|chatbot|ad|cau|em|anh|chi|tro ly))?(?: oi)?"
+                + "|(?:ban|bot|greenie|nutriplan|ad|cau) oi+|greenie|(?:ban )?co (?:o )?day (?:khong|ko|k)|minh hoi ti"))
             return Notice.GREETING;
         text = text.replaceFirst("^" + greeting + " ", "");
-        if (text.matches("(?:ok |minh |toi )?(?:cam on|camon|thanks?|thank you|tks|thank u)(?: ban| bot| cau| nutriplan)?(?: rat)?(?: nhieu| lam)?"))
+        if (text.matches("(?:ok |minh |toi )?(?:cam on|camon|thanks?|thank you|tks|thank u)(?: ban| bot| cau| greenie| nutriplan)?(?: rat)?(?: nhieu| lam)?"))
             return Notice.THANKS;
         if (text.matches("(?:tam biet|bye+|bai bai|hen gap lai|chuc ngu ngon|ngu ngon)(?: ban| bot| nha)?"))
             return Notice.GOODBYE;
@@ -87,9 +87,9 @@ class ChatIntentResolver {
             return Notice.LOW_MOOD;
         if (text.matches("(?:(?:minh|toi) muon )?(?:noi chuyen|tam su|tro chuyen)(?: voi (?:minh|toi|ban))?(?: di| duoc khong)?"))
             return Notice.CHAT;
-        if (text.matches("(?:ban|cau|bot|nutriplan) (?:la ai|la gi|ten (?:la )?gi)|gioi thieu (?:di|ban than)|who are you"))
+        if (text.matches("(?:ban|cau|bot|greenie|nutriplan) (?:la ai|la gi|ten (?:la )?gi)|gioi thieu (?:di|ban than)|who are you"))
             return Notice.INTRO;
-        if (text.matches("help|tro giup|huong dan su dung|(?:ban|bot|nutriplan) (?:co the )?(?:lam|giup|ho tro)(?: minh| toi)? (?:duoc )?(?:nhung )?gi(?: duoc)?")
+        if (text.matches("help|tro giup|huong dan su dung|(?:ban|bot|greenie|nutriplan) (?:co the )?(?:lam|giup|ho tro)(?: minh| toi)? (?:duoc )?(?:nhung )?gi(?: duoc)?")
                 || text.matches("ban (?:co the )?(?:lap|tao|len) (?:thuc don|menu) (?:duoc )?(?:khong|ko|k)"))
             return Notice.HELP;
         if (text.matches("(?:thoi|khong|ko|k|khong can|bo qua|thoi khong can)(?: dau| nua| ban)?"))

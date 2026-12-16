@@ -5,7 +5,7 @@ NutriPlan là ứng dụng web tiếng Việt do nhóm 9 xây dựng cho đồ �
 ## Chức năng
 
 - **Tổng quan và nhật ký.** Trong `/app`, chọn cân nặng, lượng nước uống, năng lượng nạp vào, thời gian ngủ hoặc số bước. Nhập một giá trị mỗi ngày, sửa bằng cách chọn ngày hoặc điểm trên biểu đồ. Trang nhắc khi chưa ghi chỉ số đang chọn hôm nay theo giờ Việt Nam. Biểu đồ dùng dữ liệu tự nhập trong 7, 14 hoặc 28 ngày. Ghi cân nặng hôm nay cũng cập nhật hồ sơ và tính lại chỉ số khi cân nặng thay đổi. Ghi bù ngày trước chỉ thay đổi nhật ký.
-- **Checklist hôm nay.** Thêm và đánh dấu việc đã làm. Hoàn tất toàn bộ danh sách để tính một ngày trong chuỗi liên tiếp. Danh sách và nhật ký lưu riêng cho từng tài khoản qua migration V19 và V20.
+- **Checklist hôm nay.** Chọn danh sách trong **Quản lý checklist** và đánh dấu từng việc. Mỗi checklist có chuỗi riêng và hiển thị lời chúc mừng khi hoàn thành hôm nay. Sửa danh sách sẽ bắt đầu lại chuỗi của checklist đó. Chuông và mục **Tài khoản → Nhắc checklist** cho phép đổi giờ nhắc hoặc tắt nhắc. Giờ mặc định là 20:00 theo giờ Việt Nam. Thông báo cần quyền của trình duyệt và một tab NutriPlan đang đăng nhập.
 - **Hồ sơ và chỉ số dinh dưỡng.** Lưu hồ sơ và tính BMI, nhu cầu năng lượng ước tính cùng mục tiêu kcal cho người từ 18 tuổi. Backend lưu phiên bản hồ sơ và quy tắc tính để truy vết kết quả.
 - **Tra cứu thực phẩm.** Tìm tên thực phẩm bằng tiếng Việt có dấu hoặc không dấu. Kết quả hiển thị năng lượng, đạm, béo và carbohydrate trên 100 g phần ăn được, kèm trạng thái chế biến nếu có.
 - **Gợi ý thực đơn.** Tạo thực đơn 1 hoặc 7 ngày theo hồ sơ. Mỗi ngày có ba bữa, khẩu phần và tổng kcal ước tính để so sánh với mục tiêu. Gợi ý mang tính tham khảo và chưa kiểm tra dị ứng, thực phẩm loại trừ hay ngân sách.

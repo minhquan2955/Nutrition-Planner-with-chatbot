@@ -17,8 +17,10 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -150,12 +152,77 @@ class Phase1ApiTest {
             .andExpect(jsonPath("points[0].amount").value(74));
         mvc.perform(get(history).cookie(b)).andExpect(jsonPath("points").isEmpty());
         String path="/api/v1/me/checklist";
-        mvc.perform(put(path).cookie(a).header("X-Session-Context",sessionContexts.get(a.getValue())).with(csrf())
-            .contentType("application/json").content(json.writeValueAsString(Map.of("date",today,
-                "items",java.util.List.of(Map.of("label","Test","done",true))))))
-            .andExpect(status().isOk()).andExpect(jsonPath("streak").value(1));
+        for (int index = 0; index < 3; index++) {
+            mvc.perform(put(path).cookie(a).header("X-Session-Context",sessionContexts.get(a.getValue())).with(csrf())
+                .contentType("application/json").content(json.writeValueAsString(Map.of(
+                    "date", today, "revision", 0, "index", index, "done", true))))
+                .andExpect(status().isOk()).andExpect(jsonPath("streak").value(index == 2 ? 1 : 0));
+        }
         mvc.perform(get(path).cookie(a)).andExpect(jsonPath("items[0].done").value(true));
         mvc.perform(get(path).cookie(b)).andExpect(jsonPath("streak").value(0));
+    }
+
+    @Test void US10_checklist_keeps_separate_streaks_and_resets_the_edited_list() throws Exception {
+        register("checklist@example.com");
+        Cookie owner = login("checklist@example.com", "SecurePassword1!");
+        String context = sessionContexts.get(owner.getValue());
+        String path = "/api/v1/me/checklist";
+        var today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        var user = db.queryForObject("SELECT id FROM users WHERE email=?", UUID.class, "checklist@example.com");
+        String legacy = "[{\"label\":\"Đi bộ\",\"done\":true}]";
+        for (var day : List.of(today.minusDays(1), today)) {
+            db.update("INSERT INTO daily_checklists(user_id, day, items, complete) VALUES (?, ?, ?::jsonb, true)", user, day, legacy);
+        }
+        var initial = mvc.perform(get(path).cookie(owner))
+            .andExpect(jsonPath("items[0].label").value("Đi bộ"))
+            .andExpect(jsonPath("streak").value(2))
+            .andExpect(jsonPath("settings.reminderTime").value("20:00"))
+            .andReturn();
+        String active = json.readTree(initial.getResponse().getContentAsString()).path("settings").path("activeId").asText();
+        UUID alternate = UUID.randomUUID();
+        var templates = List.of(Map.of("id", active, "name", "Thói quen hằng ngày", "tasks", List.of("Đi bộ")),
+            Map.of("id", alternate, "name", "Cuối tuần", "tasks", List.of("Chuẩn bị bữa sáng")));
+        var settings = new HashMap<String, Object>();
+        settings.put("version", 0);
+        settings.put("activeId", active);
+        settings.put("reminderTime", null);
+        settings.put("templates", templates);
+        mvc.perform(put(path + "/settings").cookie(owner).header("X-Session-Context", context).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(settings)))
+            .andExpect(status().isOk()).andExpect(jsonPath("revision").value(0))
+            .andExpect(jsonPath("streak").value(2)).andExpect(jsonPath("settings.reminderTime").isEmpty());
+        settings.put("version", 1);
+        settings.put("activeId", alternate);
+        mvc.perform(put(path + "/settings").cookie(owner).header("X-Session-Context", context).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(settings)))
+            .andExpect(status().isOk()).andExpect(jsonPath("revision").value(1))
+            .andExpect(jsonPath("streak").value(0)).andExpect(jsonPath("items[0].done").value(false));
+        mvc.perform(put(path).cookie(owner).header("X-Session-Context", context).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(Map.of(
+                "date", today, "revision", 0, "index", 0, "done", true))))
+            .andExpect(status().isConflict());
+        mvc.perform(put(path).cookie(owner).header("X-Session-Context", context).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(Map.of(
+                "date", today, "revision", 1, "index", 0, "done", true))))
+            .andExpect(status().isOk()).andExpect(jsonPath("streak").value(1));
+        settings.put("version", 2);
+        settings.put("activeId", active);
+        mvc.perform(put(path + "/settings").cookie(owner).header("X-Session-Context", context).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(settings)))
+            .andExpect(status().isOk()).andExpect(jsonPath("revision").value(0))
+            .andExpect(jsonPath("streak").value(2)).andExpect(jsonPath("items[0].done").value(true));
+        settings.put("version", 3);
+        settings.put("templates", List.of(templates.getFirst(),
+            Map.of("id", alternate, "name", "Cuối tuần", "tasks", List.of("Đi chợ", "Chuẩn bị bữa sáng"))));
+        mvc.perform(put(path + "/settings").cookie(owner).header("X-Session-Context", context).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(settings)))
+            .andExpect(status().isOk()).andExpect(jsonPath("streak").value(2));
+        settings.put("version", 4);
+        settings.put("activeId", alternate);
+        mvc.perform(put(path + "/settings").cookie(owner).header("X-Session-Context", context).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(settings)))
+            .andExpect(status().isOk()).andExpect(jsonPath("revision").value(2))
+            .andExpect(jsonPath("streak").value(0)).andExpect(jsonPath("items[0].done").value(false));
     }
     @Test void US04_TC04_metrics_match_hand_calculation_and_rule_version() throws Exception {
         register("a@example.com"); Cookie a=login("a@example.com","SecurePassword1!"); save(a,profile(),200);

@@ -30,7 +30,8 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
       })),
     });
     if (path === "/me/checklist") return response({
-      date: plan.date, streak: 4,
+      date: plan.date, streak: 4, revision: 0,
+      settings: { version: 0, activeId: null, reminderTime: "20:00", templates: [] },
       items: ["Uống 1 ly nước sau khi thức dậy","Ăn rau trong một bữa","Chuẩn bị thực đơn ngày mai"]
         .map((label,index) => ({label, done:index < 2})),
     });
@@ -139,8 +140,8 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
   await expect(page.getByText("175 cm")).toBeVisible();
   await page.screenshot({ path: "test-results/metrics-1440.png", fullPage: true });
   await page.getByRole("button", { name: "Tổng quan", exact: true }).click();
-  await page.getByRole("textbox", { name: "Hỏi NutriPlan AI" }).fill("Gợi ý món có đậu phụ");
-  await page.getByRole("button", { name: "Mở Chatbot" }).click();
+  await page.getByRole("textbox", { name: "Hỏi Greenie" }).fill("Gợi ý món có đậu phụ");
+  await page.getByRole("button", { name: "Mở Greenie" }).click();
   await expect(page.getByRole("textbox", { name: "Câu hỏi" })).toHaveValue("Gợi ý món có đậu phụ");
   await page.getByRole("button", { name: "Tổng quan", exact: true }).click();
   await page.getByRole("button", { name: "Tra cứu chi tiết" }).click();

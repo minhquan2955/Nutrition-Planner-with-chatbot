@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, type ProfileView } from "../lib/api";
-import { Icon, Notice } from "./components";
+import { BellIcon, Icon, Notice } from "./components";
 import { shiftDate } from "./meal-calendar";
 
 const metrics = {
@@ -41,10 +41,10 @@ function Chart({ points, unit, select }: {
     <div className="trend-plot">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="fillTrend" x2="0" y2="1">
-          <stop stopColor="#79cf43" stopOpacity=".42"/><stop offset="1" stopColor="#79cf43" stopOpacity=".04"/>
+          <stop stopColor="var(--accent)" stopOpacity=".42"/><stop offset="1" stopColor="var(--accent)" stopOpacity=".04"/>
         </linearGradient></defs>
         <polygon points={coords[0].x + ",100 " + line + " " + coords.at(-1)!.x + ",100"} fill="url(#fillTrend)" />
-        <polyline points={line} fill="none" stroke="#34910f" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+        <polyline points={line} fill="none" stroke="var(--accent)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
       </svg>
       {points.map(({date, amount}, i) => {
         const label = short(date) + " · " + format.format(amount) + " " + unit;
@@ -122,9 +122,9 @@ export function MetricTracker({ today, view, onSave }: {
         {latest && <strong>{format.format(latest.amount)} {unit} · {short(latest.date)}</strong>}
       </div>
       <div className="reminder" data-due={!recorded} role="status">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d={recorded ? "M4 12l5 5L20 6" : "M6 10a6 6 0 0 1 12 0v4l2 3H4l2-3zM10 20a2 2 0 0 0 4 0M12 2v2"}/>
-        </svg>
+        {recorded ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M4 12l5 5L20 6" />
+        </svg> : <BellIcon />}
         {recorded ? "Đã ghi " + label.toLowerCase() + " hôm nay." : "Bạn chưa ghi " + label.toLowerCase() + " hôm nay."}
         {date !== today && <button type="button" onClick={() => choose(today)}>Hôm nay</button>}
       </div>

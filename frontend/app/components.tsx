@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { api, ApiError, type Account, type Profile, type ProfileView } from "../lib/api";
 
@@ -11,12 +12,18 @@ export function Field({ name, label, errors, children, hint }: { name: string; l
   return <div className="field"><label htmlFor={name}>{label}</label>{children}{hint && <small id={`${name}-hint`}>{hint}</small>}
     {errors?.[name] && <span className="field-error" id={`${name}-error`}>{errors[name]}</span>}</div>;
 }
-export function Brand() {
-  return <div className="brand"><span className="brand-icon" aria-hidden="true" />NutriPlan</div>;
-}
-
 export function Icon({ name }: { name: string }) {
   return <span className="stitch-icon" aria-hidden="true">{name}</span>;
+}
+
+export function BellIcon() {
+  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <path d="M6 10a6 6 0 0 1 12 0v4l2 3H4l2-3zM10 20a2 2 0 0 0 4 0M12 2v2" />
+  </svg>;
+}
+
+export function BotAvatar({ size = 48 }: { size?: number }) {
+  return <Image className="assistant-avatar" src="/image.png" alt="" width={size} height={size} />;
 }
 
 export function FoodPlaceholder({ icon = "rice_bowl" }: { icon?: string }) {
@@ -105,7 +112,7 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
       </section>
       {!calculator && <>
         <section className="panel profile-preferences">
-          <div className="panel-heading"><h2><Icon name="auto_awesome" /> Tùy chỉnh cho NutriPlan AI</h2><span className="pill">Chưa hỗ trợ</span></div>
+          <div className="panel-heading"><h2><Icon name="auto_awesome" /> Tùy chỉnh cho Greenie</h2><span className="pill">Chưa hỗ trợ</span></div>
           <dl><div><dt>Chế độ ăn ưu tiên</dt><dd>Chưa có tùy chọn được lưu</dd></div>
             <div><dt>Thành phần cần tránh</dt><dd>Chưa có danh sách</dd></div>
             <div><dt>Ghi chú cho trợ lý AI</dt><dd>Chưa có ghi chú</dd></div></dl>

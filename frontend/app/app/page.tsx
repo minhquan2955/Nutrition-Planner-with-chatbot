@@ -2,8 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type Account, type ProfileView } from "../../lib/api";
 import { AuthForm } from "../auth-form";
-import { AccountDetailsForm, Brand, Icon, MetricsDetails, Notice, PasswordForm, ProfileForm } from "../components";
+import { AccountDetailsForm, Icon, MetricsDetails, Notice, PasswordForm, ProfileForm } from "../components";
+import { LandingBrand } from "../landing-chrome";
 import { ChatScreen } from "../chat";
+import { ChecklistNotifications } from "../checklist-reminder";
+import { ChecklistReminderSettings } from "../checklist-settings";
 import { Dashboard } from "../dashboard";
 import { MealPlanScreen, type Range } from "../meal-calendar";
 import { Catalog } from "../catalog";
@@ -11,7 +14,7 @@ import { RagDocumentsScreen } from "../rag-documents";
 import "../dashboard.css";
 
 const navigation = [
-  ["dashboard", "home", "Tổng quan"], ["catalog", "search", "Tra cứu"], ["chat", "smart_toy", "Chatbot"],
+  ["dashboard", "home", "Tổng quan"], ["catalog", "search", "Tra cứu"], ["chat", "smart_toy", "Greenie"],
   ["meals", "restaurant_menu", "Thực đơn"], ["metrics", "monitoring", "Chỉ số"], ["documents", "picture_as_pdf", "Tài liệu RAG"],
 ] as const;
 const accountSections = [["profile", "person", "Hồ sơ"], ["account", "lock", "Tài khoản"]] as const;
@@ -21,12 +24,12 @@ type Screen = typeof navigation[number][0] | AccountSection;
 const headings: Record<Screen, [string, string]> = {
   dashboard: ["Tổng quan", "Kế hoạch dinh dưỡng của bạn"],
   catalog: ["Tra cứu dinh dưỡng", "Tìm thực phẩm và xem thành phần dinh dưỡng."],
-  chat: ["Trợ lý dinh dưỡng NutriPlan AI", "Hỏi đáp thành phần món ăn, tính khẩu phần và xem tài liệu tham khảo."],
+  chat: ["Greenie · Trợ lý dinh dưỡng", "Hỏi đáp thành phần món ăn, tính khẩu phần và xem tài liệu tham khảo."],
   meals: ["Thực đơn", "Xem và tạo gợi ý bữa ăn theo ngày."],
   metrics: ["BMI & TDEE", "Cập nhật thông số cơ thể để tính mức năng lượng và dinh dưỡng theo mục tiêu."],
   profile: ["Tài khoản", "Quản lý thông tin cá nhân và bảo mật tài khoản."],
   account: ["Tài khoản", "Quản lý thông tin cá nhân và bảo mật tài khoản."],
-  documents: ["Quản lý tài liệu RAG", "Nạp PDF, đối chiếu đoạn trích với bản gốc, rồi kích hoạt tài liệu cho Chatbot."],
+  documents: ["Quản lý tài liệu RAG", "Nạp PDF, đối chiếu đoạn trích với bản gốc, rồi kích hoạt tài liệu cho Greenie."],
 };
 
 function AccountMenu({ name, screen, onSelect }: { name: string; screen: Screen; onSelect: (section: AccountSection) => void }) {
@@ -107,7 +110,7 @@ export default function Page() {
         if (!active) return;
         setAccount(user);
         const p = await fetchProfile();
-        if (active) { setProfile(p); setScreen(p ? "dashboard" : "profile"); }
+        if (active) { setProfile(p); setScreen(p || window.location.hash === "#checklist" ? "dashboard" : "profile"); }
       } catch (e) { if (active && !(e instanceof ApiError && e.status === 401)) setError(e); }
       finally { if (active) setLoading(false); }
     }
@@ -148,6 +151,7 @@ export default function Page() {
 
   const [title, description] = headings[screen];
   return <div className={screen === "dashboard" ? "app-layout home-screen" : "app-layout"}>
+    <ChecklistNotifications accountId={account.id} />
     <a className="skip-link" href="#content">Đến nội dung chính</a>
     <aside className="sidebar" onKeyDown={event => {
       if (event.key === "Escape" && menuOpen) {
@@ -156,7 +160,7 @@ export default function Page() {
       }
     }}>
       <div className="sidebar-heading">
-        <Brand />
+        <LandingBrand href="/" className="app-brand" />
         <button id="menu-toggle" type="button" className="menu-toggle" aria-expanded={menuOpen} aria-label="Điều hướng"
           aria-controls="main-navigation" onClick={() => setMenuOpen(open => !open)}><Icon name={menuOpen ? "close" : "menu"} /></button>
       </div>
@@ -207,6 +211,7 @@ export default function Page() {
             onSaved={details => { setAccount(details.account); setProfile(details.profile); setNotice("Đã lưu thông tin tài khoản."); }}
             onReload={async () => { const [user, p] = await Promise.all([api<Account>("/auth/me"), fetchProfile()]); setAccount(user); setProfile(p); }} />
           <PasswordForm onChanged={() => signedOut("Đã đổi mật khẩu và đăng xuất tất cả phiên. Vui lòng đăng nhập lại.")} />
+          <ChecklistReminderSettings />
         </div>}
         <footer className="content-footer">NutriPlan · Thông tin tham khảo cho đồ án, không thay thế tư vấn chuyên môn.</footer>
       </main>

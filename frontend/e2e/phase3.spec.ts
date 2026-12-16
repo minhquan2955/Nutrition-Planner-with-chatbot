@@ -48,7 +48,7 @@ test("US07 TC-11 TC-14 TC-15 retries a question and reopens the preserved source
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/app");
   await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
-  await page.getByRole("button", { name: "Chatbot", exact: true }).click();
+  await page.getByRole("button", { name: "Greenie", exact: true }).click();
   await expect(page.getByRole("button", { name: "Tài liệu RAG" })).toHaveCount(0);
   await page.getByRole("textbox", { name: "Câu hỏi", exact: true }).fill("Gạo nếp cái có gì?");
   await page.getByRole("button", { name: "Gửi câu hỏi" }).press("Enter");
@@ -63,7 +63,7 @@ test("US07 TC-11 TC-14 TC-15 retries a question and reopens the preserved source
   source.available = false;
   await page.reload();
   await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
-  await page.getByRole("button", { name: "Chatbot", exact: true }).click();
+  await page.getByRole("button", { name: "Greenie", exact: true }).click();
   await page.getByRole("button", { name: /Hội thoại mới/ }).click();
   await expect(page.getByText("Gạo nếp cái", { exact: true })).toBeVisible();
   await expect(page.getByText(/PDF không còn mở được/)).toBeVisible();
@@ -94,7 +94,7 @@ test("US07 shows a cited answer alongside its seven-day plan and restores both",
     return route.fulfill({ status: 404 });
   });
   async function openChat() {
-    await page.getByRole("button", { name: "Chatbot", exact: true }).click();
+    await page.getByRole("button", { name: "Greenie", exact: true }).click();
     await page.getByRole("button", { name: /Thực đơn tuần/ }).click();
   }
   await page.goto("/app");

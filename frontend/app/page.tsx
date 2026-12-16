@@ -43,9 +43,9 @@ const features = [
   },
   {
     id: "chatbot-pdf",
-    tag: "Chatbot PDF",
-    title: "Chatbot có dẫn nguồn",
-    description: "Hỏi về dinh dưỡng và mở đúng trang PDF được trích dẫn trong câu trả lời.",
+    tag: "Greenie",
+    title: "Greenie trả lời có dẫn nguồn",
+    description: "Hỏi Greenie về dinh dưỡng và mở đúng trang PDF được trích dẫn trong câu trả lời.",
     icon: "M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.5-4.5a8.5 8.5 0 1 1 15.5-4ZM9 10h7m-7 4h5",
     preview: <div className={styles.chatPreview}>
       <span className={styles.chatQuestion}>Yến mạch có chất xơ không?</span>
@@ -66,7 +66,7 @@ export default function LandingPage() {
 
         <div className={styles.hero}>
           <div className={styles.message}>
-            <p className={`${styles.eyebrow} ${styles.enter}`}>Trợ lý dinh dưỡng AI</p>
+            <p className={`${styles.eyebrow} ${styles.enter}`}>Ứng dụng dinh dưỡng cá nhân</p>
             <h1 className={`${styles.title} ${styles.enter}`} id="landing-title">
               Dinh dưỡng <span>theo cách của bạn.</span>
             </h1>

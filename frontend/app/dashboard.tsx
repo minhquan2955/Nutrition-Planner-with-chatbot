@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type ProfileView } from "../lib/api";
-import { Icon, Notice } from "./components";
+import { BotAvatar, Icon, Notice } from "./components";
 import { mealIcons, mealLabels, planDays, type Plan, type PlanDay } from "./meal-plan";
 import { calendarRange, shiftDate, vietnamDate } from "./meal-calendar";
 import type { CalendarDay } from "./manual-meal-editor";
@@ -138,8 +138,8 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
           <Icon name="auto_awesome"/>{metrics ? "Tạo thực đơn với AI" : "Cập nhật hồ sơ"}<Icon name="arrow_forward"/>
         </button>
         <form className="quick-chat" onSubmit={e => { e.preventDefault(); openChat(String(new FormData(e.currentTarget).get("question")).trim()); }}>
-          <input name="question" aria-label="Hỏi NutriPlan AI" placeholder="Hỏi NutriPlan AI…"/>
-          <button aria-label="Mở Chatbot" title="Mở Chatbot"/>
+          <input name="question" aria-label="Hỏi Greenie" placeholder="Hỏi Greenie…"/>
+          <button aria-label="Mở Greenie" title="Mở Greenie"><BotAvatar size={64} /></button>
         </form>
       </div>
     </div>
