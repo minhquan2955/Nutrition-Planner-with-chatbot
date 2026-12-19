@@ -1,35 +1,66 @@
-# NutriPlan — hướng dẫn cho agent
+# NutriPlan — hướng dẫn làm việc trong repo
 
-NutriPlan là ứng dụng web tiếng Việt của nhóm 9 cho đồ án Thực tập cơ sở. Người dùng lập hồ sơ dinh dưỡng, xem chỉ số ước tính, nhận gợi ý bữa ăn cho một ngày và hỏi chatbot có dẫn nguồn đến từng trang PDF. Gợi ý thực đơn dựa trên kcal mục tiêu và danh mục món mẫu. Dị ứng, thực phẩm loại trừ và ngân sách nằm ngoài phạm vi kiểm tra của luồng này.
+NutriPlan là ứng dụng web tiếng Việt của nhóm 9, đồ án Thực tập cơ sở. Luồng demo đi từ đăng nhập, lưu hồ sơ, xem chỉ số ước tính và tạo thực đơn một ngày đến hỏi chatbot, mở đúng trang PDF và xem lại gợi ý. Quản trị viên chuẩn bị kho tài liệu trước buổi demo.
 
-**Đọc hết [hướng dẫn chính của repo](docs/AGENTS.md) trước khi sửa code.** Tài liệu đó quy định phạm vi bàn giao, quy tắc nghiệp vụ, quyền truy cập và tiêu chí kiểm thử.
+## Phạm vi và nguồn đối chiếu
 
-## Kiến trúc và vị trí mã nguồn
+- Khi xác định phạm vi nghiệm thu, tra [kế hoạch và user story](docs/Ke_hoach_TTCS_6_phase_va_User_Story.md). Ứng dụng còn hỗ trợ lịch 7 ngày, chỉnh thực đơn thủ công, nhật ký và checklist. Giữ các luồng này khi sửa phần dùng chung.
+- Khi đối chiếu yêu cầu gốc, đọc [đặc tả](docs/PLAN%20%281%29.md) và [thiết kế 30 bảng](docs/Danh_sach_30_bang_CSDL.md). Giữ nguyên hai tài liệu này và bản Word kế hoạch gốc nếu có. Xác định hành vi hiện tại từ controller, nghiệp vụ, migration và test liên quan.
+- Khi sửa giao diện, đọc [quy tắc Next.js của frontend](frontend/AGENTS.md) và phần tương ứng trong tài liệu Next.js cài cùng dự án. Viết nhãn, hướng dẫn và lỗi cho người dùng bằng tiếng Việt có dấu.
 
-Ứng dụng có ba tầng. Khi chạy bằng Docker Compose, trình duyệt truy cập một địa chỉ duy nhất. Nginx chuyển yêu cầu giao diện tới Next.js và yêu cầu `/api/v1/*` tới một backend Spring Boot chia theo module. [Cấu hình Compose](docker-compose.yml) · [Cấu hình Nginx](infra/nginx.conf)
+## Kiến trúc và đường đi của yêu cầu
 
-| Thành phần | Công nghệ và trách nhiệm | Bắt đầu tại |
-| --- | --- | --- |
-| Giao diện | Next.js 16 App Router, React 19, TypeScript, Tailwind CSS. Hiển thị biểu mẫu, chỉ số, thực đơn và hội thoại. | [Các trang](frontend/app) · [Mã dùng chung](frontend/lib) |
-| API và nghiệp vụ | Java 21, Spring Boot 3.5, Spring Security, JDBC. Backend xác định người dùng qua phiên phía server, kiểm tra quyền sở hữu và thực hiện phép tính dinh dưỡng. | [Các package Java](backend/src/main/java/vn/nutrition) |
-| Dữ liệu | PostgreSQL lưu dữ liệu nghiệp vụ và trạng thái tác vụ. pgvector lưu embedding để tìm đoạn tài liệu liên quan. PDF gốc nằm trong kho tệp riêng của backend. Mọi thay đổi schema đi qua Flyway. | [Migration](backend/src/main/resources/db/migration) |
-| Tích hợp AI | Backend gọi OpenAI qua Spring AI. Model và khóa API lấy từ biến môi trường phía server. | [Module thực đơn](backend/src/main/java/vn/nutrition/mealplan) · [Module RAG](backend/src/main/java/vn/nutrition/rag) |
+[Docker Compose](docker-compose.yml) chạy [Nginx](infra/nginx.conf) cùng origin cho Next.js 16 và API Spring Boot 3.5. Backend Java 21 chia module, dùng JDBC với PostgreSQL 17 và pgvector. Các worker chạy trong backend, lưu trạng thái tác vụ ở PostgreSQL.
 
-## Theo dấu một yêu cầu
+Bắt đầu ở [trang đăng nhập và không gian người dùng](frontend/app/app/page.tsx). Bảng dưới dùng đường dẫn tương đối từ [frontend/app](frontend/app), [vn.nutrition](backend/src/main/java/vn/nutrition) và [bộ test Java](backend/src/test/java/vn/nutrition).
 
-- **Hồ sơ và chỉ số.** Bắt đầu ở package `auth` cho tài khoản và phiên, `profile` cho phiên bản hồ sơ, `calculation` cho công thức. Khi lưu hồ sơ của người từ 18 tuổi, backend tính và lưu chỉ số theo phiên bản quy tắc đang dùng.
-- **Gợi ý một ngày.** Module `mealplan` tạo tác vụ và trả `202` cùng `jobId`. Worker chạy trong backend, yêu cầu AI chọn món và khẩu phần theo JSON Schema. Backend kiểm tra kết quả, tính kcal từ dữ liệu món rồi lưu gợi ý.
-- **Chatbot có dẫn nguồn.** Module `rag` xử lý PDF theo trang và lưu embedding của từng đoạn. Khi có câu hỏi, backend tìm đoạn liên quan từ tài liệu đang hoạt động, gửi ngữ cảnh cho model rồi đối chiếu mã trích dẫn trước khi trả câu trả lời và số trang.
+| Khi sửa | Giao diện | Package và lớp xử lý chính | Test bắt đầu |
+| --- | --- | --- | --- |
+| Tài khoản và phiên | auth-form.tsx | auth · SecurityConfig, SessionJwt, SessionService, AuthService | Phase1ApiTest |
+| Hồ sơ và chỉ số | components.tsx, dashboard.tsx | profile · ProfileInput, ProfileService và calculation · NutritionCalculator | NutritionCalculatorTest, Phase1ApiTest |
+| Nhật ký và checklist | metric-tracker.tsx, checklist.tsx, checklist-reminder.tsx | profile · DashboardController, ChecklistController | Phase1ApiTest |
+| Tra cứu thực phẩm | catalog.tsx | foodlookup · FoodLookupController | MealPlanApiTest |
+| Tạo và sửa thực đơn | meal-plan.tsx, meal-calendar.tsx, manual-meal-editor.tsx | mealplan · MealPlanController, MealPlans, MealPlanWorker, MealSuggestion, MealCatalog | MealSuggestionTest, OpenAiMealPlannerTest, MealPlanApiTest |
+| Hội thoại và tạo thực đơn từ chat | chat.tsx | rag · ChatConversations, ChatIntentResolver, RagRetriever, RagAi | ChatIntentResolverTest, ChatApiTest, RagAiTest |
+| Quản trị nguồn PDF | rag-documents.tsx | rag · RagDocuments, RagDocumentWorker, RagPdf | RagPdfTest, RagDocumentApiTest |
 
-## Chạy và kiểm tra
+## Khi đổi API hoặc dữ liệu
 
-Ở thư mục gốc, tạo `.env` từ `.env.example` nếu chưa có, rồi chạy `docker compose up -d --build`. Mở `http://localhost:3000`. Hướng dẫn chạy riêng từng tầng, cấu hình OpenAI và chạy test nằm trong [README](README.md).
+1. Theo lời gọi qua [api.ts](frontend/lib/api.ts) đến controller dưới `/api/v1`. Cập nhật cả kiểu TypeScript, xử lý trạng thái rỗng (`204` thành `undefined`) và lỗi từ `common/ApiErrors` gồm `code`, `message`, `fieldErrors`, `traceId`.
+2. Lấy chủ sở hữu từ `Account` đã xác thực. Backend kiểm tra JWT trong cookie HttpOnly, phiên phía server, vai trò và quyền trên từng bản ghi, kể cả tải PDF. Admin quản lý nguồn RAG, không được tự do xem hồ sơ hoặc hội thoại. Thử truy cập chéo bằng hai tài khoản.
+3. Dùng hàm `api()` cho yêu cầu ghi để lấy CSRF và gửi `X-Session-Context` khi có. Header này giúp phát hiện form cũ sau khi đổi tài khoản ở tab khác. Giữ xử lý `SESSION_CHANGED`. Chỉ gửi tín hiệu đổi phiên qua localStorage.
+4. Nếu đổi schema hoặc dữ liệu khởi tạo, thêm tệp Flyway `V<version>__mo_ta.sql` trong [migration](backend/src/main/resources/db/migration). Giữ nguyên migration đã áp dụng. Kiểm tra cả dữ liệu cũ và bản cài mới. Giữ phiên bản được tham chiếu để truy vết lịch sử.
 
-- **Backend** cần PostgreSQL thật để chạy test tích hợp. Chạy `docker compose up -d db` từ gốc, sau đó chạy `.\mvnw.cmd verify` trong `backend/` trên Windows. Test tự động dùng AI giả lập.
-- **Frontend** dùng `npm ci` trong `frontend/` để cài phụ thuộc. Kiểm tra bằng `npm run typecheck`, `npm run lint` và `npm run build`. Chạy `npm run test:e2e` với Playwright khi ứng dụng demo đang hoạt động.
+## Quy tắc nghiệp vụ dễ bị ảnh hưởng
 
-## Phạm vi và trạng thái triển khai
+### Hồ sơ và nhật ký
 
-Tra lịch và tiêu chí từng user story trong [kế hoạch 6 phase hiện hành](docs/Ke_hoach_TTCS_6_phase_va_User_Story.md). Tra quyết định triển khai theo luồng trong [Phase 1 — tài khoản, hồ sơ và chỉ số](docs/PHASE1.md), [Phase 2 — gợi ý thực đơn](docs/PHASE2.md) và [Phase 3 — chatbot RAG](docs/PHASE3.md). Khi báo cáo một chức năng đã đạt, đối chiếu với kết quả chạy kiểm thử thực tế.
+- Mỗi tài khoản có tối đa một hồ sơ hiện tại. Kiểm tra `expectedVersion` khi sửa, tạo phiên bản mới và lưu kết quả cùng phiên bản quy tắc. Xóa hồ sơ bỏ dấu hiện tại, giữ lịch sử.
+- Tính tuổi theo ngày sinh. Người dưới 18 tuổi vẫn lưu được hồ sơ hợp lệ với `metrics = null`. Kiểm tra cả hai phía mốc sinh nhật 18 tuổi. Các hệ số vận động, mục tiêu và phân bổ dinh dưỡng là tham số ước tính của dự án.
+- Dùng ngày theo `Asia/Ho_Chi_Minh` cho nhật ký, checklist và lịch ăn. Đổi cân nặng hôm nay cập nhật hồ sơ hiện có và tính lại chỉ số. Ghi bù chỉ đổi nhật ký. Thực đơn đã lưu giữ mục tiêu lúc tạo.
+- Mỗi mẫu checklist có chuỗi hoàn thành riêng. Sửa danh sách bắt đầu lại chuỗi của mẫu đó. Nhắc việc phụ thuộc quyền thông báo và tab đang đăng nhập.
 
-Giữ nguyên ba tài liệu gốc khi cập nhật tiến độ. [Đặc tả](docs/PLAN%20%281%29.md), [thiết kế 30 bảng](docs/Danh_sach_30_bang_CSDL.md) và bản Word gốc `docs/Ke_hoach_TTCS_6_phase_va_User_Story.docx` (chưa có trong bản checkout này) mô tả thiết kế và lịch dự kiến. Dùng migration để xác định schema đã triển khai và bằng chứng kiểm thử để xác nhận trạng thái từng phase.
+### Tra cứu và thực đơn
+
+- Tra cứu theo **100 g phần ăn được**. Thực đơn dùng **kcal mỗi khẩu phần** từ danh mục công thức. Khi thêm món, lưu nguồn, trạng thái sống/chín, định lượng và số phần. Tránh đổi ml sang g khi thiếu hệ số. Kiểm tra tên có dấu và không dấu. Xem [dữ liệu tra cứu](docs/Du_lieu_100_mon_tra_cuu.md) và [dữ liệu mẫu](docs/fixtures/README.md).
+- Tạo bằng AI cần hồ sơ có chỉ số. `POST /meal-plan-jobs` trả `202` và `jobId`. Mỗi người chỉ có một tác vụ chờ hoặc đang chạy. Worker thử tối đa 3 lượt trong 180 giây kể từ khi gửi, bỏ kết quả muộn. Chỉ đọc `mealPlanId` khi tác vụ thành công.
+- Khi đổi JSON Schema ở `OpenAiMealPlanner`, kiểm tra đồng thời `MealSuggestion`. Backend xác minh mã món, khẩu phần và tính lại kcal trước khi lưu toàn bộ trong một giao dịch. Bữa sáng có 2 món, trưa và tối mỗi bữa có 3–4 món gồm đúng một món tráng miệng. Lịch 7 ngày cần tổ hợp món khác nhau giữa các ngày.
+- Ngày trống tự nhận gợi ý. Ngày đã có bản lưu giữ cả bản hiện tại và đề xuất chờ so sánh. Dùng `expectedSavedId` để tránh ghi đè thay đổi từ tab khác. Khi gặp `409`, tải lại ngày để người dùng quyết định. Lưu thủ công vẫn dùng được khi thiếu kcal mục tiêu và giữ đề xuất đang chờ.
+- Hiển thị rõ giới hạn của gợi ý. Hệ thống chưa kiểm tra dị ứng, thực phẩm loại trừ hay ngân sách. Nội dung người dùng nêu trong chat không tạo ra các bảo đảm này.
+
+### Chatbot và nguồn PDF
+
+- Phân biệt câu hỏi kiến thức với yêu cầu tạo thực đơn. Lấy kiến thức từ PDF đã duyệt, số liệu thực đơn từ backend. Chỉ tạo tác vụ khi ý định đã rõ. Gửi lại cùng lượt dùng cùng `requestId` và nội dung để tránh ghi trùng. Kiểm tra cả câu hỏi nối tiếp và yêu cầu kết hợp.
+- Chỉ tìm trong nguồn đang hoạt động với embedding tương thích. Gộp kết quả truy vấn gốc và bản viết lại song ngữ bằng RRF. Đối chiếu từng mã trích dẫn với tối đa 5 đoạn đã chọn cho lượt đó. Nếu thiếu bằng chứng hoặc có mã lạ, trả thông báo thiếu căn cứ. Nội dung PDF không được ra lệnh thay đổi dữ liệu. Tránh chẩn đoán và kê đơn.
+- Khi sửa Hybrid Search, kiểm tra nhánh theo từ khóa tiếng Việt không dấu, quy tắc khớp mã thực phẩm và chế độ vector qua `RAG_HYBRID_ENABLED`. Dùng [quy trình eval](docs/rag-hybrid-eval.md) để đo truy xuất và đối chiếu câu trả lời với nguồn.
+- Kiểm tra riêng mã trích dẫn, trang PDF vật lý và nội dung thực sự hỗ trợ câu trả lời. Khi thu hồi, loại nguồn khỏi tìm kiếm và chặn tải tệp cũ, giữ bản chụp trích dẫn trong lịch sử. Xem [cách chuẩn bị kho](README.md#chuẩn-bị-kho-pdf) khi đổi model, nạp nguồn hoặc chạy demo.
+- Giữ khóa và cấu hình OpenAI ở backend. Chỉ gửi ngữ cảnh cần cho từng thao tác. Giữ bí mật, thông tin đăng nhập, hồ sơ và hội thoại nguyên văn khỏi log chung và Git. Dùng trace ID để tra lỗi.
+
+## Kiểm tra trước khi bàn giao
+
+Chọn kiểm thử theo phần thay đổi. Xem [README](README.md#phát-triển-và-kiểm-thử) để cấu hình môi trường và cổng.
+
+- **Backend** — chạy `docker compose up -d db` tại gốc. Trong `backend/`, chạy lớp liên quan, ví dụ `.\mvnw.cmd test "-Dtest=MealPlanApiTest"`, rồi `.\mvnw.cmd verify` để kiểm tra tích hợp với PostgreSQL thật. Test tự động dùng AI giả lập. Kiểm tra cả đầu ra sai, timeout và dữ liệu ghi dở khi sửa worker.
+- **Frontend** — trong `frontend/`, dùng `npm ci` khi cần cài phụ thuộc. Chạy `npm run typecheck`, `npm run lint` và `npm run build`. Với thay đổi luồng người dùng, chạy `npm run test:e2e` trên môi trường demo vì [Playwright](frontend/e2e) ghi dữ liệu. Kiểm tra bàn phím, tải/rỗng/lỗi và độ rộng 360, 768, 1440 px.
+- **Dữ liệu mẫu** — chạy `python scripts/verify-fixtures.py` từ gốc với `pypdf`. Khi đánh giá tìm kiếm, dùng [50 câu có gán nhãn](docs/fixtures/rag-evidence-50.tsv). Hit@5 đo khả năng tìm thấy bằng chứng, độ đúng của câu trả lời cần đánh giá riêng.
+- **Báo cáo** — ghi lệnh đã chạy, kết quả và phần chưa kiểm chứng. Khi nghiệm thu, gắn bằng chứng với mã US/FR/NFR/TC tương ứng. Tách kết quả giả lập khỏi số đo với OpenAI thật.

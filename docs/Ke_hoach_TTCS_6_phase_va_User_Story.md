@@ -8,7 +8,7 @@ Trong sáu tuần, nhóm xây dựng luồng từ nhập hồ sơ đến nhận 
 
 Spring AI 1.1.x chạy trong adapter OpenAI của backend Spring Boot 3.5 và Java 21. Phase 2 sinh gợi ý một ngày theo kcal mục tiêu và mục tiêu dinh dưỡng trong hồ sơ cơ bản. Backend kiểm tra đầu ra, tính kcal ước tính và lưu gợi ý. Phase 3 dùng lại adapter để tạo embedding và sinh câu trả lời RAG, với JDBC/pgvector để truy xuất nguồn. Khóa API và model đọc từ biến môi trường. Kiểm thử tự động dùng adapter giả lập.
 
-Xem [kiến trúc dự án](AGENTS.md#4-kiến-trúc-và-công-nghệ) và [trạng thái Phase 1](PHASE1.md).
+Xem [kiến trúc dự án](../README.md#kiến-trúc) và [hướng dẫn kiểm thử](../README.md#phát-triển-và-kiểm-thử).
 
 ## Lịch triển khai
 
@@ -29,7 +29,7 @@ TV1 phụ trách thiết kế kỹ thuật, code, tích hợp và quyết địn
 
 P0 gồm tài khoản, hồ sơ, chỉ số, món mẫu, gợi ý một ngày, bộ PDF đã duyệt và nạp sẵn, hỏi đáp có trích dẫn. P1 gồm xem lại gợi ý và hỏi Chatbot về gợi ý. P2 gồm nhật ký tiến trình nếu P0 và P1 đã ổn định.
 
-Tiêu chí demo và nghiệm thu áp dụng cho luồng người dùng và bộ dữ liệu chuẩn bị sẵn theo [phạm vi dự án](AGENTS.md#5-lịch-và-mức-ưu-tiên). Giữ mã US01–US13 để truy vết với đặc tả gốc.
+Tiêu chí demo và nghiệm thu áp dụng cho luồng người dùng và bộ dữ liệu chuẩn bị sẵn theo [phạm vi dự án](../AGENTS.md#phạm-vi-và-nguồn-đối-chiếu). Giữ mã US01–US13 để truy vết với đặc tả gốc.
 
 **PHASE 1 / 16/11 – 20/11 • 2026**
 
@@ -113,7 +113,7 @@ Kiểm chứng khả năng tìm đúng đoạn và đúng trang trước khi đ�
 
 **US05 · Điều kiện dữ liệu P0 cho US07.** Chuẩn bị bộ PDF đã duyệt và nạp sẵn trên máy demo.
 
-**Nghiệm thu.** Kho demo có PDF đã đối chiếu, metadata (tên, phiên bản, số trang) và embedding tương thích. Từ tài khoản người dùng, hỏi câu có đáp án trong kho và mở đúng trang chứa căn cứ. Xem [hướng dẫn chuẩn bị kho](PHASE3.md#chuẩn-bị-kho-trước-demo).
+**Nghiệm thu.** Kho demo có PDF đã đối chiếu, metadata (tên, phiên bản, số trang) và embedding tương thích. Từ tài khoản người dùng, hỏi câu có đáp án trong kho và mở đúng trang chứa căn cứ. Xem [hướng dẫn chuẩn bị kho](../README.md#chuẩn-bị-kho-pdf).
 
 **US07 · P0** Là người dùng, tôi muốn hỏi bằng tiếng Việt và mở đúng trang chứa căn cứ cho câu trả lời.
 
