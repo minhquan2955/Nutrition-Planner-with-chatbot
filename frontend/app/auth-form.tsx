@@ -72,8 +72,8 @@ export function AuthForm({ onLogin, notice, loadError, loading }: {
   }
 
   return <div className={landing.theme}>
-    <div className={`${landing.frame} ${styles.frame}`}>
-      <div className={`${landing.scrim} ${styles.scrim}`} aria-hidden="true" />
+    <div className={landing.frame}>
+      <div className={landing.scrim} aria-hidden="true" />
       <header className={styles.header}>
         <LandingBrand href="/" />
         <Link href="/" className={`${landing.cut} ${landing.glass} ${styles.back}`}>
@@ -89,7 +89,7 @@ export function AuthForm({ onLogin, notice, loadError, loading }: {
           <p className={`${landing.title} ${styles.tagline}`}>Dinh dưỡng <span>theo cách của bạn.</span></p>
           <p className={styles.introCopy}>Xem chỉ số dinh dưỡng, lên thực đơn theo mục tiêu và hỏi Greenie để nhận câu trả lời có dẫn nguồn PDF.</p>
         </div>
-        <section className={styles.card} aria-labelledby={loading ? undefined : "auth-title"} aria-busy={busy}>
+        <section className={`app-theme ${styles.card}`} aria-labelledby={loading ? undefined : "auth-title"} aria-busy={busy}>
           {loading ? <p className={styles.loading} role="status">Đang kiểm tra phiên đăng nhập…</p> : <>
             <div className={styles.formHeading}>
               <h1 id="auth-title" ref={title} tabIndex={-1}>
@@ -118,7 +118,7 @@ export function AuthForm({ onLogin, notice, loadError, loading }: {
               {registering && <Field name="confirmPassword" label="Xác nhận mật khẩu" errors={fields}>
                 <PasswordInput name="confirmPassword" registering invalid={invalid("confirmPassword")} />
               </Field>}
-              <button type="submit" className={`${landing.cut} ${landing.light} ${landing.cta} ${styles.submit}`} disabled={busy}>
+              <button type="submit" className={`primary ${styles.submit}`} disabled={busy}>
                 {busy ? "Đang xử lý…" : registering ? "Đăng ký" : "Đăng nhập"}
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M4 12h15m-6-6 6 6-6 6" />

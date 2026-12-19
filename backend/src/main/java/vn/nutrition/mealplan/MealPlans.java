@@ -174,7 +174,7 @@ public class MealPlans {
             }, userId, startDate, startDate.plusDays(dayCount));
     }
 
-    void resolve(UUID userId, LocalDate date, UUID candidateId, boolean overwrite, UUID expectedSavedId) {
+    public void resolve(UUID userId, LocalDate date, UUID candidateId, boolean overwrite, UUID expectedSavedId) {
         validateRange(date, 1);
         if (db.update("""
             UPDATE meal_plan_calendar

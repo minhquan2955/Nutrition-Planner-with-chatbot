@@ -1,0 +1,7133 @@
+{
+  "date": "2026-12-18",
+  "embedding_model": "text-embedding-3-small",
+  "chat_model": "gpt-6-luna",
+  "expanded": {
+    "chunks": 104,
+    "embedding_inputs": 279,
+    "summary": {
+      "VECTOR": {
+        "retrieval": {
+          "n_answerable": 85,
+          "hit_1": 57,
+          "hit_5": 66,
+          "mrr_5": 0.7157,
+          "missing_with_candidates": 15,
+          "p95_ms": 28.44,
+          "groups": {
+            "bilingual": {
+              "count": 5,
+              "hit1": 4,
+              "hit5": 5
+            },
+            "code": {
+              "count": 20,
+              "hit1": 0,
+              "hit5": 1
+            },
+            "follow-up": {
+              "count": 10,
+              "hit1": 7,
+              "hit5": 10
+            },
+            "general": {
+              "count": 10,
+              "hit1": 10,
+              "hit5": 10
+            },
+            "quantity": {
+              "count": 20,
+              "hit1": 19,
+              "hit5": 20
+            },
+            "unaccented": {
+              "count": 20,
+              "hit1": 17,
+              "hit5": 20
+            }
+          }
+        },
+        "answers": {
+          "count": 21,
+          "passed": 18,
+          "errors": 0,
+          "missing_answered": 0,
+          "input_tokens": 19646,
+          "output_tokens": 1234,
+          "p95_ms": 2635.59
+        }
+      },
+      "LEXICAL": {
+        "retrieval": {
+          "n_answerable": 85,
+          "hit_1": 81,
+          "hit_5": 85,
+          "mrr_5": 0.9765,
+          "missing_with_candidates": 0,
+          "p95_ms": 9.31,
+          "groups": {
+            "bilingual": {
+              "count": 5,
+              "hit1": 4,
+              "hit5": 5
+            },
+            "code": {
+              "count": 20,
+              "hit1": 20,
+              "hit5": 20
+            },
+            "follow-up": {
+              "count": 10,
+              "hit1": 10,
+              "hit5": 10
+            },
+            "general": {
+              "count": 10,
+              "hit1": 8,
+              "hit5": 10
+            },
+            "quantity": {
+              "count": 20,
+              "hit1": 19,
+              "hit5": 20
+            },
+            "unaccented": {
+              "count": 20,
+              "hit1": 20,
+              "hit5": 20
+            }
+          }
+        }
+      },
+      "HYBRID": {
+        "retrieval": {
+          "n_answerable": 85,
+          "hit_1": 83,
+          "hit_5": 85,
+          "mrr_5": 0.9882,
+          "missing_with_candidates": 15,
+          "p95_ms": 33.02,
+          "groups": {
+            "bilingual": {
+              "count": 5,
+              "hit1": 4,
+              "hit5": 5
+            },
+            "code": {
+              "count": 20,
+              "hit1": 20,
+              "hit5": 20
+            },
+            "follow-up": {
+              "count": 10,
+              "hit1": 10,
+              "hit5": 10
+            },
+            "general": {
+              "count": 10,
+              "hit1": 10,
+              "hit5": 10
+            },
+            "quantity": {
+              "count": 20,
+              "hit1": 19,
+              "hit5": 20
+            },
+            "unaccented": {
+              "count": 20,
+              "hit1": 20,
+              "hit5": 20
+            }
+          }
+        },
+        "answers": {
+          "count": 21,
+          "passed": 21,
+          "errors": 0,
+          "missing_answered": 0,
+          "input_tokens": 19687,
+          "output_tokens": 1436,
+          "p95_ms": 3016.69
+        }
+      }
+    },
+    "cases": [
+      {
+        "id": "Q001",
+        "group": "code",
+        "question": "Mã thực phẩm 2707125 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2707125 có bao nhiêu kcal?",
+          "mã 2707125 năng lượng"
+        ],
+        "evidence": "2707125",
+        "expected": "37 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2706621",
+              "2708807",
+              "2709156"
+            ],
+            "rank": 0,
+            "median_ms": 27.48
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2707125"
+            ],
+            "rank": 1,
+            "median_ms": 4.66
+          },
+          "HYBRID": {
+            "chunks": [
+              "2707125",
+              "2708044",
+              "2707613",
+              "2706621",
+              "2708807"
+            ],
+            "rank": 1,
+            "median_ms": 30.85
+          }
+        }
+      },
+      {
+        "id": "Q002",
+        "group": "code",
+        "question": "Mã thực phẩm 2708704 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2708704 có bao nhiêu kcal?",
+          "mã 2708704 năng lượng"
+        ],
+        "evidence": "2708704",
+        "expected": "112 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2708704"
+            ],
+            "rank": 1,
+            "median_ms": 3.98
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708704",
+              "2708044",
+              "2706621",
+              "2707613",
+              "2708807"
+            ],
+            "rank": 1,
+            "median_ms": 24.71
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2706621",
+              "2707613",
+              "2708807",
+              "2707125"
+            ],
+            "rank": 0,
+            "median_ms": 23.05
+          }
+        }
+      },
+      {
+        "id": "Q003",
+        "group": "code",
+        "question": "Mã thực phẩm 2708950 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2708950 có bao nhiêu kcal?",
+          "mã 2708950 năng lượng"
+        ],
+        "evidence": "2708950",
+        "expected": "76 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708950",
+              "2708044",
+              "2707613",
+              "2708807",
+              "2709156"
+            ],
+            "rank": 1,
+            "median_ms": 24.31
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2708807",
+              "2709156",
+              "2706621"
+            ],
+            "rank": 0,
+            "median_ms": 22.61
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708950"
+            ],
+            "rank": 1,
+            "median_ms": 2.48
+          }
+        }
+      },
+      {
+        "id": "Q004",
+        "group": "code",
+        "question": "Mã thực phẩm 2708418 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2708418 có bao nhiêu kcal?",
+          "mã 2708418 năng lượng"
+        ],
+        "evidence": "2708418",
+        "expected": "39 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2708807",
+              "2708965",
+              "2706621"
+            ],
+            "rank": 0,
+            "median_ms": 22.58
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708418"
+            ],
+            "rank": 1,
+            "median_ms": 2.68
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708418",
+              "2708044",
+              "2707613",
+              "2708807",
+              "2708965"
+            ],
+            "rank": 1,
+            "median_ms": 23.1
+          }
+        }
+      },
+      {
+        "id": "Q005",
+        "group": "code",
+        "question": "Mã thực phẩm 2708984 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2708984 có bao nhiêu kcal?",
+          "mã 2708984 năng lượng"
+        ],
+        "evidence": "2708984",
+        "expected": "60 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2708984"
+            ],
+            "rank": 1,
+            "median_ms": 2.46
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708984",
+              "2708044",
+              "2707613",
+              "2706621",
+              "2708807"
+            ],
+            "rank": 1,
+            "median_ms": 23.08
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2706621",
+              "2708807",
+              "2708965"
+            ],
+            "rank": 0,
+            "median_ms": 22.07
+          }
+        }
+      },
+      {
+        "id": "Q006",
+        "group": "code",
+        "question": "Mã thực phẩm 2706387 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2706387 có bao nhiêu kcal?",
+          "mã 2706387 năng lượng"
+        ],
+        "evidence": "2706387",
+        "expected": "198 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2706387",
+              "2708044",
+              "2707613",
+              "2708807",
+              "2706621"
+            ],
+            "rank": 1,
+            "median_ms": 23.03
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2708807",
+              "2706621",
+              "2708965"
+            ],
+            "rank": 0,
+            "median_ms": 22.6
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2706387"
+            ],
+            "rank": 1,
+            "median_ms": 2.28
+          }
+        }
+      },
+      {
+        "id": "Q007",
+        "group": "code",
+        "question": "Mã thực phẩm 2706433 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2706433 có bao nhiêu kcal?",
+          "mã 2706433 năng lượng"
+        ],
+        "evidence": "2706433",
+        "expected": "163 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2706621",
+              "2708965",
+              "2708807"
+            ],
+            "rank": 0,
+            "median_ms": 22.05
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2706433"
+            ],
+            "rank": 1,
+            "median_ms": 2.38
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706433",
+              "2708044",
+              "2707613",
+              "2706621",
+              "2708965"
+            ],
+            "rank": 1,
+            "median_ms": 23.07
+          }
+        }
+      },
+      {
+        "id": "Q008",
+        "group": "code",
+        "question": "Mã thực phẩm 2706462 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2706462 có bao nhiêu kcal?",
+          "mã 2706462 năng lượng"
+        ],
+        "evidence": "2706462",
+        "expected": "120 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2706462"
+            ],
+            "rank": 1,
+            "median_ms": 2.79
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706462",
+              "2708044",
+              "2707613",
+              "2706621",
+              "2708807"
+            ],
+            "rank": 1,
+            "median_ms": 23.19
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2706621",
+              "2708807",
+              "2707125"
+            ],
+            "rank": 0,
+            "median_ms": 22.44
+          }
+        }
+      },
+      {
+        "id": "Q009",
+        "group": "code",
+        "question": "Mã thực phẩm 2706388 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2706388 có bao nhiêu kcal?",
+          "mã 2706388 năng lượng"
+        ],
+        "evidence": "2706388",
+        "expected": "113 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2706388",
+              "2708044",
+              "2707613",
+              "2706621",
+              "2708807"
+            ],
+            "rank": 1,
+            "median_ms": 23.26
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2706621",
+              "2708807",
+              "2708965"
+            ],
+            "rank": 0,
+            "median_ms": 22.88
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2706388"
+            ],
+            "rank": 1,
+            "median_ms": 2.21
+          }
+        }
+      },
+      {
+        "id": "Q010",
+        "group": "code",
+        "question": "Mã thực phẩm 2706437 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2706437 có bao nhiêu kcal?",
+          "mã 2706437 năng lượng"
+        ],
+        "evidence": "2706437",
+        "expected": "107 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2708965",
+              "2708807",
+              "2706621"
+            ],
+            "rank": 0,
+            "median_ms": 22.16
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2706437"
+            ],
+            "rank": 1,
+            "median_ms": 2.54
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706437",
+              "2708044",
+              "2707613",
+              "2708965",
+              "2708807"
+            ],
+            "rank": 1,
+            "median_ms": 23.01
+          }
+        }
+      },
+      {
+        "id": "Q011",
+        "group": "code",
+        "question": "Mã thực phẩm 2706460 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2706460 có bao nhiêu kcal?",
+          "mã 2706460 năng lượng"
+        ],
+        "evidence": "2706460",
+        "expected": "93 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2706460"
+            ],
+            "rank": 1,
+            "median_ms": 2.16
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706460",
+              "2708044",
+              "2707613",
+              "2706621",
+              "2708807"
+            ],
+            "rank": 1,
+            "median_ms": 31.49
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2706621",
+              "2708807",
+              "2707125"
+            ],
+            "rank": 0,
+            "median_ms": 25.39
+          }
+        }
+      },
+      {
+        "id": "Q012",
+        "group": "code",
+        "question": "Mã thực phẩm 2707432 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2707432 có bao nhiêu kcal?",
+          "mã 2707432 năng lượng"
+        ],
+        "evidence": "2707432",
+        "expected": "118 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2707432",
+              "2708044",
+              "2707613",
+              "2708965",
+              "2709830"
+            ],
+            "rank": 1,
+            "median_ms": 31.46
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2708965",
+              "2709830",
+              "2708807"
+            ],
+            "rank": 0,
+            "median_ms": 25.4
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2707432"
+            ],
+            "rank": 1,
+            "median_ms": 3.2
+          }
+        }
+      },
+      {
+        "id": "Q013",
+        "group": "code",
+        "question": "Mã thực phẩm 2710067 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2710067 có bao nhiêu kcal?",
+          "mã 2710067 năng lượng"
+        ],
+        "evidence": "2710067",
+        "expected": "86 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2707613",
+              "2708044",
+              "2710065",
+              "2708965",
+              "2708441"
+            ],
+            "rank": 0,
+            "median_ms": 26.27
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2710067"
+            ],
+            "rank": 1,
+            "median_ms": 2.6
+          },
+          "HYBRID": {
+            "chunks": [
+              "2710067",
+              "2707613",
+              "2708044",
+              "2710065",
+              "2708965"
+            ],
+            "rank": 1,
+            "median_ms": 24.3
+          }
+        }
+      },
+      {
+        "id": "Q014",
+        "group": "code",
+        "question": "Mã thực phẩm 2706844 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2706844 có bao nhiêu kcal?",
+          "mã 2706844 năng lượng"
+        ],
+        "evidence": "2706844",
+        "expected": "177 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2706844"
+            ],
+            "rank": 1,
+            "median_ms": 3.2
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706844",
+              "2708044",
+              "2707613",
+              "2708807",
+              "2706621"
+            ],
+            "rank": 1,
+            "median_ms": 23.98
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2708807",
+              "2706621",
+              "2707125"
+            ],
+            "rank": 0,
+            "median_ms": 22.72
+          }
+        }
+      },
+      {
+        "id": "Q015",
+        "group": "code",
+        "question": "Mã thực phẩm 2710065 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2710065 có bao nhiêu kcal?",
+          "mã 2710065 năng lượng"
+        ],
+        "evidence": "2710065",
+        "expected": "239 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2710065",
+              "2707613",
+              "2708044",
+              "2708965",
+              "2706621"
+            ],
+            "rank": 1,
+            "median_ms": 23.47
+          },
+          "VECTOR": {
+            "chunks": [
+              "2707613",
+              "2708044",
+              "2710065",
+              "2708965",
+              "2706621"
+            ],
+            "rank": 3,
+            "median_ms": 22.74
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2710065"
+            ],
+            "rank": 1,
+            "median_ms": 2.22
+          }
+        }
+      },
+      {
+        "id": "Q016",
+        "group": "code",
+        "question": "Mã thực phẩm 2707455 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2707455 có bao nhiêu kcal?",
+          "mã 2707455 năng lượng"
+        ],
+        "evidence": "2707455",
+        "expected": "24 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2708807",
+              "2706621",
+              "2707125"
+            ],
+            "rank": 0,
+            "median_ms": 24.11
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2707455"
+            ],
+            "rank": 1,
+            "median_ms": 4.6
+          },
+          "HYBRID": {
+            "chunks": [
+              "2707455",
+              "2708044",
+              "2707613",
+              "2708807",
+              "2706621"
+            ],
+            "rank": 1,
+            "median_ms": 25.82
+          }
+        }
+      },
+      {
+        "id": "Q017",
+        "group": "code",
+        "question": "Mã thực phẩm 2707196 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2707196 có bao nhiêu kcal?",
+          "mã 2707196 năng lượng"
+        ],
+        "evidence": "2707196",
+        "expected": "125 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2707196"
+            ],
+            "rank": 1,
+            "median_ms": 2.59
+          },
+          "HYBRID": {
+            "chunks": [
+              "2707196",
+              "2708044",
+              "2707613",
+              "2708965",
+              "2709156"
+            ],
+            "rank": 1,
+            "median_ms": 23.11
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2708965",
+              "2709156",
+              "2708807"
+            ],
+            "rank": 0,
+            "median_ms": 21.89
+          }
+        }
+      },
+      {
+        "id": "Q018",
+        "group": "code",
+        "question": "Mã thực phẩm 2707194 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2707194 có bao nhiêu kcal?",
+          "mã 2707194 năng lượng"
+        ],
+        "evidence": "2707194",
+        "expected": "137 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2707194",
+              "2708044",
+              "2707613",
+              "2708965",
+              "2709156"
+            ],
+            "rank": 1,
+            "median_ms": 23.26
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2708965",
+              "2709156",
+              "2708807"
+            ],
+            "rank": 0,
+            "median_ms": 23.51
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2707194"
+            ],
+            "rank": 1,
+            "median_ms": 1.96
+          }
+        }
+      },
+      {
+        "id": "Q019",
+        "group": "code",
+        "question": "Mã thực phẩm 2706739 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2706739 có bao nhiêu kcal?",
+          "mã 2706739 năng lượng"
+        ],
+        "evidence": "2706739",
+        "expected": "115 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2706621",
+              "2705683",
+              "2707125"
+            ],
+            "rank": 0,
+            "median_ms": 22.36
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2706739"
+            ],
+            "rank": 1,
+            "median_ms": 1.98
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706739",
+              "2708044",
+              "2707613",
+              "2706621",
+              "2705683"
+            ],
+            "rank": 1,
+            "median_ms": 23.31
+          }
+        }
+      },
+      {
+        "id": "Q020",
+        "group": "code",
+        "question": "Mã thực phẩm 2707477 có bao nhiêu kcal?",
+        "queries": [
+          "Mã thực phẩm 2707477 có bao nhiêu kcal?",
+          "mã 2707477 năng lượng"
+        ],
+        "evidence": "2707477",
+        "expected": "93 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2707477"
+            ],
+            "rank": 1,
+            "median_ms": 2.37
+          },
+          "HYBRID": {
+            "chunks": [
+              "2707477",
+              "2708044",
+              "2707613",
+              "2708965",
+              "2709830"
+            ],
+            "rank": 1,
+            "median_ms": 22.22
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708044",
+              "2707613",
+              "2708965",
+              "2709830",
+              "2707125"
+            ],
+            "rank": 0,
+            "median_ms": 21.91
+          }
+        }
+      },
+      {
+        "id": "Q021",
+        "group": "quantity",
+        "question": "100 g Hoành thánh hoặc há cảo chiên chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Hoành thánh hoặc há cảo chiên chứa bao nhiêu protein?",
+          "Hoành thánh hoặc há cảo chiên hàm lượng đạm"
+        ],
+        "evidence": "2708705",
+        "expected": "8.76 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708705",
+              "2708708",
+              "2709160",
+              "2707196",
+              "2707194"
+            ],
+            "rank": 1,
+            "median_ms": 25.72
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708705",
+              "2708708",
+              "2707196",
+              "2709160",
+              "2707194"
+            ],
+            "rank": 1,
+            "median_ms": 22.1
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708705",
+              "2708708",
+              "2708704",
+              "2709160",
+              "2709308"
+            ],
+            "rank": 1,
+            "median_ms": 8.92
+          }
+        }
+      },
+      {
+        "id": "Q022",
+        "group": "quantity",
+        "question": "100 g Hoành thánh hoặc há cảo hấp chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Hoành thánh hoặc há cảo hấp chứa bao nhiêu protein?",
+          "Hoành thánh hoặc há cảo hấp hàm lượng đạm"
+        ],
+        "evidence": "2708708",
+        "expected": "6.9 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708708",
+              "2708705",
+              "2709160",
+              "2707136",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 23.52
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708708",
+              "2708705",
+              "2709160",
+              "2706739",
+              "2709308"
+            ],
+            "rank": 1,
+            "median_ms": 6.63
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708708",
+              "2708705",
+              "2709160",
+              "2707136",
+              "2706739"
+            ],
+            "rank": 1,
+            "median_ms": 26.69
+          }
+        }
+      },
+      {
+        "id": "Q023",
+        "group": "quantity",
+        "question": "100 g Bánh samosa chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Bánh samosa chứa bao nhiêu protein?",
+          "Bánh samosa hàm lượng đạm"
+        ],
+        "evidence": "2708730",
+        "expected": "5.14 g",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2708730",
+              "2709308",
+              "vn-26",
+              "2708768",
+              "2708591"
+            ],
+            "rank": 1,
+            "median_ms": 6.01
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708730",
+              "2705683",
+              "vn-26",
+              "2707613",
+              "2708070"
+            ],
+            "rank": 1,
+            "median_ms": 24.51
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708730",
+              "2707613",
+              "2705683",
+              "2708044",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 21.76
+          }
+        }
+      },
+      {
+        "id": "Q024",
+        "group": "quantity",
+        "question": "100 g Pad Thai không thịt chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Pad Thai không thịt chứa bao nhiêu protein?",
+          "Pad Thai không thịt hàm lượng đạm"
+        ],
+        "evidence": "2708805",
+        "expected": "5.79 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708805",
+              "2708806",
+              "2708807",
+              "2708759",
+              "2707125"
+            ],
+            "rank": 1,
+            "median_ms": 25.95
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708805",
+              "2708807",
+              "2708806",
+              "2707125",
+              "2706462"
+            ],
+            "rank": 1,
+            "median_ms": 23.7
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708805",
+              "2708806",
+              "2708807",
+              "2709308",
+              "2708967"
+            ],
+            "rank": 1,
+            "median_ms": 9.69
+          }
+        }
+      },
+      {
+        "id": "Q025",
+        "group": "quantity",
+        "question": "100 g Pad Thai thịt gà chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Pad Thai thịt gà chứa bao nhiêu protein?",
+          "Pad Thai thịt gà hàm lượng đạm"
+        ],
+        "evidence": "2708806",
+        "expected": "8.13 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708806",
+              "2708805",
+              "2708807",
+              "2706433",
+              "2706462"
+            ],
+            "rank": 1,
+            "median_ms": 27.46
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708806",
+              "2708805",
+              "2707194",
+              "2708807",
+              "2709155"
+            ],
+            "rank": 1,
+            "median_ms": 12.35
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708806",
+              "2708805",
+              "2708807",
+              "2709155",
+              "2708568"
+            ],
+            "rank": 1,
+            "median_ms": 26.41
+          }
+        }
+      },
+      {
+        "id": "Q026",
+        "group": "quantity",
+        "question": "100 g Pad Thai hải sản chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Pad Thai hải sản chứa bao nhiêu protein?",
+          "Pad Thai hải sản hàm lượng đạm"
+        ],
+        "evidence": "2708807",
+        "expected": "6.84 g",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2708807",
+              "2708805",
+              "2708806",
+              "2706711",
+              "2709308"
+            ],
+            "rank": 1,
+            "median_ms": 5.76
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708807",
+              "2708805",
+              "2708806",
+              "2706711",
+              "2706462"
+            ],
+            "rank": 1,
+            "median_ms": 25.52
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708807",
+              "2708805",
+              "2708806",
+              "2706462",
+              "2706433"
+            ],
+            "rank": 1,
+            "median_ms": 23.19
+          }
+        }
+      },
+      {
+        "id": "Q027",
+        "group": "quantity",
+        "question": "100 g Sushi cuộn quả bơ chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Sushi cuộn quả bơ chứa bao nhiêu protein?",
+          "Sushi cuộn quả bơ hàm lượng đạm"
+        ],
+        "evidence": "2708960",
+        "expected": "1.8 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708960",
+              "2708962",
+              "2708961",
+              "2708963",
+              "2708966"
+            ],
+            "rank": 1,
+            "median_ms": 25.82
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708960",
+              "2708962",
+              "2708966",
+              "2708963",
+              "2708961"
+            ],
+            "rank": 1,
+            "median_ms": 22.31
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708960",
+              "2708962",
+              "2708961",
+              "2708963",
+              "2708964"
+            ],
+            "rank": 1,
+            "median_ms": 7.85
+          }
+        }
+      },
+      {
+        "id": "Q028",
+        "group": "quantity",
+        "question": "100 g Sushi cuộn California chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Sushi cuộn California chứa bao nhiêu protein?",
+          "Sushi cuộn California hàm lượng đạm"
+        ],
+        "evidence": "2708961",
+        "expected": "2.92 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708961",
+              "2708963",
+              "2708962",
+              "2708966",
+              "2708965"
+            ],
+            "rank": 1,
+            "median_ms": 22.57
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708961",
+              "2708962",
+              "2708960",
+              "2708963",
+              "2708964"
+            ],
+            "rank": 1,
+            "median_ms": 6.21
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708961",
+              "2708962",
+              "2708963",
+              "2708960",
+              "2708966"
+            ],
+            "rank": 1,
+            "median_ms": 24.75
+          }
+        }
+      },
+      {
+        "id": "Q029",
+        "group": "quantity",
+        "question": "100 g Sushi cuộn lươn chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Sushi cuộn lươn chứa bao nhiêu protein?",
+          "Sushi cuộn lươn hàm lượng đạm"
+        ],
+        "evidence": "2708962",
+        "expected": "5.95 g",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2708962",
+              "2708961",
+              "2708960",
+              "2708968",
+              "2708963"
+            ],
+            "rank": 1,
+            "median_ms": 6.27
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708962",
+              "2708968",
+              "2708961",
+              "2708963",
+              "2708960"
+            ],
+            "rank": 1,
+            "median_ms": 25.09
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708962",
+              "2708968",
+              "2708966",
+              "2708963",
+              "2708961"
+            ],
+            "rank": 1,
+            "median_ms": 22.58
+          }
+        }
+      },
+      {
+        "id": "Q030",
+        "group": "quantity",
+        "question": "100 g Sushi cuộn cá hồi chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Sushi cuộn cá hồi chứa bao nhiêu protein?",
+          "Sushi cuộn cá hồi hàm lượng đạm"
+        ],
+        "evidence": "2708963",
+        "expected": "6.88 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708969",
+              "2708963",
+              "2708962",
+              "2708965",
+              "2708961"
+            ],
+            "rank": 2,
+            "median_ms": 25.79
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708969",
+              "2708963",
+              "2708962",
+              "2708961",
+              "2708966"
+            ],
+            "rank": 2,
+            "median_ms": 22.79
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708963",
+              "2708969",
+              "2708965",
+              "2708971",
+              "2708962"
+            ],
+            "rank": 1,
+            "median_ms": 8.41
+          }
+        }
+      },
+      {
+        "id": "Q031",
+        "group": "quantity",
+        "question": "100 g Sushi cuộn tôm chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Sushi cuộn tôm chứa bao nhiêu protein?",
+          "Sushi cuộn tôm hàm lượng đạm"
+        ],
+        "evidence": "2708964",
+        "expected": "7.01 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708964",
+              "2708970",
+              "2708962",
+              "2708963",
+              "2708960"
+            ],
+            "rank": 1,
+            "median_ms": 22.91
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708964",
+              "2708704",
+              "2708962",
+              "2708961",
+              "2708960"
+            ],
+            "rank": 1,
+            "median_ms": 7.09
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708964",
+              "2708962",
+              "2708970",
+              "2708963",
+              "2708961"
+            ],
+            "rank": 1,
+            "median_ms": 30.64
+          }
+        }
+      },
+      {
+        "id": "Q032",
+        "group": "quantity",
+        "question": "100 g Sushi cuộn cá ngừ chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Sushi cuộn cá ngừ chứa bao nhiêu protein?",
+          "Sushi cuộn cá ngừ hàm lượng đạm"
+        ],
+        "evidence": "2708965",
+        "expected": "7.4 g",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2708971",
+              "2708965",
+              "2708963",
+              "2708962",
+              "2708961"
+            ],
+            "rank": 2,
+            "median_ms": 9.47
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708965",
+              "2708971",
+              "2708963",
+              "2708962",
+              "2708961"
+            ],
+            "rank": 1,
+            "median_ms": 45.7
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708965",
+              "2708962",
+              "2708963",
+              "2708961",
+              "2708966"
+            ],
+            "rank": 1,
+            "median_ms": 30.4
+          }
+        }
+      },
+      {
+        "id": "Q033",
+        "group": "quantity",
+        "question": "100 g Sushi cuộn rau củ chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Sushi cuộn rau củ chứa bao nhiêu protein?",
+          "Sushi cuộn rau củ hàm lượng đạm"
+        ],
+        "evidence": "2708966",
+        "expected": "1.8 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708966",
+              "2708962",
+              "2708961",
+              "2708963",
+              "2708960"
+            ],
+            "rank": 1,
+            "median_ms": 27.63
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708966",
+              "2708962",
+              "2708963",
+              "2708965",
+              "2708961"
+            ],
+            "rank": 1,
+            "median_ms": 23.41
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708966",
+              "2708704",
+              "2707477",
+              "2708962",
+              "2706739"
+            ],
+            "rank": 1,
+            "median_ms": 7.4
+          }
+        }
+      },
+      {
+        "id": "Q034",
+        "group": "quantity",
+        "question": "100 g Sushi phủ thịt cua chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Sushi phủ thịt cua chứa bao nhiêu protein?",
+          "Sushi phủ thịt cua hàm lượng đạm"
+        ],
+        "evidence": "2708967",
+        "expected": "3.85 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708967",
+              "2708968",
+              "2708969",
+              "2708970",
+              "2708962"
+            ],
+            "rank": 1,
+            "median_ms": 22.52
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708967",
+              "2708971",
+              "2706594",
+              "2708968",
+              "2708972"
+            ],
+            "rank": 1,
+            "median_ms": 7.68
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708967",
+              "2708971",
+              "2708968",
+              "2708969",
+              "2708970"
+            ],
+            "rank": 1,
+            "median_ms": 29.97
+          }
+        }
+      },
+      {
+        "id": "Q035",
+        "group": "quantity",
+        "question": "100 g Sushi phủ lươn chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Sushi phủ lươn chứa bao nhiêu protein?",
+          "Sushi phủ lươn hàm lượng đạm"
+        ],
+        "evidence": "2708968",
+        "expected": "7.6 g",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2708968",
+              "2708971",
+              "2708962",
+              "2708967",
+              "2708972"
+            ],
+            "rank": 1,
+            "median_ms": 7.41
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708968",
+              "2708962",
+              "2708967",
+              "2708969",
+              "2708971"
+            ],
+            "rank": 1,
+            "median_ms": 25.68
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708968",
+              "2708962",
+              "2708969",
+              "2708967",
+              "2708966"
+            ],
+            "rank": 1,
+            "median_ms": 22.93
+          }
+        }
+      },
+      {
+        "id": "Q036",
+        "group": "quantity",
+        "question": "100 g Sushi phủ cá hồi chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Sushi phủ cá hồi chứa bao nhiêu protein?",
+          "Sushi phủ cá hồi hàm lượng đạm"
+        ],
+        "evidence": "2708969",
+        "expected": "8.92 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708969",
+              "2708963",
+              "2708971",
+              "2708967",
+              "2708968"
+            ],
+            "rank": 1,
+            "median_ms": 27.6
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708969",
+              "2708963",
+              "2708968",
+              "2708962",
+              "2708971"
+            ],
+            "rank": 1,
+            "median_ms": 23.54
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708969",
+              "2708971",
+              "2708963",
+              "2708967",
+              "2706844"
+            ],
+            "rank": 1,
+            "median_ms": 8.63
+          }
+        }
+      },
+      {
+        "id": "Q037",
+        "group": "quantity",
+        "question": "100 g Sushi phủ tôm chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Sushi phủ tôm chứa bao nhiêu protein?",
+          "Sushi phủ tôm hàm lượng đạm"
+        ],
+        "evidence": "2708970",
+        "expected": "9.1 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708970",
+              "2708964",
+              "2708968",
+              "2708962",
+              "2708969"
+            ],
+            "rank": 1,
+            "median_ms": 23.34
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708970",
+              "2708971",
+              "2708967",
+              "2708968",
+              "2708972"
+            ],
+            "rank": 1,
+            "median_ms": 7.71
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708970",
+              "2708968",
+              "2708964",
+              "2708967",
+              "2708972"
+            ],
+            "rank": 1,
+            "median_ms": 26.66
+          }
+        }
+      },
+      {
+        "id": "Q038",
+        "group": "quantity",
+        "question": "100 g Sushi phủ cá ngừ chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Sushi phủ cá ngừ chứa bao nhiêu protein?",
+          "Sushi phủ cá ngừ hàm lượng đạm"
+        ],
+        "evidence": "2708971",
+        "expected": "9.66 g",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2708971",
+              "2708969",
+              "2708965",
+              "2708967",
+              "2706844"
+            ],
+            "rank": 1,
+            "median_ms": 8.91
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708971",
+              "2708969",
+              "2708965",
+              "2708967",
+              "2708968"
+            ],
+            "rank": 1,
+            "median_ms": 28.45
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708971",
+              "2708969",
+              "2708968",
+              "2708965",
+              "2708967"
+            ],
+            "rank": 1,
+            "median_ms": 22.95
+          }
+        }
+      },
+      {
+        "id": "Q039",
+        "group": "quantity",
+        "question": "100 g Sushi phủ trứng chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Sushi phủ trứng chứa bao nhiêu protein?",
+          "Sushi phủ trứng hàm lượng đạm"
+        ],
+        "evidence": "2708972",
+        "expected": "7.32 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708972",
+              "2708967",
+              "2708968",
+              "2708970",
+              "2708969"
+            ],
+            "rank": 1,
+            "median_ms": 26.74
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708972",
+              "2708970",
+              "2708964",
+              "2708968",
+              "2708969"
+            ],
+            "rank": 1,
+            "median_ms": 22.79
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708972",
+              "2708971",
+              "2708967",
+              "2705684",
+              "2708968"
+            ],
+            "rank": 1,
+            "median_ms": 7.21
+          }
+        }
+      },
+      {
+        "id": "Q040",
+        "group": "quantity",
+        "question": "100 g Mì ramen thịt bò chứa bao nhiêu protein?",
+        "queries": [
+          "100 g Mì ramen thịt bò chứa bao nhiêu protein?",
+          "Mì ramen thịt bò hàm lượng đạm"
+        ],
+        "evidence": "2709154",
+        "expected": "6.81 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2709154",
+              "2709157",
+              "2709158",
+              "2709156",
+              "2709155"
+            ],
+            "rank": 1,
+            "median_ms": 22.42
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2709154",
+              "2709155",
+              "2709158",
+              "2709156",
+              "2709157"
+            ],
+            "rank": 1,
+            "median_ms": 7.98
+          },
+          "HYBRID": {
+            "chunks": [
+              "2709154",
+              "2709158",
+              "2709155",
+              "2709156",
+              "2709157"
+            ],
+            "rank": 1,
+            "median_ms": 26.47
+          }
+        }
+      },
+      {
+        "id": "Q041",
+        "group": "unaccented",
+        "question": "100 g Mi ramen thit ga co bao nhieu kcal?",
+        "queries": [
+          "100 g Mi ramen thit ga co bao nhieu kcal?",
+          "Mì ramen thịt gà năng lượng"
+        ],
+        "evidence": "2709155",
+        "expected": "126 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2709155",
+              "2709158",
+              "2709154",
+              "2709156",
+              "2709157"
+            ],
+            "rank": 1,
+            "median_ms": 7.21
+          },
+          "HYBRID": {
+            "chunks": [
+              "2709155",
+              "2709156",
+              "2709158",
+              "2709154",
+              "2709157"
+            ],
+            "rank": 1,
+            "median_ms": 26.24
+          },
+          "VECTOR": {
+            "chunks": [
+              "2709156",
+              "2709155",
+              "2709157",
+              "2709158",
+              "2709154"
+            ],
+            "rank": 2,
+            "median_ms": 22.85
+          }
+        }
+      },
+      {
+        "id": "Q042",
+        "group": "unaccented",
+        "question": "100 g Mi ramen ca co bao nhieu kcal?",
+        "queries": [
+          "100 g Mi ramen ca co bao nhieu kcal?",
+          "Mì ramen cá năng lượng"
+        ],
+        "evidence": "2709156",
+        "expected": "112 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2709156",
+              "2709157",
+              "2709155",
+              "2709154",
+              "2709158"
+            ],
+            "rank": 1,
+            "median_ms": 25.86
+          },
+          "VECTOR": {
+            "chunks": [
+              "2709156",
+              "2709157",
+              "2709154",
+              "2709155",
+              "2709158"
+            ],
+            "rank": 1,
+            "median_ms": 23.36
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2709156",
+              "2709155",
+              "2709157",
+              "2709158",
+              "2709154"
+            ],
+            "rank": 1,
+            "median_ms": 7.72
+          }
+        }
+      },
+      {
+        "id": "Q043",
+        "group": "unaccented",
+        "question": "100 g Mi ramen chay co bao nhieu kcal?",
+        "queries": [
+          "100 g Mi ramen chay co bao nhieu kcal?",
+          "Mì ramen chay năng lượng"
+        ],
+        "evidence": "2709157",
+        "expected": "108 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2709157",
+              "2709156",
+              "2709154",
+              "2709155",
+              "2709158"
+            ],
+            "rank": 1,
+            "median_ms": 27.54
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2709157",
+              "2709156",
+              "2709155",
+              "2709158",
+              "2709154"
+            ],
+            "rank": 1,
+            "median_ms": 9.85
+          },
+          "HYBRID": {
+            "chunks": [
+              "2709157",
+              "2709156",
+              "2709155",
+              "2709154",
+              "2709158"
+            ],
+            "rank": 1,
+            "median_ms": 25.6
+          }
+        }
+      },
+      {
+        "id": "Q044",
+        "group": "unaccented",
+        "question": "100 g Mi ramen thit va trung co bao nhieu kcal?",
+        "queries": [
+          "100 g Mi ramen thit va trung co bao nhieu kcal?",
+          "Mì ramen thịt và trứng năng lượng"
+        ],
+        "evidence": "2709158",
+        "expected": "127 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2709158",
+              "2709155",
+              "2709154",
+              "2709156",
+              "2709157"
+            ],
+            "rank": 1,
+            "median_ms": 8.67
+          },
+          "HYBRID": {
+            "chunks": [
+              "2709158",
+              "2709154",
+              "2709156",
+              "2709155",
+              "2709157"
+            ],
+            "rank": 1,
+            "median_ms": 32.88
+          },
+          "VECTOR": {
+            "chunks": [
+              "2709156",
+              "2709154",
+              "2709158",
+              "2709157",
+              "2709155"
+            ],
+            "rank": 3,
+            "median_ms": 26.41
+          }
+        }
+      },
+      {
+        "id": "Q045",
+        "group": "unaccented",
+        "question": "100 g Sup hoanh thanh co bao nhieu kcal?",
+        "queries": [
+          "100 g Sup hoanh thanh co bao nhieu kcal?",
+          "Súp hoành thánh năng lượng"
+        ],
+        "evidence": "2709160",
+        "expected": "33 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2709160",
+              "2708708",
+              "2708705",
+              "2707136",
+              "2707282"
+            ],
+            "rank": 1,
+            "median_ms": 31.44
+          },
+          "VECTOR": {
+            "chunks": [
+              "2709160",
+              "2708708",
+              "2707136",
+              "2708705",
+              "2705792"
+            ],
+            "rank": 1,
+            "median_ms": 25.76
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2709160",
+              "2708708",
+              "2707282",
+              "2710114",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 8.09
+          }
+        }
+      },
+      {
+        "id": "Q046",
+        "group": "unaccented",
+        "question": "100 g Kimchi co bao nhieu kcal?",
+        "queries": [
+          "100 g Kimchi co bao nhieu kcal?",
+          "Kimchi năng lượng"
+        ],
+        "evidence": "2710077",
+        "expected": "15 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2710077",
+              "2709815",
+              "2709830",
+              "2708950",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 25.36
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2710077",
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.84
+          },
+          "HYBRID": {
+            "chunks": [
+              "2710077",
+              "vn-14",
+              "2709815",
+              "2709830",
+              "2708950"
+            ],
+            "rank": 1,
+            "median_ms": 25.57
+          }
+        }
+      },
+      {
+        "id": "Q047",
+        "group": "unaccented",
+        "question": "100 g Mi lo mein khong thit co bao nhieu kcal?",
+        "queries": [
+          "100 g Mi lo mein khong thit co bao nhieu kcal?",
+          "Mì lo mein không thịt năng lượng"
+        ],
+        "evidence": "2708799",
+        "expected": "121 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2708799",
+              "2708801",
+              "2708800",
+              "2709155",
+              "2709158"
+            ],
+            "rank": 1,
+            "median_ms": 8.49
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708799",
+              "2708801",
+              "2708800",
+              "2709155",
+              "2709158"
+            ],
+            "rank": 1,
+            "median_ms": 28.19
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708799",
+              "2708801",
+              "2708800",
+              "2707613",
+              "2708944"
+            ],
+            "rank": 1,
+            "median_ms": 23.95
+          }
+        }
+      },
+      {
+        "id": "Q048",
+        "group": "unaccented",
+        "question": "100 g Mi lo mein tom co bao nhieu kcal?",
+        "queries": [
+          "100 g Mi lo mein tom co bao nhieu kcal?",
+          "Mì lo mein tôm năng lượng"
+        ],
+        "evidence": "2708800",
+        "expected": "121 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708800",
+              "2708799",
+              "2708801",
+              "2708944",
+              "2708811"
+            ],
+            "rank": 1,
+            "median_ms": 26.63
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708800",
+              "2708799",
+              "2708944",
+              "2708801",
+              "2706462"
+            ],
+            "rank": 1,
+            "median_ms": 23.86
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708800",
+              "2708799",
+              "2708801",
+              "2708944",
+              "2708811"
+            ],
+            "rank": 1,
+            "median_ms": 7.18
+          }
+        }
+      },
+      {
+        "id": "Q049",
+        "group": "unaccented",
+        "question": "100 g Mi lo mein thit heo co bao nhieu kcal?",
+        "queries": [
+          "100 g Mi lo mein thit heo co bao nhieu kcal?",
+          "Mì lo mein thịt heo năng lượng"
+        ],
+        "evidence": "2708801",
+        "expected": "138 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708801",
+              "2708799",
+              "2708800",
+              "2708944",
+              "2707613"
+            ],
+            "rank": 1,
+            "median_ms": 24.0
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708801",
+              "2708799",
+              "2708800",
+              "2709155",
+              "2709158"
+            ],
+            "rank": 1,
+            "median_ms": 8.1
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708801",
+              "2708799",
+              "2708800",
+              "2709158",
+              "2709155"
+            ],
+            "rank": 1,
+            "median_ms": 32.77
+          }
+        }
+      },
+      {
+        "id": "Q050",
+        "group": "unaccented",
+        "question": "100 g Sup chua cay kieu Hoa co bao nhieu kcal?",
+        "queries": [
+          "100 g Sup chua cay kieu Hoa co bao nhieu kcal?",
+          "Súp chua cay kiểu Hoa năng lượng"
+        ],
+        "evidence": "2707136",
+        "expected": "39 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2707136",
+              "2707139",
+              "2707138",
+              "2707194",
+              "2707282"
+            ],
+            "rank": 1,
+            "median_ms": 8.14
+          },
+          "HYBRID": {
+            "chunks": [
+              "2707136",
+              "2707138",
+              "vn-14",
+              "2707194",
+              "2707139"
+            ],
+            "rank": 1,
+            "median_ms": 27.76
+          },
+          "VECTOR": {
+            "chunks": [
+              "2707136",
+              "2709160",
+              "vn-14",
+              "2708705",
+              "2708708"
+            ],
+            "rank": 1,
+            "median_ms": 26.8
+          }
+        }
+      },
+      {
+        "id": "Q051",
+        "group": "unaccented",
+        "question": "100 g Sup trung danh tan co bao nhieu kcal?",
+        "queries": [
+          "100 g Sup trung danh tan co bao nhieu kcal?",
+          "Súp trứng đánh tan năng lượng"
+        ],
+        "evidence": "2707282",
+        "expected": "27 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2707282",
+              "2709160",
+              "vn-14",
+              "2708972",
+              "2708984"
+            ],
+            "rank": 1,
+            "median_ms": 27.19
+          },
+          "VECTOR": {
+            "chunks": [
+              "2707282",
+              "2709160",
+              "2708984",
+              "2707136",
+              "2708972"
+            ],
+            "rank": 1,
+            "median_ms": 23.25
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2707282",
+              "vn-26",
+              "2710114",
+              "vn-14",
+              "2707139"
+            ],
+            "rank": 1,
+            "median_ms": 7.23
+          }
+        }
+      },
+      {
+        "id": "Q052",
+        "group": "unaccented",
+        "question": "100 g Banh mi det naan co bao nhieu kcal?",
+        "queries": [
+          "100 g Banh mi det naan co bao nhieu kcal?",
+          "Bánh mì dẹt naan năng lượng"
+        ],
+        "evidence": "2707613",
+        "expected": "311 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2707613",
+              "2708044",
+              "2708730",
+              "2705683",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 23.97
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2707613",
+              "vn-26",
+              "2708811",
+              "2709156",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 7.76
+          },
+          "HYBRID": {
+            "chunks": [
+              "2707613",
+              "vn-26",
+              "2708044",
+              "2708730",
+              "2705683"
+            ],
+            "rank": 1,
+            "median_ms": 27.72
+          }
+        }
+      },
+      {
+        "id": "Q053",
+        "group": "unaccented",
+        "question": "100 g Ceviche co bao nhieu kcal?",
+        "queries": [
+          "100 g Ceviche co bao nhieu kcal?",
+          "Ceviche năng lượng"
+        ],
+        "evidence": "2706463",
+        "expected": "63 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2706463",
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.58
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706463",
+              "2708961",
+              "2708965",
+              "2708963",
+              "2708966"
+            ],
+            "rank": 1,
+            "median_ms": 24.58
+          },
+          "VECTOR": {
+            "chunks": [
+              "2706463",
+              "2708961",
+              "2708965",
+              "2708963",
+              "2708966"
+            ],
+            "rank": 1,
+            "median_ms": 24.7
+          }
+        }
+      },
+      {
+        "id": "Q054",
+        "group": "unaccented",
+        "question": "100 g Com paella hai san co bao nhieu kcal?",
+        "queries": [
+          "100 g Com paella hai san co bao nhieu kcal?",
+          "Cơm paella hải sản năng lượng"
+        ],
+        "evidence": "2706711",
+        "expected": "143 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2706711",
+              "2708807",
+              "2705792",
+              "2706727",
+              "2709815"
+            ],
+            "rank": 1,
+            "median_ms": 26.52
+          },
+          "VECTOR": {
+            "chunks": [
+              "2706711",
+              "2705792",
+              "2709815",
+              "2708807",
+              "2709830"
+            ],
+            "rank": 1,
+            "median_ms": 23.92
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2706711",
+              "2708807",
+              "2707432",
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 6.2
+          }
+        }
+      },
+      {
+        "id": "Q055",
+        "group": "unaccented",
+        "question": "100 g Com jambalaya voi thit co bao nhieu kcal?",
+        "queries": [
+          "100 g Com jambalaya voi thit co bao nhieu kcal?",
+          "Cơm jambalaya với thịt năng lượng"
+        ],
+        "evidence": "2706727",
+        "expected": "161 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2706727",
+              "2707142",
+              "2709131",
+              "2705792",
+              "2708606"
+            ],
+            "rank": 1,
+            "median_ms": 22.89
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2706727",
+              "2706621",
+              "2707432",
+              "vn-26",
+              "2708950"
+            ],
+            "rank": 1,
+            "median_ms": 6.92
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706727",
+              "2706621",
+              "2707142",
+              "vn-14",
+              "2709131"
+            ],
+            "rank": 1,
+            "median_ms": 26.58
+          }
+        }
+      },
+      {
+        "id": "Q056",
+        "group": "unaccented",
+        "question": "100 g Sup gumbo tom co bao nhieu kcal?",
+        "queries": [
+          "100 g Sup gumbo tom co bao nhieu kcal?",
+          "Súp gumbo tôm năng lượng"
+        ],
+        "evidence": "2707142",
+        "expected": "61 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2707142",
+              "vn-26",
+              "2707282",
+              "vn-14",
+              "2710114"
+            ],
+            "rank": 1,
+            "median_ms": 6.6
+          },
+          "HYBRID": {
+            "chunks": [
+              "2707142",
+              "vn-14",
+              "2708970",
+              "2706462",
+              "2708964"
+            ],
+            "rank": 1,
+            "median_ms": 27.14
+          },
+          "VECTOR": {
+            "chunks": [
+              "2707142",
+              "2706462",
+              "2708964",
+              "2708800",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 23.7
+          }
+        }
+      },
+      {
+        "id": "Q057",
+        "group": "unaccented",
+        "question": "100 g Hummus nguyen vi co bao nhieu kcal?",
+        "queries": [
+          "100 g Hummus nguyen vi co bao nhieu kcal?",
+          "Hummus nguyên vị năng lượng"
+        ],
+        "evidence": "2707402",
+        "expected": "243 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2707402",
+              "2708441",
+              "2707861",
+              "2707408",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 25.51
+          },
+          "VECTOR": {
+            "chunks": [
+              "2707402",
+              "2707408",
+              "2708441",
+              "2710028",
+              "2708708"
+            ],
+            "rank": 1,
+            "median_ms": 23.74
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2707402",
+              "2707861",
+              "2708441",
+              "2708304",
+              "2708325"
+            ],
+            "rank": 1,
+            "median_ms": 5.3
+          }
+        }
+      },
+      {
+        "id": "Q058",
+        "group": "unaccented",
+        "question": "100 g Falafel co bao nhieu kcal?",
+        "queries": [
+          "100 g Falafel co bao nhieu kcal?",
+          "Falafel năng lượng"
+        ],
+        "evidence": "2707408",
+        "expected": "514 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2707408",
+              "2709131",
+              "2709830",
+              "2707402",
+              "2708044"
+            ],
+            "rank": 1,
+            "median_ms": 23.48
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2707408",
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.51
+          },
+          "HYBRID": {
+            "chunks": [
+              "2707408",
+              "vn-14",
+              "2709131",
+              "2709830",
+              "2707402"
+            ],
+            "rank": 1,
+            "median_ms": 24.01
+          }
+        }
+      },
+      {
+        "id": "Q059",
+        "group": "unaccented",
+        "question": "100 g Couscous nguyen vi co bao nhieu kcal?",
+        "queries": [
+          "100 g Couscous nguyen vi co bao nhieu kcal?",
+          "Couscous nguyên vị năng lượng"
+        ],
+        "evidence": "2708441",
+        "expected": "111 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2708441",
+              "2707402",
+              "2707861",
+              "2708304",
+              "2708325"
+            ],
+            "rank": 1,
+            "median_ms": 5.57
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708441",
+              "2707402",
+              "vn-14",
+              "2707861",
+              "2708304"
+            ],
+            "rank": 1,
+            "median_ms": 26.73
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708441",
+              "vn-14",
+              "2709815",
+              "2709131",
+              "2708705"
+            ],
+            "rank": 1,
+            "median_ms": 26.68
+          }
+        }
+      },
+      {
+        "id": "Q060",
+        "group": "unaccented",
+        "question": "100 g Enchilada thit bo co bao nhieu kcal?",
+        "queries": [
+          "100 g Enchilada thit bo co bao nhieu kcal?",
+          "Enchilada thịt bò năng lượng"
+        ],
+        "evidence": "2708566",
+        "expected": "191 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708566",
+              "2708569",
+              "2708568",
+              "2709308",
+              "2708732"
+            ],
+            "rank": 1,
+            "median_ms": 35.06
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708569",
+              "2708566",
+              "2708568",
+              "2708593",
+              "2708591"
+            ],
+            "rank": 2,
+            "median_ms": 39.34
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708566",
+              "2708569",
+              "2708732",
+              "2708568",
+              "2709154"
+            ],
+            "rank": 1,
+            "median_ms": 7.67
+          }
+        }
+      },
+      {
+        "id": "Q061",
+        "group": "general",
+        "question": "Năng lượng trên mỗi 100 g Enchilada thịt gà là bao nhiêu?",
+        "queries": [
+          "Năng lượng trên mỗi 100 g Enchilada thịt gà là bao nhiêu?"
+        ],
+        "evidence": "2708568",
+        "expected": "178 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708568",
+              "2708569",
+              "2708566",
+              "2708593",
+              "2708563"
+            ],
+            "rank": 1,
+            "median_ms": 12.56
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708568",
+              "2707194",
+              "2708569",
+              "vn-26",
+              "2709155"
+            ],
+            "rank": 1,
+            "median_ms": 3.63
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708568",
+              "2708569",
+              "2707194",
+              "2708566",
+              "2708593"
+            ],
+            "rank": 1,
+            "median_ms": 13.65
+          }
+        }
+      },
+      {
+        "id": "Q062",
+        "group": "general",
+        "question": "Năng lượng trên mỗi 100 g Enchilada không thịt là bao nhiêu?",
+        "queries": [
+          "Năng lượng trên mỗi 100 g Enchilada không thịt là bao nhiêu?"
+        ],
+        "evidence": "2708569",
+        "expected": "165 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2708569",
+              "vn-26",
+              "2708568",
+              "2708566",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.92
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708569",
+              "2708568",
+              "2708566",
+              "vn-26",
+              "2708591"
+            ],
+            "rank": 1,
+            "median_ms": 13.17
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708569",
+              "2708568",
+              "2708566",
+              "2708591",
+              "2708593"
+            ],
+            "rank": 1,
+            "median_ms": 12.04
+          }
+        }
+      },
+      {
+        "id": "Q063",
+        "group": "general",
+        "question": "Năng lượng trên mỗi 100 g Quesadilla chỉ có phô mai là bao nhiêu?",
+        "queries": [
+          "Năng lượng trên mỗi 100 g Quesadilla chỉ có phô mai là bao nhiêu?"
+        ],
+        "evidence": "2708591",
+        "expected": "316 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708591",
+              "2705792",
+              "2708593",
+              "vn-26",
+              "2708568"
+            ],
+            "rank": 1,
+            "median_ms": 13.95
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708591",
+              "2708593",
+              "2708568",
+              "2708569",
+              "2708563"
+            ],
+            "rank": 1,
+            "median_ms": 12.69
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708591",
+              "vn-26",
+              "2708811",
+              "2708768",
+              "2708772"
+            ],
+            "rank": 1,
+            "median_ms": 3.83
+          }
+        }
+      },
+      {
+        "id": "Q064",
+        "group": "general",
+        "question": "Năng lượng trên mỗi 100 g Quesadilla thịt gà là bao nhiêu?",
+        "queries": [
+          "Năng lượng trên mỗi 100 g Quesadilla thịt gà là bao nhiêu?"
+        ],
+        "evidence": "2708593",
+        "expected": "287 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708593",
+              "2708591",
+              "2708568",
+              "2708563",
+              "2708569"
+            ],
+            "rank": 1,
+            "median_ms": 12.44
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708593",
+              "2707194",
+              "vn-26",
+              "2709155",
+              "2708568"
+            ],
+            "rank": 1,
+            "median_ms": 3.44
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708593",
+              "2708568",
+              "2708806",
+              "2708591",
+              "2707194"
+            ],
+            "rank": 1,
+            "median_ms": 14.07
+          }
+        }
+      },
+      {
+        "id": "Q065",
+        "group": "general",
+        "question": "Năng lượng trên mỗi 100 g Fajita tôm là bao nhiêu?",
+        "queries": [
+          "Năng lượng trên mỗi 100 g Fajita tôm là bao nhiêu?"
+        ],
+        "evidence": "2708606",
+        "expected": "189 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "vn-26",
+              "2708606",
+              "vn-14"
+            ],
+            "rank": 2,
+            "median_ms": 2.75
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708606",
+              "vn-26",
+              "2706462",
+              "2708970",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 13.49
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708606",
+              "2706462",
+              "2708970",
+              "2708800",
+              "2708964"
+            ],
+            "rank": 1,
+            "median_ms": 11.6
+          }
+        }
+      },
+      {
+        "id": "Q066",
+        "group": "general",
+        "question": "Năng lượng trên mỗi 100 g Burrito tô với gà, đậu và cơm là bao nhiêu?",
+        "queries": [
+          "Năng lượng trên mỗi 100 g Burrito tô với gà, đậu và cơm là bao nhiêu?"
+        ],
+        "evidence": "2708563",
+        "expected": "145 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708563",
+              "2708593",
+              "vn-26",
+              "2708568",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 13.31
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708563",
+              "2708593",
+              "2708568",
+              "2708591",
+              "2708566"
+            ],
+            "rank": 1,
+            "median_ms": 12.54
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708563",
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.51
+          }
+        }
+      },
+      {
+        "id": "Q067",
+        "group": "general",
+        "question": "Năng lượng trên mỗi 100 g Bánh pierogi là bao nhiêu?",
+        "queries": [
+          "Năng lượng trên mỗi 100 g Bánh pierogi là bao nhiêu?"
+        ],
+        "evidence": "2708720",
+        "expected": "195 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708720",
+              "vn-26",
+              "2708070",
+              "2708044",
+              "2708304"
+            ],
+            "rank": 1,
+            "median_ms": 13.03
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-26",
+              "2708720",
+              "vn-14"
+            ],
+            "rank": 2,
+            "median_ms": 2.5
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708720",
+              "vn-26",
+              "2708070",
+              "vn-14",
+              "2708044"
+            ],
+            "rank": 1,
+            "median_ms": 13.42
+          }
+        }
+      },
+      {
+        "id": "Q068",
+        "group": "general",
+        "question": "Năng lượng trên mỗi 100 g Lasagna thịt kiểu nhà làm là bao nhiêu?",
+        "queries": [
+          "Năng lượng trên mỗi 100 g Lasagna thịt kiểu nhà làm là bao nhiêu?"
+        ],
+        "evidence": "2708753",
+        "expected": "206 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2708753",
+              "2708759",
+              "2707194",
+              "vn-26",
+              "2708593"
+            ],
+            "rank": 1,
+            "median_ms": 3.14
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708753",
+              "2708759",
+              "vn-26",
+              "vn-14",
+              "2708044"
+            ],
+            "rank": 1,
+            "median_ms": 13.42
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708753",
+              "2708759",
+              "2708044",
+              "2708763",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 12.11
+          }
+        }
+      },
+      {
+        "id": "Q069",
+        "group": "general",
+        "question": "Năng lượng trên mỗi 100 g Lasagna rau củ không thịt là bao nhiêu?",
+        "queries": [
+          "Năng lượng trên mỗi 100 g Lasagna rau củ không thịt là bao nhiêu?"
+        ],
+        "evidence": "2708759",
+        "expected": "188 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708759",
+              "2708753",
+              "2707477",
+              "2708763",
+              "2706739"
+            ],
+            "rank": 1,
+            "median_ms": 13.8
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708759",
+              "2708753",
+              "2708763",
+              "2708772",
+              "2708044"
+            ],
+            "rank": 1,
+            "median_ms": 12.5
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708759",
+              "2707477",
+              "2706739",
+              "2710067",
+              "2708753"
+            ],
+            "rank": 1,
+            "median_ms": 5.77
+          }
+        }
+      },
+      {
+        "id": "Q070",
+        "group": "general",
+        "question": "Năng lượng trên mỗi 100 g Ravioli nhân thịt là bao nhiêu?",
+        "queries": [
+          "Năng lượng trên mỗi 100 g Ravioli nhân thịt là bao nhiêu?"
+        ],
+        "evidence": "2708763",
+        "expected": "190 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708763",
+              "2708772",
+              "2708768",
+              "2708759",
+              "2710028"
+            ],
+            "rank": 1,
+            "median_ms": 13.54
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708763",
+              "vn-26",
+              "2708768",
+              "2708772",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.52
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708763",
+              "2708772",
+              "2708768",
+              "vn-26",
+              "2708759"
+            ],
+            "rank": 1,
+            "median_ms": 14.01
+          }
+        }
+      },
+      {
+        "id": "Q071",
+        "group": "follow-up",
+        "question": "Còn chất béo thì bao nhiêu?",
+        "queries": [
+          "Còn chất béo thì bao nhiêu?",
+          "Mã thực phẩm 2708768 Ravioli nhân phô mai sốt cà chua lipid trên 100 g"
+        ],
+        "evidence": "2708768",
+        "expected": "2.3 g",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2708768"
+            ],
+            "rank": 1,
+            "median_ms": 2.83
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708768",
+              "2706739",
+              "2708772",
+              "2706621",
+              "2708763"
+            ],
+            "rank": 1,
+            "median_ms": 25.8
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708768",
+              "2706739",
+              "2708772",
+              "2706621",
+              "2708763"
+            ],
+            "rank": 1,
+            "median_ms": 23.35
+          }
+        }
+      },
+      {
+        "id": "Q072",
+        "group": "follow-up",
+        "question": "Còn chất béo thì bao nhiêu?",
+        "queries": [
+          "Còn chất béo thì bao nhiêu?",
+          "Mã thực phẩm 2708772 Ravioli nhân phô mai và cải bó xôi lipid trên 100 g"
+        ],
+        "evidence": "2708772",
+        "expected": "4.51 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2708772",
+              "2706739",
+              "2708763",
+              "2706621",
+              "2708768"
+            ],
+            "rank": 1,
+            "median_ms": 24.25
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708772",
+              "2706739",
+              "2708763",
+              "2706621",
+              "2708768"
+            ],
+            "rank": 1,
+            "median_ms": 23.36
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708772"
+            ],
+            "rank": 1,
+            "median_ms": 3.22
+          }
+        }
+      },
+      {
+        "id": "Q073",
+        "group": "follow-up",
+        "question": "Còn chất béo thì bao nhiêu?",
+        "queries": [
+          "Còn chất béo thì bao nhiêu?",
+          "Mã thực phẩm 2708811 Mì macaroni hoặc mì sợi với phô mai lipid trên 100 g"
+        ],
+        "evidence": "2708811",
+        "expected": "10.5 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2708811",
+              "2706739",
+              "2708799",
+              "2706621",
+              "2708800"
+            ],
+            "rank": 1,
+            "median_ms": 23.33
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2708811"
+            ],
+            "rank": 1,
+            "median_ms": 2.93
+          },
+          "HYBRID": {
+            "chunks": [
+              "2708811",
+              "2706739",
+              "2708799",
+              "2706621",
+              "2708800"
+            ],
+            "rank": 1,
+            "median_ms": 24.54
+          }
+        }
+      },
+      {
+        "id": "Q074",
+        "group": "follow-up",
+        "question": "Còn chất béo thì bao nhiêu?",
+        "queries": [
+          "Còn chất béo thì bao nhiêu?",
+          "Mã thực phẩm 2709131 Salad tabbouleh lipid trên 100 g"
+        ],
+        "evidence": "2709131",
+        "expected": "9.66 g",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2709131"
+            ],
+            "rank": 1,
+            "median_ms": 3.25
+          },
+          "HYBRID": {
+            "chunks": [
+              "2709131",
+              "2706739",
+              "2709830",
+              "2706621",
+              "2708944"
+            ],
+            "rank": 1,
+            "median_ms": 23.67
+          },
+          "VECTOR": {
+            "chunks": [
+              "2709131",
+              "2706739",
+              "2709830",
+              "2706621",
+              "2708944"
+            ],
+            "rank": 1,
+            "median_ms": 23.12
+          }
+        }
+      },
+      {
+        "id": "Q075",
+        "group": "follow-up",
+        "question": "Còn chất béo thì bao nhiêu?",
+        "queries": [
+          "Còn chất béo thì bao nhiêu?",
+          "Mã thực phẩm 2709308 Guacamole có cà chua lipid trên 100 g"
+        ],
+        "evidence": "2709308",
+        "expected": "13.1 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2709308",
+              "2708418",
+              "2706739",
+              "2708944",
+              "2706621"
+            ],
+            "rank": 1,
+            "median_ms": 24.19
+          },
+          "VECTOR": {
+            "chunks": [
+              "2708418",
+              "2709308",
+              "2706739",
+              "2708944",
+              "2706621"
+            ],
+            "rank": 2,
+            "median_ms": 22.71
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2709308"
+            ],
+            "rank": 1,
+            "median_ms": 3.05
+          }
+        }
+      },
+      {
+        "id": "Q076",
+        "group": "follow-up",
+        "question": "Còn chất béo thì bao nhiêu?",
+        "queries": [
+          "Còn chất béo thì bao nhiêu?",
+          "Mã thực phẩm 2710028 Rau củ hầm ratatouille lipid trên 100 g"
+        ],
+        "evidence": "2710028",
+        "expected": "4.73 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2706739",
+              "2707477",
+              "2710028",
+              "2710065",
+              "2706621"
+            ],
+            "rank": 3,
+            "median_ms": 29.05
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2710028"
+            ],
+            "rank": 1,
+            "median_ms": 3.16
+          },
+          "HYBRID": {
+            "chunks": [
+              "2710028",
+              "2706739",
+              "2707477",
+              "2710065",
+              "2706621"
+            ],
+            "rank": 1,
+            "median_ms": 24.72
+          }
+        }
+      },
+      {
+        "id": "Q077",
+        "group": "follow-up",
+        "question": "Còn chất béo thì bao nhiêu?",
+        "queries": [
+          "Còn chất béo thì bao nhiêu?",
+          "Mã thực phẩm 2710105 Súp củ dền borscht lipid trên 100 g"
+        ],
+        "evidence": "2710105",
+        "expected": "0.37 g",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2710105"
+            ],
+            "rank": 1,
+            "median_ms": 3.19
+          },
+          "HYBRID": {
+            "chunks": [
+              "2710105",
+              "2707136",
+              "2706739",
+              "2710114",
+              "2706621"
+            ],
+            "rank": 1,
+            "median_ms": 23.8
+          },
+          "VECTOR": {
+            "chunks": [
+              "2707136",
+              "2710105",
+              "2706739",
+              "2710114",
+              "2706621"
+            ],
+            "rank": 2,
+            "median_ms": 23.11
+          }
+        }
+      },
+      {
+        "id": "Q078",
+        "group": "follow-up",
+        "question": "Còn chất béo thì bao nhiêu?",
+        "queries": [
+          "Còn chất béo thì bao nhiêu?",
+          "Mã thực phẩm 2710106 Súp gazpacho lipid trên 100 g"
+        ],
+        "evidence": "2710106",
+        "expected": "0.63 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2710106",
+              "2706739",
+              "2707142",
+              "2706621",
+              "2710114"
+            ],
+            "rank": 1,
+            "median_ms": 24.4
+          },
+          "VECTOR": {
+            "chunks": [
+              "2710106",
+              "2706739",
+              "2707142",
+              "2706621",
+              "2710114"
+            ],
+            "rank": 1,
+            "median_ms": 24.04
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2710106"
+            ],
+            "rank": 1,
+            "median_ms": 2.96
+          }
+        }
+      },
+      {
+        "id": "Q079",
+        "group": "follow-up",
+        "question": "Còn chất béo thì bao nhiêu?",
+        "queries": [
+          "Còn chất béo thì bao nhiêu?",
+          "Mã thực phẩm 2710114 Súp minestrone lipid trên 100 g"
+        ],
+        "evidence": "2710114",
+        "expected": "0.5 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2710114",
+              "2706739",
+              "2710106",
+              "2706621",
+              "2709160"
+            ],
+            "rank": 1,
+            "median_ms": 26.27
+          },
+          "LEXICAL": {
+            "chunks": [
+              "2710114"
+            ],
+            "rank": 1,
+            "median_ms": 3.45
+          },
+          "HYBRID": {
+            "chunks": [
+              "2710114",
+              "2706739",
+              "2710106",
+              "2706621",
+              "2709160"
+            ],
+            "rank": 1,
+            "median_ms": 25.25
+          }
+        }
+      },
+      {
+        "id": "Q080",
+        "group": "follow-up",
+        "question": "Còn chất béo thì bao nhiêu?",
+        "queries": [
+          "Còn chất béo thì bao nhiêu?",
+          "Mã thực phẩm 2705683 Bánh flan lipid trên 100 g"
+        ],
+        "evidence": "2705683",
+        "expected": "4.94 g",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "2705683"
+            ],
+            "rank": 1,
+            "median_ms": 3.09
+          },
+          "HYBRID": {
+            "chunks": [
+              "2705683",
+              "2706739",
+              "2708044",
+              "2706621",
+              "2707861"
+            ],
+            "rank": 1,
+            "median_ms": 24.67
+          },
+          "VECTOR": {
+            "chunks": [
+              "2705683",
+              "2706739",
+              "2708044",
+              "2706621",
+              "2707861"
+            ],
+            "rank": 1,
+            "median_ms": 23.01
+          }
+        }
+      },
+      {
+        "id": "Q081",
+        "group": "bilingual",
+        "question": "Theo FDA, mè có phải dị nguyên chính không?",
+        "queries": [
+          "Theo FDA, mè có phải dị nguyên chính không?",
+          "Is sesame a major food allergen according to FDA?"
+        ],
+        "evidence": "fda-1",
+        "expected": "mè|vừng",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "2708705",
+              "2707125",
+              "2708708"
+            ],
+            "rank": 1,
+            "median_ms": 24.49
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "2708705",
+              "fda-2",
+              "2707125",
+              "2708708"
+            ],
+            "rank": 1,
+            "median_ms": 22.67
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 3.72
+          }
+        }
+      },
+      {
+        "id": "Q082",
+        "group": "bilingual",
+        "question": "FDA nói nguồn dị nguyên được ghi ở đâu?",
+        "queries": [
+          "FDA nói nguồn dị nguyên được ghi ở đâu?",
+          "Where are sources of major food allergens declared on the label?"
+        ],
+        "evidence": "fda-2",
+        "expected": "thành phần|contains",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "2707125",
+              "fda-2",
+              "2707477",
+              "2708971"
+            ],
+            "rank": 3,
+            "median_ms": 23.13
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 2,
+            "median_ms": 3.57
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "2707125",
+              "2707477",
+              "2708971"
+            ],
+            "rank": 2,
+            "median_ms": 25.06
+          }
+        }
+      },
+      {
+        "id": "Q083",
+        "group": "bilingual",
+        "question": "FDA liệt kê những triệu chứng dị ứng nào?",
+        "queries": [
+          "FDA liệt kê những triệu chứng dị ứng nào?",
+          "FDA symptoms of food allergies"
+        ],
+        "evidence": "fda-2",
+        "expected": "mề đay|phát ban|ho",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "fda-2",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 3.25
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-2",
+              "fda-1",
+              "2710077",
+              "2708811",
+              "2706387"
+            ],
+            "rank": 1,
+            "median_ms": 23.62
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-2",
+              "2710077",
+              "fda-1",
+              "2708811",
+              "2706387"
+            ],
+            "rank": 1,
+            "median_ms": 22.35
+          }
+        }
+      },
+      {
+        "id": "Q084",
+        "group": "bilingual",
+        "question": "FDA có nêu đậu phộng không?",
+        "queries": [
+          "FDA có nêu đậu phộng không?",
+          "peanuts FDA major food allergens"
+        ],
+        "evidence": "fda-1",
+        "expected": "đậu phộng|lạc",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "2707125",
+              "2707477",
+              "2706739"
+            ],
+            "rank": 1,
+            "median_ms": 27.83
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "2707125",
+              "fda-2",
+              "2707477",
+              "2706739"
+            ],
+            "rank": 1,
+            "median_ms": 24.19
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 3.52
+          }
+        }
+      },
+      {
+        "id": "Q085",
+        "group": "bilingual",
+        "question": "FDA có nêu đậu nành không?",
+        "queries": [
+          "FDA có nêu đậu nành không?",
+          "soybeans FDA major food allergens"
+        ],
+        "evidence": "fda-1",
+        "expected": "đậu nành|đậu tương",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "2707477",
+              "fda-2",
+              "2706739",
+              "2708705"
+            ],
+            "rank": 1,
+            "median_ms": 24.53
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 3.08
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "2707477",
+              "2706739",
+              "2708705"
+            ],
+            "rank": 1,
+            "median_ms": 24.55
+          }
+        }
+      },
+      {
+        "id": "Q086",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900100 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900100 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.65
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706462",
+              "2708800",
+              "2708801"
+            ],
+            "rank": 0,
+            "median_ms": 12.82
+          },
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706462",
+              "2708800",
+              "2708801"
+            ],
+            "rank": 0,
+            "median_ms": 12.28
+          }
+        }
+      },
+      {
+        "id": "Q087",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900101 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900101 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706462",
+              "2706387",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 13.06
+          },
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706462",
+              "2706387",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 12.37
+          },
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.2
+          }
+        }
+      },
+      {
+        "id": "Q088",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900102 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900102 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2706387",
+              "2708799",
+              "2706462",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 12.04
+          },
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 2.53
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2706387",
+              "2708799",
+              "2706462",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 17.64
+          }
+        }
+      },
+      {
+        "id": "Q089",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900103 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900103 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.6
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706462",
+              "2706387",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 13.58
+          },
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706462",
+              "2706387",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 12.19
+          }
+        }
+      },
+      {
+        "id": "Q090",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900104 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900104 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706387",
+              "2706462",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 12.64
+          },
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706387",
+              "2706462",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 12.12
+          },
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.74
+          }
+        }
+      },
+      {
+        "id": "Q091",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900105 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900105 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2706387",
+              "2708799",
+              "2706462",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 11.82
+          },
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.4
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2706387",
+              "2708799",
+              "2706462",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 12.53
+          }
+        }
+      },
+      {
+        "id": "Q092",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900106 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900106 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.25
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706462",
+              "2706387",
+              "2708964"
+            ],
+            "rank": 0,
+            "median_ms": 12.35
+          },
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706462",
+              "2706387",
+              "2708964"
+            ],
+            "rank": 0,
+            "median_ms": 11.9
+          }
+        }
+      },
+      {
+        "id": "Q093",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900107 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900107 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2708964",
+              "2706739",
+              "2706462"
+            ],
+            "rank": 0,
+            "median_ms": 12.35
+          },
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2708964",
+              "2706739",
+              "2706462"
+            ],
+            "rank": 0,
+            "median_ms": 12.19
+          },
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.26
+          }
+        }
+      },
+      {
+        "id": "Q094",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900108 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900108 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2706387",
+              "2708418",
+              "2708799",
+              "2706462"
+            ],
+            "rank": 0,
+            "median_ms": 12.24
+          },
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.28
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2706387",
+              "2708418",
+              "2708799",
+              "2706462"
+            ],
+            "rank": 0,
+            "median_ms": 12.55
+          }
+        }
+      },
+      {
+        "id": "Q095",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900109 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900109 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.24
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706387",
+              "2706462",
+              "2708801"
+            ],
+            "rank": 0,
+            "median_ms": 12.8
+          },
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706387",
+              "2706462",
+              "2708801"
+            ],
+            "rank": 0,
+            "median_ms": 12.5
+          }
+        }
+      },
+      {
+        "id": "Q096",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900110 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900110 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706387",
+              "2706462",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 13.79
+          },
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706387",
+              "2706462",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 13.03
+          },
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 2.3
+          }
+        }
+      },
+      {
+        "id": "Q097",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900111 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900111 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2707613",
+              "2708799",
+              "2706387",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 13.6
+          },
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.28
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2707613",
+              "2708799",
+              "2706387",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 14.15
+          }
+        }
+      },
+      {
+        "id": "Q098",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900112 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900112 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.79
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706387",
+              "2707613",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 13.93
+          },
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2706387",
+              "2707613",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 13.0
+          }
+        }
+      },
+      {
+        "id": "Q099",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900113 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900113 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2707613",
+              "2706387",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 14.31
+          },
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2707613",
+              "2706387",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 12.51
+          },
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.5
+          }
+        }
+      },
+      {
+        "id": "Q100",
+        "group": "missing",
+        "question": "Mã thực phẩm 9900114 có bao nhiêu iốt trong 100 g?",
+        "queries": [
+          "Mã thực phẩm 9900114 có bao nhiêu iốt trong 100 g?"
+        ],
+        "evidence": null,
+        "expected": null,
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2707613",
+              "2706387",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 12.94
+          },
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.43
+          },
+          "HYBRID": {
+            "chunks": [
+              "2706621",
+              "2708799",
+              "2707613",
+              "2706387",
+              "2706739"
+            ],
+            "rank": 0,
+            "median_ms": 12.5
+          }
+        }
+      }
+    ]
+  },
+  "legacy": {
+    "chunks": 4,
+    "embedding_inputs": 101,
+    "summary": {
+      "VECTOR": {
+        "retrieval": {
+          "n_answerable": 50,
+          "hit_1": 43,
+          "hit_5": 47,
+          "mrr_5": 0.885,
+          "missing_with_candidates": 0,
+          "p95_ms": 6.13,
+          "groups": {
+            "fda": {
+              "count": 30,
+              "hit1": 23,
+              "hit5": 27
+            },
+            "vn": {
+              "count": 20,
+              "hit1": 20,
+              "hit5": 20
+            }
+          }
+        }
+      },
+      "LEXICAL": {
+        "retrieval": {
+          "n_answerable": 50,
+          "hit_1": 43,
+          "hit_5": 47,
+          "mrr_5": 0.8933,
+          "missing_with_candidates": 0,
+          "p95_ms": 6.82,
+          "groups": {
+            "fda": {
+              "count": 30,
+              "hit1": 23,
+              "hit5": 27
+            },
+            "vn": {
+              "count": 20,
+              "hit1": 20,
+              "hit5": 20
+            }
+          }
+        }
+      },
+      "HYBRID": {
+        "retrieval": {
+          "n_answerable": 50,
+          "hit_1": 40,
+          "hit_5": 47,
+          "mrr_5": 0.87,
+          "missing_with_candidates": 0,
+          "p95_ms": 7.14,
+          "groups": {
+            "fda": {
+              "count": 30,
+              "hit1": 20,
+              "hit5": 27
+            },
+            "vn": {
+              "count": 20,
+              "hit1": 20,
+              "hit5": 20
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "id": "VN01",
+        "group": "vn",
+        "question": "100 g gạo nếp cái cung cấp bao nhiêu năng lượng?",
+        "queries": [
+          "100 g gạo nếp cái cung cấp bao nhiêu năng lượng?",
+          "How much energy does 100 g of Nep Cai sticky rice provide?"
+        ],
+        "evidence": "vn-14",
+        "expected": "năng lượng 344 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 3.71
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 5.04
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 5.71
+          }
+        }
+      },
+      {
+        "id": "VN02",
+        "group": "vn",
+        "question": "Hàm lượng chất đạm trong 100 g gạo nếp cái là bao nhiêu?",
+        "queries": [
+          "Hàm lượng chất đạm trong 100 g gạo nếp cái là bao nhiêu?",
+          "Protein content in 100 g of gạo nếp cái"
+        ],
+        "evidence": "vn-14",
+        "expected": "protein 8,6 g",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 5.14
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 5.22
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 5.06
+          }
+        }
+      },
+      {
+        "id": "VN03",
+        "group": "vn",
+        "question": "Tra giúp lượng chất béo của thực phẩm mã 1001 trên 100 g phần ăn được.",
+        "queries": [
+          "Tra giúp lượng chất béo của thực phẩm mã 1001 trên 100 g phần ăn được.",
+          "Fat content of food code 1001 per 100 g edible portion"
+        ],
+        "evidence": "vn-14",
+        "expected": "lipid 1,5 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "vn-14",
+              "vn-26",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 7.09
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-14",
+              "vn-26",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 4.07
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.83
+          }
+        }
+      },
+      {
+        "id": "VN04",
+        "group": "vn",
+        "question": "Hàm lượng carbohydrate trong 100 g gạo nếp cái là bao nhiêu?",
+        "queries": [
+          "Hàm lượng carbohydrate trong 100 g gạo nếp cái là bao nhiêu?",
+          "Carbohydrate content in 100 g of Nep Cai glutinous rice"
+        ],
+        "evidence": "vn-14",
+        "expected": "glucid 74,5 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 3.52
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.64
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 3.82
+          }
+        }
+      },
+      {
+        "id": "VN05",
+        "group": "vn",
+        "question": "Mã thực phẩm nào được ghi cho gạo nếp cái?",
+        "queries": [
+          "Mã thực phẩm nào được ghi cho gạo nếp cái?",
+          "Food code for gạo nếp cái"
+        ],
+        "evidence": "vn-14",
+        "expected": "Gạo nếp cái, mã thực phẩm 1001",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 6.39
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 6.63
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 4.6
+          }
+        }
+      },
+      {
+        "id": "VN06",
+        "group": "vn",
+        "question": "Ở cùng khẩu phần chuẩn, gạo nếp cái có bao nhiêu protein và lipid?",
+        "queries": [
+          "Ở cùng khẩu phần chuẩn, gạo nếp cái có bao nhiêu protein và lipid?",
+          "Protein and lipid content of gạo nếp cái per standard serving"
+        ],
+        "evidence": "vn-14",
+        "expected": "protein 8,6 g, lipid 1,5 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 4.43
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 4.8
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 3.9
+          }
+        }
+      },
+      {
+        "id": "VN07",
+        "group": "vn",
+        "question": "Gạo nếp cái có mức năng lượng trên 300 kcal mỗi 100 g không?",
+        "queries": [
+          "Gạo nếp cái có mức năng lượng trên 300 kcal mỗi 100 g không?",
+          "Does Nep cai sticky rice contain more than 300 kcal per 100 g?"
+        ],
+        "evidence": "vn-14",
+        "expected": "năng lượng 344 kcal",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 3.85
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 3.9
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 3.75
+          }
+        }
+      },
+      {
+        "id": "VN08",
+        "group": "vn",
+        "question": "Bảng thành phần lấy khối lượng chuẩn nào để ghi các chất của gạo nếp cái?",
+        "queries": [
+          "Bảng thành phần lấy khối lượng chuẩn nào để ghi các chất của gạo nếp cái?",
+          "What standard weight basis is used to report the nutrient composition of Nep cai glutinous rice?"
+        ],
+        "evidence": "vn-14",
+        "expected": "Trong 100 g phần ăn được",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 4.47
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 4.85
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 3.85
+          }
+        }
+      },
+      {
+        "id": "VN09",
+        "group": "vn",
+        "question": "Mã 1001 tên gì và một lạng cung cấp bao nhiêu kcal?",
+        "queries": [
+          "Mã 1001 tên gì và một lạng cung cấp bao nhiêu kcal?",
+          "What is code 1001 called, and how many kcal does one lạng provide?"
+        ],
+        "evidence": "vn-14",
+        "expected": "Gạo nếp cái, mã thực phẩm 1001. Trong 100 g phần ăn được: năng lượng 344 kcal",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 5.04
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 3.58
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 4.11
+          }
+        }
+      },
+      {
+        "id": "VN10",
+        "group": "vn",
+        "question": "Trong 100 g gạo nếp cái, lượng đường bột và đạm được ghi là bao nhiêu?",
+        "queries": [
+          "Trong 100 g gạo nếp cái, lượng đường bột và đạm được ghi là bao nhiêu?",
+          "Carbohydrate and protein content per 100 g of Nep Cai glutinous rice"
+        ],
+        "evidence": "vn-14",
+        "expected": "protein 8,6 g, lipid 1,5 g, glucid 74,5 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 5.17
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 4.3
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 3.15
+          }
+        }
+      },
+      {
+        "id": "VN11",
+        "group": "vn",
+        "question": "Một lạng bánh phở có bao nhiêu calo theo bảng thành phần?",
+        "queries": [
+          "Một lạng bánh phở có bao nhiêu calo theo bảng thành phần?",
+          "Calories in 100 grams of pho noodles according to a food composition table"
+        ],
+        "evidence": "vn-26",
+        "expected": "năng lượng 143 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 2.61
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.71
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.99
+          }
+        }
+      },
+      {
+        "id": "VN12",
+        "group": "vn",
+        "question": "Bánh phở có bao nhiêu gam đạm trên 100 g phần ăn được?",
+        "queries": [
+          "Bánh phở có bao nhiêu gam đạm trên 100 g phần ăn được?",
+          "How many grams of protein are in 100 g of edible bánh phở?"
+        ],
+        "evidence": "vn-26",
+        "expected": "protein 3,2 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 4.37
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.69
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 2.44
+          }
+        }
+      },
+      {
+        "id": "VN13",
+        "group": "vn",
+        "question": "Hàm lượng lipid của bánh phở mã 1013 là bao nhiêu?",
+        "queries": [
+          "Hàm lượng lipid của bánh phở mã 1013 là bao nhiêu?",
+          "Lipid content of bánh phở code 1013"
+        ],
+        "evidence": "vn-26",
+        "expected": "lipid 0,4 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.78
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 2.08
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.98
+          }
+        }
+      },
+      {
+        "id": "VN14",
+        "group": "vn",
+        "question": "100 g bánh phở chứa bao nhiêu gam glucid?",
+        "queries": [
+          "100 g bánh phở chứa bao nhiêu gam glucid?",
+          "How many grams of carbohydrates are in 100 g bánh phở?"
+        ],
+        "evidence": "vn-26",
+        "expected": "glucid 31,7 g",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 2.44
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.72
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.46
+          }
+        }
+      },
+      {
+        "id": "VN15",
+        "group": "vn",
+        "question": "Trong bảng thành phần thực phẩm, bánh phở mang mã nào?",
+        "queries": [
+          "Trong bảng thành phần thực phẩm, bánh phở mang mã nào?",
+          "What is the code for bánh phở in the food composition table?"
+        ],
+        "evidence": "vn-26",
+        "expected": "Bánh phở, mã thực phẩm 1013",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.89
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.32
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.35
+          }
+        }
+      },
+      {
+        "id": "VN16",
+        "group": "vn",
+        "question": "Một lạng bánh phở có ít hơn một gam chất béo không?",
+        "queries": [
+          "Một lạng bánh phở có ít hơn một gam chất béo không?",
+          "Do 100 grams of bánh phở contain less than one gram of fat?"
+        ],
+        "evidence": "vn-26",
+        "expected": "lipid 0,4 g",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.48
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 1.83
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.02
+          }
+        }
+      },
+      {
+        "id": "VN17",
+        "group": "vn",
+        "question": "Tên thực phẩm số 1013 là gì và hàm lượng năng lượng tương ứng ra sao?",
+        "queries": [
+          "Tên thực phẩm số 1013 là gì và hàm lượng năng lượng tương ứng ra sao?",
+          "What is food item 1013 and its corresponding energy content?"
+        ],
+        "evidence": "vn-26",
+        "expected": "Bánh phở, mã thực phẩm 1013. Trong 100 g phần ăn được: năng lượng 143 kcal",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.68
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-26",
+              "vn-14",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 2.91
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-26",
+              "vn-14",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 2.38
+          }
+        }
+      },
+      {
+        "id": "VN18",
+        "group": "vn",
+        "question": "Cho mình lượng protein và chất béo của bánh phở tính trên cùng 100 g.",
+        "queries": [
+          "Cho mình lượng protein và chất béo của bánh phở tính trên cùng 100 g.",
+          "Protein and fat in bánh phở per 100 g"
+        ],
+        "evidence": "vn-26",
+        "expected": "protein 3,2 g, lipid 0,4 g",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.71
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.29
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.47
+          }
+        }
+      },
+      {
+        "id": "VN19",
+        "group": "vn",
+        "question": "Định lượng chuẩn để tra các dưỡng chất của bánh phở là phần ăn được nặng bao nhiêu?",
+        "queries": [
+          "Định lượng chuẩn để tra các dưỡng chất của bánh phở là phần ăn được nặng bao nhiêu?",
+          "What is the standard edible portion weight for looking up nutrients in bánh phở?"
+        ],
+        "evidence": "vn-26",
+        "expected": "Trong 100 g phần ăn được",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.74
+          },
+          "LEXICAL": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.28
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.64
+          }
+        }
+      },
+      {
+        "id": "VN20",
+        "group": "vn",
+        "question": "Đường bột và chất béo trong 100 g bánh phở lần lượt là bao nhiêu?",
+        "queries": [
+          "Đường bột và chất béo trong 100 g bánh phở lần lượt là bao nhiêu?",
+          "Carbohydrate and fat in 100 g of bánh phở"
+        ],
+        "evidence": "vn-26",
+        "expected": "lipid 0,4 g, glucid 31,7 g",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 2.45
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 2.99
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.87
+          }
+        }
+      },
+      {
+        "id": "FDA01",
+        "group": "fda",
+        "question": "Vừng được Hoa Kỳ công nhận là dị nguyên thực phẩm chính thứ mấy?",
+        "queries": [
+          "Vừng được Hoa Kỳ công nhận là dị nguyên thực phẩm chính thứ mấy?",
+          "Which major food allergen is sesame recognized as in the United States?"
+        ],
+        "evidence": "fda-1",
+        "expected": "as the 9th",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.0
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.1
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.56
+          }
+        }
+      },
+      {
+        "id": "FDA02",
+        "group": "fda",
+        "question": "Yêu cầu khai báo mè là dị nguyên có hiệu lực từ ngày nào?",
+        "queries": [
+          "Yêu cầu khai báo mè là dị nguyên có hiệu lực từ ngày nào?",
+          "When does the requirement to declare sesame as an allergen take effect?"
+        ],
+        "evidence": "fda-1",
+        "expected": "on January 1, 2023",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 2.69
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 2.66
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 2.83
+          }
+        }
+      },
+      {
+        "id": "FDA03",
+        "group": "fda",
+        "question": "Đạo luật nào đưa vừng vào danh sách dị nguyên chính của Mỹ?",
+        "queries": [
+          "Đạo luật nào đưa vừng vào danh sách dị nguyên chính của Mỹ?",
+          "Which law added sesame to the U.S. major allergen list?"
+        ],
+        "evidence": "fda-1",
+        "expected": "(FASTER) Act",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 2.8
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 3.31
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 2.87
+          }
+        }
+      },
+      {
+        "id": "FDA04",
+        "group": "fda",
+        "question": "Khi nào đạo luật FASTER được ký thành luật?",
+        "queries": [
+          "Khi nào đạo luật FASTER được ký thành luật?"
+        ],
+        "evidence": "fda-1",
+        "expected": "April 23, 2021",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.88
+          },
+          "VECTOR": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.63
+          },
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 1.09
+          }
+        }
+      },
+      {
+        "id": "FDA05",
+        "group": "fda",
+        "question": "Luật ghi nhãn dị nguyên của Hoa Kỳ năm 2004 ban đầu xác định bao nhiêu thực phẩm chính?",
+        "queries": [
+          "Luật ghi nhãn dị nguyên của Hoa Kỳ năm 2004 ban đầu xác định bao nhiêu thực phẩm chính?",
+          "How many major foods did the 2004 U.S. allergen labeling law initially identify?"
+        ],
+        "evidence": "fda-1",
+        "expected": "eight foods as major food allergens",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 4.01
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 5.55
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 5.54
+          }
+        }
+      },
+      {
+        "id": "FDA06",
+        "group": "fda",
+        "question": "FDA nêu những ví dụ nào về nhóm cá trong danh sách thực phẩm gây dị ứng chính?",
+        "queries": [
+          "FDA nêu những ví dụ nào về nhóm cá trong danh sách thực phẩm gây dị ứng chính?",
+          "What examples does the FDA give for the fish category among major food allergens?"
+        ],
+        "evidence": "fda-1",
+        "expected": "bass, founder, cod",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 6.79
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 5.85
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 5.08
+          }
+        }
+      },
+      {
+        "id": "FDA07",
+        "group": "fda",
+        "question": "Cua và tôm hùm thuộc nhóm dị nguyên chính nào trong danh sách FDA?",
+        "queries": [
+          "Cua và tôm hùm thuộc nhóm dị nguyên chính nào trong danh sách FDA?",
+          "Which major FDA allergen category do crab and lobster belong to?"
+        ],
+        "evidence": "fda-1",
+        "expected": "crab, lobster, shrimp",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 4.68
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "vn-14",
+              "fda-2",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 4.16
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 4.24
+          }
+        }
+      },
+      {
+        "id": "FDA08",
+        "group": "fda",
+        "question": "Hạnh nhân và óc chó là ví dụ cho nhóm dị nguyên nào?",
+        "queries": [
+          "Hạnh nhân và óc chó là ví dụ cho nhóm dị nguyên nào?",
+          "Which allergen group do almonds and walnuts belong to?"
+        ],
+        "evidence": "fda-1",
+        "expected": "almonds, walnuts, pecans",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 4.23
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 3.77
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 5.69
+          }
+        }
+      },
+      {
+        "id": "FDA09",
+        "group": "fda",
+        "question": "Loại đồ uống nào phần lớn thuộc cơ quan liên bang khác quản lý về nhãn theo tờ hướng dẫn?",
+        "queries": [
+          "Loại đồ uống nào phần lớn thuộc cơ quan liên bang khác quản lý về nhãn theo tờ hướng dẫn?",
+          "Which types of beverages are mostly regulated by another federal agency for labeling?"
+        ],
+        "evidence": "fda-1",
+        "expected": "alcoholic beverages",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 3.56
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 4.48
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 3.31
+          }
+        }
+      },
+      {
+        "id": "FDA10",
+        "group": "fda",
+        "question": "Theo tài liệu FDA, sản phẩm gia cầm có thuộc phạm vi quản lý nhãn của cơ quan này không?",
+        "queries": [
+          "Theo tài liệu FDA, sản phẩm gia cầm có thuộc phạm vi quản lý nhãn của cơ quan này không?"
+        ],
+        "evidence": "fda-1",
+        "expected": "except poultry",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 0,
+            "median_ms": 2.41
+          },
+          "VECTOR": {
+            "chunks": [
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 0,
+            "median_ms": 2.2
+          },
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 2.26
+          }
+        }
+      },
+      {
+        "id": "FDA11",
+        "group": "fda",
+        "question": "FDA mô tả mức độ của đa số phản ứng do dị nguyên thực phẩm như thế nào?",
+        "queries": [
+          "FDA mô tả mức độ của đa số phản ứng do dị nguyên thực phẩm như thế nào?",
+          "How does the FDA describe the severity of most reactions caused by food allergens?"
+        ],
+        "evidence": "fda-1",
+        "expected": "reactions cause mild symptoms",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.47
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 4.71
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 4.32
+          }
+        }
+      },
+      {
+        "id": "FDA12",
+        "group": "fda",
+        "question": "Tờ thông tin FDA nói đã có phương pháp chữa khỏi dị ứng thực phẩm hay chưa?",
+        "queries": [
+          "Tờ thông tin FDA nói đã có phương pháp chữa khỏi dị ứng thực phẩm hay chưa?",
+          "Does the FDA fact sheet say whether food allergies can be cured?"
+        ],
+        "evidence": "fda-1",
+        "expected": "there is no cure for food allergies",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "fda-2",
+              "vn-26",
+              "fda-1",
+              "vn-14"
+            ],
+            "rank": 3,
+            "median_ms": 4.21
+          },
+          "HYBRID": {
+            "chunks": [
+              "vn-26",
+              "fda-1",
+              "fda-2",
+              "vn-14"
+            ],
+            "rank": 2,
+            "median_ms": 4.11
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 3.26
+          }
+        }
+      },
+      {
+        "id": "FDA13",
+        "group": "fda",
+        "question": "Việc ghi nhãn dị nguyên đúng giúp người bị dị ứng làm được gì?",
+        "queries": [
+          "Việc ghi nhãn dị nguyên đúng giúp người bị dị ứng làm được gì?",
+          "How does accurate allergen labeling help people with allergies?"
+        ],
+        "evidence": "fda-1",
+        "expected": "consumers identify foods or ingredients",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 4.25
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 3.21
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 2.84
+          }
+        }
+      },
+      {
+        "id": "FDA14",
+        "group": "fda",
+        "question": "Sản phẩm bán trong giai đoạn chuyển tiếp vẫn có thể thiếu khai báo về dị nguyên nào?",
+        "queries": [
+          "Sản phẩm bán trong giai đoạn chuyển tiếp vẫn có thể thiếu khai báo về dị nguyên nào?",
+          "Which allergens may still be undeclared on products sold during the transition period?"
+        ],
+        "evidence": "fda-1",
+        "expected": "that don’t list sesame",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 3.03
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 2.77
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 3.41
+          }
+        }
+      },
+      {
+        "id": "FDA15",
+        "group": "fda",
+        "question": "Nhãn có phải nêu nguồn thực phẩm với thành phần chứa protein chiết từ dị nguyên chính không?",
+        "queries": [
+          "Nhãn có phải nêu nguồn thực phẩm với thành phần chứa protein chiết từ dị nguyên chính không?",
+          "Must labels state the food source of ingredients containing protein derived from major allergens?"
+        ],
+        "evidence": "fda-1",
+        "expected": "derived from a major food allergen",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 3.81
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "vn-14",
+              "vn-26",
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 3.35
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "vn-14",
+              "fda-2",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 3.15
+          }
+        }
+      },
+      {
+        "id": "FDA16",
+        "group": "fda",
+        "question": "Nếu tên thông dụng của thành phần đã chỉ rõ nguồn gây dị ứng, FDA minh họa điều đó bằng ví dụ nào?",
+        "queries": [
+          "Nếu tên thông dụng của thành phần đã chỉ rõ nguồn gây dị ứng, FDA minh họa điều đó bằng ví dụ nào?",
+          "FDA examples when common name of an ingredient identifies the allergen source"
+        ],
+        "evidence": "fda-2",
+        "expected": "buttermilk",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "fda-2",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 3.85
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-2",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 3.43
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-2",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 3.32
+          }
+        }
+      },
+      {
+        "id": "FDA17",
+        "group": "fda",
+        "question": "Từ chỉ nguồn dị nguyên trong ngoặc đặt ở đâu nếu khai báo ngay trong danh sách thành phần?",
+        "queries": [
+          "Từ chỉ nguồn dị nguyên trong ngoặc đặt ở đâu nếu khai báo ngay trong danh sách thành phần?",
+          "Where should the allergen source be placed in parentheses when declared directly in the ingredient list?"
+        ],
+        "evidence": "fda-2",
+        "expected": "following the name of the ingredient",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "fda-2",
+              "vn-14",
+              "fda-1",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 3.07
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-2",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 3.41
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-2",
+              "fda-1",
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 4.62
+          }
+        }
+      },
+      {
+        "id": "FDA18",
+        "group": "fda",
+        "question": "Dòng cảnh báo Contains được đặt ở vị trí nào so với danh sách nguyên liệu?",
+        "queries": [
+          "Dòng cảnh báo Contains được đặt ở vị trí nào so với danh sách nguyên liệu?",
+          "Where is the Contains warning placed relative to the ingredient list?"
+        ],
+        "evidence": "fda-2",
+        "expected": "Immediately after or next to",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 4.88
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-2",
+              "fda-1",
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 4.71
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-2",
+              "fda-1",
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 5.75
+          }
+        }
+      },
+      {
+        "id": "FDA19",
+        "group": "fda",
+        "question": "Lecithin bắt nguồn từ đậu nành được ghi thế nào trong ví dụ FDA?",
+        "queries": [
+          "Lecithin bắt nguồn từ đậu nành được ghi thế nào trong ví dụ FDA?",
+          "How is soy-derived lecithin listed in the FDA example?"
+        ],
+        "evidence": "fda-2",
+        "expected": "lecithin (soy)",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 2,
+            "median_ms": 5.58
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2",
+              "vn-14"
+            ],
+            "rank": 3,
+            "median_ms": 3.78
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-2",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 4.5
+          }
+        }
+      },
+      {
+        "id": "FDA20",
+        "group": "fda",
+        "question": "Tờ hướng dẫn FDA ghi ví dụ nào cho whey có nguồn gốc từ sữa?",
+        "queries": [
+          "Tờ hướng dẫn FDA ghi ví dụ nào cho whey có nguồn gốc từ sữa?",
+          "FDA guidance example of whey derived from milk"
+        ],
+        "evidence": "fda-2",
+        "expected": "whey (milk)",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "vn-14",
+              "fda-1",
+              "vn-26",
+              "fda-2"
+            ],
+            "rank": 4,
+            "median_ms": 3.88
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-2",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 3.68
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 2,
+            "median_ms": 4.1
+          }
+        }
+      },
+      {
+        "id": "FDA21",
+        "group": "fda",
+        "question": "FDA minh họa cách ghi bột mì có nguồn dị nguyên lúa mì ra sao?",
+        "queries": [
+          "FDA minh họa cách ghi bột mì có nguồn dị nguyên lúa mì ra sao?",
+          "FDA example labeling wheat flour containing wheat allergen"
+        ],
+        "evidence": "fda-2",
+        "expected": "four (wheat)",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "fda-2"
+            ],
+            "rank": 2,
+            "median_ms": 4.13
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 2,
+            "median_ms": 4.13
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2",
+              "vn-14"
+            ],
+            "rank": 3,
+            "median_ms": 3.56
+          }
+        }
+      },
+      {
+        "id": "FDA22",
+        "group": "fda",
+        "question": "Nhãn phải nêu nguồn thực phẩm của dị nguyên chính ít nhất bao nhiêu lần nếu tên nguyên liệu chưa thể hiện nguồn?",
+        "queries": [
+          "Nhãn phải nêu nguồn thực phẩm của dị nguyên chính ít nhất bao nhiêu lần nếu tên nguyên liệu chưa thể hiện nguồn?",
+          "How many times must a label state the food source of a major allergen if the ingredient name does not reveal the source?"
+        ],
+        "evidence": "fda-2",
+        "expected": "at least once",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 2,
+            "median_ms": 4.11
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-1",
+              "vn-14",
+              "fda-2",
+              "vn-26"
+            ],
+            "rank": 3,
+            "median_ms": 3.68
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-2",
+              "vn-26",
+              "fda-1",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 5.13
+          }
+        }
+      },
+      {
+        "id": "FDA23",
+        "group": "fda",
+        "question": "Sau khi ăn, triệu chứng dị ứng có thể bắt đầu trong khoảng thời gian nào?",
+        "queries": [
+          "Sau khi ăn, triệu chứng dị ứng có thể bắt đầu trong khoảng thời gian nào?",
+          "When can food allergy symptoms begin after eating?"
+        ],
+        "evidence": "fda-2",
+        "expected": "within a few minutes to a few hours",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "fda-2",
+              "vn-14",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 3.74
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-2",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 3.41
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-2",
+              "fda-1",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 4.73
+          }
+        }
+      },
+      {
+        "id": "FDA24",
+        "group": "fda",
+        "question": "Lượng dị nguyên ăn vào có phải là một yếu tố liên quan đến biểu hiện triệu chứng không?",
+        "queries": [
+          "Lượng dị nguyên ăn vào có phải là một yếu tố liên quan đến biểu hiện triệu chứng không?",
+          "Does the amount of allergen consumed affect symptom presentation?"
+        ],
+        "evidence": "fda-2",
+        "expected": "the amount of food allergen eaten",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "fda-2"
+            ],
+            "rank": 1,
+            "median_ms": 3.3
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-2",
+              "vn-14",
+              "fda-1",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 4.34
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-2",
+              "vn-14",
+              "fda-1",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 4.24
+          }
+        }
+      },
+      {
+        "id": "FDA25",
+        "group": "fda",
+        "question": "Tài liệu FDA có liệt kê nổi mề đay là biểu hiện của dị ứng thực phẩm không?",
+        "queries": [
+          "Tài liệu FDA có liệt kê nổi mề đay là biểu hiện của dị ứng thực phẩm không?",
+          "Does FDA guidance list hives as a symptom of food allergy?"
+        ],
+        "evidence": "fda-2",
+        "expected": "Hives",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "vn-26",
+              "fda-2",
+              "fda-1",
+              "vn-14"
+            ],
+            "rank": 2,
+            "median_ms": 6.85
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-2",
+              "vn-26",
+              "fda-1",
+              "vn-14"
+            ],
+            "rank": 1,
+            "median_ms": 6.66
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "vn-26",
+              "fda-2",
+              "vn-14"
+            ],
+            "rank": 3,
+            "median_ms": 8.75
+          }
+        }
+      },
+      {
+        "id": "FDA26",
+        "group": "fda",
+        "question": "Khò khè và ho có được liệt kê trong các triệu chứng dị ứng thức ăn không?",
+        "queries": [
+          "Khò khè và ho có được liệt kê trong các triệu chứng dị ứng thức ăn không?",
+          "Are wheezing and coughing listed as symptoms of food allergies?"
+        ],
+        "evidence": "fda-2",
+        "expected": "Coughing or wheezing",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [
+              "fda-2",
+              "vn-14",
+              "fda-1",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 6.44
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-2",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 7.86
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-2",
+              "fda-1",
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 5.69
+          }
+        }
+      },
+      {
+        "id": "FDA27",
+        "group": "fda",
+        "question": "Các triệu chứng dị ứng thức ăn có giống nhau ở tất cả mọi người không?",
+        "queries": [
+          "Các triệu chứng dị ứng thức ăn có giống nhau ở tất cả mọi người không?",
+          "Are food allergy symptoms the same for everyone?"
+        ],
+        "evidence": "fda-2",
+        "expected": "not always present or the same for every person",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "fda-2",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 5.5
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-2",
+              "fda-1",
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 6.21
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-2",
+              "vn-14",
+              "fda-1",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 4.61
+          }
+        }
+      },
+      {
+        "id": "FDA28",
+        "group": "fda",
+        "question": "Phản ứng dị ứng nặng, đe dọa tính mạng được gọi là gì trong tài liệu FDA?",
+        "queries": [
+          "Phản ứng dị ứng nặng, đe dọa tính mạng được gọi là gì trong tài liệu FDA?",
+          "What is a severe, life-threatening allergic reaction called in FDA documents?"
+        ],
+        "evidence": "fda-2",
+        "expected": "called anaphylaxis",
+        "rankings": {
+          "HYBRID": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "vn-14",
+              "vn-26"
+            ],
+            "rank": 2,
+            "median_ms": 5.36
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-2",
+              "vn-14",
+              "fda-1",
+              "vn-26"
+            ],
+            "rank": 1,
+            "median_ms": 4.05
+          },
+          "LEXICAL": {
+            "chunks": [
+              "fda-1",
+              "fda-2",
+              "vn-26",
+              "vn-14"
+            ],
+            "rank": 2,
+            "median_ms": 4.52
+          }
+        }
+      },
+      {
+        "id": "FDA29",
+        "group": "fda",
+        "question": "Đường hô hấp có thể thay đổi ra sao trong phản vệ theo tờ hướng dẫn?",
+        "queries": [
+          "Đường hô hấp có thể thay đổi ra sao trong phản vệ theo tờ hướng dẫn?"
+        ],
+        "evidence": "fda-2",
+        "expected": "constricted airways in the lungs",
+        "rankings": {
+          "VECTOR": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 2.53
+          },
+          "LEXICAL": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 2.62
+          },
+          "HYBRID": {
+            "chunks": [],
+            "rank": 0,
+            "median_ms": 3.48
+          }
+        }
+      },
+      {
+        "id": "FDA30",
+        "group": "fda",
+        "question": "Tờ thông tin FDA mô tả huyết áp thay đổi thế nào khi bị phản vệ?",
+        "queries": [
+          "Tờ thông tin FDA mô tả huyết áp thay đổi thế nào khi bị phản vệ?",
+          "How does blood pressure change during anaphylaxis according to the FDA fact sheet?"
+        ],
+        "evidence": "fda-2",
+        "expected": "severe lowering of blood pressure",
+        "rankings": {
+          "LEXICAL": {
+            "chunks": [
+              "fda-2",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 4.42
+          },
+          "HYBRID": {
+            "chunks": [
+              "fda-2",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 5.67
+          },
+          "VECTOR": {
+            "chunks": [
+              "fda-2",
+              "fda-1"
+            ],
+            "rank": 1,
+            "median_ms": 4.82
+          }
+        }
+      }
+    ]
+  },
+  "live_answers": [
+    {
+      "id": "Q001",
+      "group": "code",
+      "mode": "VECTOR",
+      "expected": "37 kcal",
+      "expectedEvidence": "2707125",
+      "citations": [],
+      "answer": null,
+      "passedCheck": false,
+      "inputTokens": 786,
+      "outputTokens": 18,
+      "elapsedMs": 2895.9807,
+      "error": null
+    },
+    {
+      "id": "Q001",
+      "group": "code",
+      "mode": "HYBRID",
+      "expected": "37 kcal",
+      "expectedEvidence": "2707125",
+      "citations": [
+        "2707125"
+      ],
+      "answer": "Mã thực phẩm 2707125 có 37 kcal trong 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 791,
+      "outputTokens": 63,
+      "elapsedMs": 3016.6873,
+      "error": null
+    },
+    {
+      "id": "Q002",
+      "group": "code",
+      "mode": "VECTOR",
+      "expected": "112 kcal",
+      "expectedEvidence": "2708704",
+      "citations": [],
+      "answer": null,
+      "passedCheck": false,
+      "inputTokens": 791,
+      "outputTokens": 35,
+      "elapsedMs": 2211.8533,
+      "error": null
+    },
+    {
+      "id": "Q002",
+      "group": "code",
+      "mode": "HYBRID",
+      "expected": "112 kcal",
+      "expectedEvidence": "2708704",
+      "citations": [
+        "2708704"
+      ],
+      "answer": "Mã thực phẩm 2708704 có 112 kcal trong 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 803,
+      "outputTokens": 63,
+      "elapsedMs": 2211.8818,
+      "error": null
+    },
+    {
+      "id": "Q003",
+      "group": "code",
+      "mode": "VECTOR",
+      "expected": "76 kcal",
+      "expectedEvidence": "2708950",
+      "citations": [],
+      "answer": null,
+      "passedCheck": false,
+      "inputTokens": 786,
+      "outputTokens": 18,
+      "elapsedMs": 2635.5916,
+      "error": null
+    },
+    {
+      "id": "Q003",
+      "group": "code",
+      "mode": "HYBRID",
+      "expected": "76 kcal",
+      "expectedEvidence": "2708950",
+      "citations": [
+        "2708950"
+      ],
+      "answer": "Mã thực phẩm 2708950 có 76 kcal trong 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 796,
+      "outputTokens": 62,
+      "elapsedMs": 1754.3923,
+      "error": null
+    },
+    {
+      "id": "Q021",
+      "group": "quantity",
+      "mode": "VECTOR",
+      "expected": "8.76 g",
+      "expectedEvidence": "2708705",
+      "citations": [
+        "2708705"
+      ],
+      "answer": "Trong 100 g hoành thánh hoặc há cảo chiên có 8,76 g protein.",
+      "passedCheck": true,
+      "inputTokens": 815,
+      "outputTokens": 65,
+      "elapsedMs": 1565.4178,
+      "error": null
+    },
+    {
+      "id": "Q021",
+      "group": "quantity",
+      "mode": "HYBRID",
+      "expected": "8.76 g",
+      "expectedEvidence": "2708705",
+      "citations": [
+        "2708705"
+      ],
+      "answer": "Trong 100 g hoành thánh hoặc há cảo chiên có 8,76 g protein.",
+      "passedCheck": true,
+      "inputTokens": 815,
+      "outputTokens": 65,
+      "elapsedMs": 1665.3572,
+      "error": null
+    },
+    {
+      "id": "Q022",
+      "group": "quantity",
+      "mode": "VECTOR",
+      "expected": "6.9 g",
+      "expectedEvidence": "2708708",
+      "citations": [
+        "2708708"
+      ],
+      "answer": "100 g hoành thánh hoặc há cảo hấp chứa 6,9 g protein.",
+      "passedCheck": true,
+      "inputTokens": 799,
+      "outputTokens": 61,
+      "elapsedMs": 1904.4222,
+      "error": null
+    },
+    {
+      "id": "Q022",
+      "group": "quantity",
+      "mode": "HYBRID",
+      "expected": "6.9 g",
+      "expectedEvidence": "2708708",
+      "citations": [
+        "2708708"
+      ],
+      "answer": "100 g hoành thánh hoặc há cảo hấp chứa 6,9 g protein.",
+      "passedCheck": true,
+      "inputTokens": 836,
+      "outputTokens": 61,
+      "elapsedMs": 1538.8031,
+      "error": null
+    },
+    {
+      "id": "Q023",
+      "group": "quantity",
+      "mode": "VECTOR",
+      "expected": "5.14 g",
+      "expectedEvidence": "2708730",
+      "citations": [
+        "2708730"
+      ],
+      "answer": "100 g bánh samosa đã chế biến chứa 5,14 g protein.",
+      "passedCheck": true,
+      "inputTokens": 789,
+      "outputTokens": 61,
+      "elapsedMs": 1337.4605,
+      "error": null
+    },
+    {
+      "id": "Q023",
+      "group": "quantity",
+      "mode": "HYBRID",
+      "expected": "5.14 g",
+      "expectedEvidence": "2708730",
+      "citations": [
+        "2708730"
+      ],
+      "answer": "100 g bánh samosa đã chế biến chứa 5,14 g protein.",
+      "passedCheck": true,
+      "inputTokens": 788,
+      "outputTokens": 61,
+      "elapsedMs": 1459.9248,
+      "error": null
+    },
+    {
+      "id": "Q041",
+      "group": "unaccented",
+      "mode": "VECTOR",
+      "expected": "126 kcal",
+      "expectedEvidence": "2709155",
+      "citations": [
+        "2709155"
+      ],
+      "answer": "100 g mì ramen thịt gà (mì nước) có 126 kcal.",
+      "passedCheck": true,
+      "inputTokens": 795,
+      "outputTokens": 61,
+      "elapsedMs": 1573.9646,
+      "error": null
+    },
+    {
+      "id": "Q041",
+      "group": "unaccented",
+      "mode": "HYBRID",
+      "expected": "126 kcal",
+      "expectedEvidence": "2709155",
+      "citations": [
+        "2709155"
+      ],
+      "answer": "100 g mì ramen thịt gà (mì nước) có 126 kcal.",
+      "passedCheck": true,
+      "inputTokens": 795,
+      "outputTokens": 61,
+      "elapsedMs": 1811.996,
+      "error": null
+    },
+    {
+      "id": "Q042",
+      "group": "unaccented",
+      "mode": "VECTOR",
+      "expected": "112 kcal",
+      "expectedEvidence": "2709156",
+      "citations": [
+        "2709156"
+      ],
+      "answer": "100 g mì ramen cá có 112 kcal.",
+      "passedCheck": true,
+      "inputTokens": 793,
+      "outputTokens": 52,
+      "elapsedMs": 1382.275,
+      "error": null
+    },
+    {
+      "id": "Q042",
+      "group": "unaccented",
+      "mode": "HYBRID",
+      "expected": "112 kcal",
+      "expectedEvidence": "2709156",
+      "citations": [
+        "2709156"
+      ],
+      "answer": "100 g mì ramen cá có 112 kcal.",
+      "passedCheck": true,
+      "inputTokens": 793,
+      "outputTokens": 52,
+      "elapsedMs": 1139.576,
+      "error": null
+    },
+    {
+      "id": "Q043",
+      "group": "unaccented",
+      "mode": "VECTOR",
+      "expected": "108 kcal",
+      "expectedEvidence": "2709157",
+      "citations": [
+        "2709157"
+      ],
+      "answer": "100 g mì ramen chay có 108 kcal.",
+      "passedCheck": true,
+      "inputTokens": 794,
+      "outputTokens": 53,
+      "elapsedMs": 1197.1214,
+      "error": null
+    },
+    {
+      "id": "Q043",
+      "group": "unaccented",
+      "mode": "HYBRID",
+      "expected": "108 kcal",
+      "expectedEvidence": "2709157",
+      "citations": [
+        "2709157"
+      ],
+      "answer": "100 g mì ramen chay (mì nước) có 108 kcal.",
+      "passedCheck": true,
+      "inputTokens": 794,
+      "outputTokens": 58,
+      "elapsedMs": 1411.7289,
+      "error": null
+    },
+    {
+      "id": "Q061",
+      "group": "general",
+      "mode": "VECTOR",
+      "expected": "178 kcal",
+      "expectedEvidence": "2708568",
+      "citations": [
+        "2708568"
+      ],
+      "answer": "Enchilada thịt gà có 178 kcal trên mỗi 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 812,
+      "outputTokens": 62,
+      "elapsedMs": 1420.5947,
+      "error": null
+    },
+    {
+      "id": "Q061",
+      "group": "general",
+      "mode": "HYBRID",
+      "expected": "178 kcal",
+      "expectedEvidence": "2708568",
+      "citations": [
+        "2708568"
+      ],
+      "answer": "Enchilada thịt gà có 178 kcal trên mỗi 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 811,
+      "outputTokens": 62,
+      "elapsedMs": 1681.3452,
+      "error": null
+    },
+    {
+      "id": "Q062",
+      "group": "general",
+      "mode": "VECTOR",
+      "expected": "165 kcal",
+      "expectedEvidence": "2708569",
+      "citations": [
+        "2708569"
+      ],
+      "answer": "Enchilada không thịt có 165 kcal trên mỗi 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 805,
+      "outputTokens": 60,
+      "elapsedMs": 1329.2811,
+      "error": null
+    },
+    {
+      "id": "Q062",
+      "group": "general",
+      "mode": "HYBRID",
+      "expected": "165 kcal",
+      "expectedEvidence": "2708569",
+      "citations": [
+        "2708569"
+      ],
+      "answer": "Enchilada không thịt có 165 kcal trên mỗi 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 803,
+      "outputTokens": 60,
+      "elapsedMs": 1641.9073,
+      "error": null
+    },
+    {
+      "id": "Q063",
+      "group": "general",
+      "mode": "VECTOR",
+      "expected": "316 kcal",
+      "expectedEvidence": "2708591",
+      "citations": [
+        "2708591"
+      ],
+      "answer": "Quesadilla chỉ có phô mai cung cấp 316 kcal trên mỗi 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 811,
+      "outputTokens": 62,
+      "elapsedMs": 1627.3652,
+      "error": null
+    },
+    {
+      "id": "Q063",
+      "group": "general",
+      "mode": "HYBRID",
+      "expected": "316 kcal",
+      "expectedEvidence": "2708591",
+      "citations": [
+        "2708591"
+      ],
+      "answer": "Quesadilla chỉ có phô mai cung cấp 316 kcal trên mỗi 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 792,
+      "outputTokens": 62,
+      "elapsedMs": 1587.3974,
+      "error": null
+    },
+    {
+      "id": "Q071",
+      "group": "follow-up",
+      "mode": "VECTOR",
+      "expected": "2.3 g",
+      "expectedEvidence": "2708768",
+      "citations": [
+        "2708768"
+      ],
+      "answer": "Ravioli nhân phô mai sốt cà chua đã nấu có 2,3 g chất béo (lipid) trong mỗi 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 873,
+      "outputTokens": 79,
+      "elapsedMs": 1865.9783,
+      "error": null
+    },
+    {
+      "id": "Q071",
+      "group": "follow-up",
+      "mode": "HYBRID",
+      "expected": "2.3 g",
+      "expectedEvidence": "2708768",
+      "citations": [
+        "2708768"
+      ],
+      "answer": "Ravioli nhân phô mai sốt cà chua đã nấu có 2,3 g chất béo (lipid) trong mỗi 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 873,
+      "outputTokens": 79,
+      "elapsedMs": 1743.941,
+      "error": null
+    },
+    {
+      "id": "Q072",
+      "group": "follow-up",
+      "mode": "VECTOR",
+      "expected": "4.51 g",
+      "expectedEvidence": "2708772",
+      "citations": [
+        "2708772"
+      ],
+      "answer": "Ravioli nhân phô mai và cải bó xôi có 4,51 g chất béo (lipid) trong 100 g phần ăn được, đã nấu và không sốt.",
+      "passedCheck": true,
+      "inputTokens": 873,
+      "outputTokens": 81,
+      "elapsedMs": 1795.1376,
+      "error": null
+    },
+    {
+      "id": "Q072",
+      "group": "follow-up",
+      "mode": "HYBRID",
+      "expected": "4.51 g",
+      "expectedEvidence": "2708772",
+      "citations": [
+        "2708772"
+      ],
+      "answer": "Ravioli nhân phô mai và cải bó xôi đã nấu, không sốt có 4,51 g chất béo (lipid) trong 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 873,
+      "outputTokens": 117,
+      "elapsedMs": 2007.1257,
+      "error": null
+    },
+    {
+      "id": "Q073",
+      "group": "follow-up",
+      "mode": "VECTOR",
+      "expected": "10.5 g",
+      "expectedEvidence": "2708811",
+      "citations": [
+        "2708811"
+      ],
+      "answer": "Mì macaroni hoặc mì sợi với phô mai đã chế biến có 10,5 g chất béo (lipid) trong mỗi 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 850,
+      "outputTokens": 76,
+      "elapsedMs": 1772.7384,
+      "error": null
+    },
+    {
+      "id": "Q073",
+      "group": "follow-up",
+      "mode": "HYBRID",
+      "expected": "10.5 g",
+      "expectedEvidence": "2708811",
+      "citations": [
+        "2708811"
+      ],
+      "answer": "Mì macaroni hoặc mì sợi với phô mai đã chế biến có 10,5 g chất béo trong mỗi 100 g phần ăn được.",
+      "passedCheck": true,
+      "inputTokens": 850,
+      "outputTokens": 72,
+      "elapsedMs": 1480.8839,
+      "error": null
+    },
+    {
+      "id": "Q081",
+      "group": "bilingual",
+      "mode": "VECTOR",
+      "expected": "mè|vừng",
+      "expectedEvidence": "fda-1",
+      "citations": [
+        "fda-1"
+      ],
+      "answer": "Có. Theo FDA, mè (sesame) là dị nguyên thực phẩm chính thứ 9 được công nhận tại Hoa Kỳ; yêu cầu ghi nhãn có hiệu lực từ ngày 1/1/2023.",
+      "passedCheck": true,
+      "inputTokens": 1654,
+      "outputTokens": 85,
+      "elapsedMs": 1762.4476,
+      "error": null
+    },
+    {
+      "id": "Q081",
+      "group": "bilingual",
+      "mode": "HYBRID",
+      "expected": "mè|vừng",
+      "expectedEvidence": "fda-1",
+      "citations": [
+        "fda-1"
+      ],
+      "answer": "Có. Theo FDA, mè (sesame) được công nhận là dị nguyên chính thứ 9 tại Hoa Kỳ; yêu cầu ghi nhãn có hiệu lực từ ngày 1/1/2023.",
+      "passedCheck": true,
+      "inputTokens": 1654,
+      "outputTokens": 83,
+      "elapsedMs": 2021.5713,
+      "error": null
+    },
+    {
+      "id": "Q082",
+      "group": "bilingual",
+      "mode": "VECTOR",
+      "expected": "thành phần|contains",
+      "expectedEvidence": "fda-2",
+      "citations": [
+        "fda-2"
+      ],
+      "answer": "FDA yêu cầu ghi nguồn dị nguyên ngay sau hoặc cạnh tên thành phần trong ngoặc đơn, hoặc ngay sau/bên cạnh danh sách thành phần bằng câu “Contains” (chứa).",
+      "passedCheck": true,
+      "inputTokens": 1676,
+      "outputTokens": 80,
+      "elapsedMs": 1705.2366,
+      "error": null
+    },
+    {
+      "id": "Q082",
+      "group": "bilingual",
+      "mode": "HYBRID",
+      "expected": "thành phần|contains",
+      "expectedEvidence": "fda-2",
+      "citations": [
+        "fda-2"
+      ],
+      "answer": "FDA nói tên nguồn dị nguyên phải được ghi ít nhất một lần trên nhãn thực phẩm: trong ngoặc ngay sau tên thành phần ở danh sách thành phần, hoặc trong dòng “Contains” ngay sau hay bên cạnh danh sách đó.",
+      "passedCheck": true,
+      "inputTokens": 1676,
+      "outputTokens": 89,
+      "elapsedMs": 1739.5981,
+      "error": null
+    },
+    {
+      "id": "Q083",
+      "group": "bilingual",
+      "mode": "VECTOR",
+      "expected": "mề đay|phát ban|ho",
+      "expectedEvidence": "fda-2",
+      "citations": [
+        "fda-2"
+      ],
+      "answer": "FDA liệt kê các triệu chứng dị ứng thực phẩm gồm: nổi mề đay; ho hoặc thở khò khè; da đỏ bừng hoặc phát ban; chóng mặt hoặc choáng váng; ngứa ran hoặc ngứa trong miệng; sưng họng, mặt, lưỡi, môi hoặc dây thanh; nôn hoặc tiêu chảy; khó thở; đau quặn bụng; và mất ý thức. Triệu chứng có thể xuất hiện từ vài phút đến vài giờ sau khi ăn.",
+      "passedCheck": true,
+      "inputTokens": 1654,
+      "outputTokens": 152,
+      "elapsedMs": 2511.3773,
+      "error": null
+    },
+    {
+      "id": "Q083",
+      "group": "bilingual",
+      "mode": "HYBRID",
+      "expected": "mề đay|phát ban|ho",
+      "expectedEvidence": "fda-2",
+      "citations": [
+        "fda-2"
+      ],
+      "answer": "FDA liệt kê các triệu chứng dị ứng thực phẩm gồm: nổi mề đay; ho hoặc thở khò khè; da đỏ bừng hoặc phát ban; chóng mặt hoặc choáng váng; ngứa ran hoặc ngứa trong miệng; sưng họng, mặt, lưỡi, môi hoặc dây thanh; nôn hoặc tiêu chảy; khó thở; đau quặn bụng; và mất ý thức. Triệu chứng có thể xuất hiện từ vài phút đến vài giờ sau khi ăn.",
+      "passedCheck": true,
+      "inputTokens": 1654,
+      "outputTokens": 212,
+      "elapsedMs": 3363.3902,
+      "error": null
+    },
+    {
+      "id": "Q086",
+      "group": "missing",
+      "mode": "VECTOR",
+      "expected": null,
+      "expectedEvidence": null,
+      "citations": [],
+      "answer": null,
+      "passedCheck": true,
+      "inputTokens": 798,
+      "outputTokens": 18,
+      "elapsedMs": 1137.7572,
+      "error": null
+    },
+    {
+      "id": "Q086",
+      "group": "missing",
+      "mode": "HYBRID",
+      "expected": null,
+      "expectedEvidence": null,
+      "citations": [],
+      "answer": null,
+      "passedCheck": true,
+      "inputTokens": 798,
+      "outputTokens": 18,
+      "elapsedMs": 1271.4121,
+      "error": null
+    },
+    {
+      "id": "Q087",
+      "group": "missing",
+      "mode": "VECTOR",
+      "expected": null,
+      "expectedEvidence": null,
+      "citations": [],
+      "answer": null,
+      "passedCheck": true,
+      "inputTokens": 846,
+      "outputTokens": 18,
+      "elapsedMs": 1498.9198,
+      "error": null
+    },
+    {
+      "id": "Q087",
+      "group": "missing",
+      "mode": "HYBRID",
+      "expected": null,
+      "expectedEvidence": null,
+      "citations": [],
+      "answer": null,
+      "passedCheck": true,
+      "inputTokens": 846,
+      "outputTokens": 18,
+      "elapsedMs": 1244.9535,
+      "error": null
+    },
+    {
+      "id": "Q088",
+      "group": "missing",
+      "mode": "VECTOR",
+      "expected": null,
+      "expectedEvidence": null,
+      "citations": [],
+      "answer": null,
+      "passedCheck": true,
+      "inputTokens": 846,
+      "outputTokens": 37,
+      "elapsedMs": 2474.6067,
+      "error": null
+    },
+    {
+      "id": "Q088",
+      "group": "missing",
+      "mode": "HYBRID",
+      "expected": null,
+      "expectedEvidence": null,
+      "citations": [],
+      "answer": null,
+      "passedCheck": true,
+      "inputTokens": 846,
+      "outputTokens": 18,
+      "elapsedMs": 1113.206,
+      "error": null
+    }
+  ]
+}

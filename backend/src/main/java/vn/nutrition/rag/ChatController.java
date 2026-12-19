@@ -25,7 +25,7 @@ class ChatController {
     private final RagDocuments documents;
 
     record NewConversation(String title) {}
-    record Question(String content, UUID requestId) {}
+    record Question(String content, UUID requestId, UUID mealReviewMessageId) {}
     record MealRetry(UUID assistantMessageId, UUID requestId) {}
 
     ChatController(ChatConversations conversations, RagDocuments documents) {
@@ -53,7 +53,7 @@ class ChatController {
     @PostMapping("/{id}/messages")
     public ChatConversations.Detail send(@AuthenticationPrincipal Account account, @PathVariable UUID id,
                                          @RequestBody Question question) {
-        return conversations.send(account, id, question.content(), question.requestId());
+        return conversations.send(account, id, question.content(), question.requestId(), question.mealReviewMessageId());
     }
 
     @PostMapping("/{id}/meal-retries")

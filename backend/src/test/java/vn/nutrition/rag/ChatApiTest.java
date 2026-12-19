@@ -16,6 +16,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -24,15 +26,18 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.startsWith;
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -249,7 +254,7 @@ class ChatApiTest {
         String conversation = conversation(user);
         when(ai.answer(anyString(), anyList(), anyList(), any())).thenReturn(
             new RagAi.Result(true, "Nội dung thiếu căn cứ.", List.of(document.chunk(), UUID.randomUUID()), "fixture-chat", 16, 25));
-        mvc.perform(send(user, conversation, "Bánh phở tươi bao nhiêu kcal?")).andExpect(status().isOk())
+        mvc.perform(send(user, conversation, "Theo tài liệu, bánh phở tươi bao nhiêu kcal?")).andExpect(status().isOk())
             .andExpect(jsonPath("$.messages[1].content").value(startsWith("Chưa đủ căn cứ")))
             .andExpect(jsonPath("$.messages[1].sources").isEmpty());
     }
@@ -294,6 +299,140 @@ class ChatApiTest {
         verify(ai).embed(anyList(), any());
     }
 
+    @Test void hybridRescuesExactCodesAndUnaccentedTermsFromActiveSources() {
+        var active = document("ACTIVE", MODEL, -1);
+        var revoked = document("REVOKED", MODEL, 1);
+        var incompatible = document("ACTIVE", "another-model", 1);
+        for (var document : List.of(active, revoked, incompatible)) {
+            db.update("UPDATE rag_chunks SET content=? WHERE id=?",
+                "Mã 1013. Bánh phở tươi. Năng lượng 143 kcal.", document.chunk());
+        }
+        var retriever = new RagRetriever(db, true, .30, 10, 60);
+        var embeddings = List.of(vector(1));
+        assertThat(retriever.search(RagRetriever.Mode.VECTOR, MODEL, List.of("Mã 1013"), embeddings)).isEmpty();
+        assertThat(retriever.search(MODEL, List.of("Mã 1013", "Ma 1013"), embeddings))
+            .extracting(RagRetriever.Chunk::id).containsExactly(active.chunk());
+        assertThat(retriever.search(MODEL, List.of("banh pho tuoi"), embeddings))
+            .extracting(RagRetriever.Chunk::id).containsExactly(active.chunk());
+        assertThat(retriever.search(MODEL, List.of("Mã 1014 100 g"), embeddings)).isEmpty();
+        assertThat(retriever.search(MODEL, List.of("kcal 100 g"), embeddings)).isEmpty();
+    }
+
+    @Test void simpleCatalogQuestionsWorkWithoutAnActivePdfOrAiCall() throws Exception {
+        Session user = login();
+        String conversation = conversation(user);
+        mvc.perform(send(user, conversation, "phở bò có bao nhiêu calo?"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("73 kcal trên 100 g")))
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("trang 148, mã 15065")))
+            .andExpect(jsonPath("$.messages[1].sources").isEmpty());
+        mvc.perform(send(user, conversation, "Một khẩu phần cơm nên dùng bao nhiêu?"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[3].content").value(containsString("150 g cơm đã nấu chín")));
+        verifyNoInteractions(ai);
+    }
+
+    @Test void catalogUsesEdibleWeightAndAsksBeforeConvertingBowls() throws Exception {
+        Session user = login();
+        String id = conversation(user);
+        mvc.perform(send(user, id, "Một tô phở bò bao nhiêu kcal?"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("bao nhiêu gam")));
+        mvc.perform(send(user, id, "250g"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[3].content").value(containsString("182,5 kcal")))
+            .andExpect(jsonPath("$.messages[3].content").value(containsString("trang 148, mã 15065")));
+        mvc.perform(send(user, id, "250 gam pho bo bn protein?"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[5].content").value(containsString("13 g đạm")));
+        mvc.perform(send(user, id, "Còn 125 g thì sao?"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[7].content").value(containsString("6,5 g đạm")));
+        verifyNoInteractions(ai);
+    }
+
+    @Test void mealOverwriteRequiresTheCurrentConfirmationAndDetectsCalendarChanges() throws Exception {
+        Session user = login();
+        UUID owner = UUID.fromString(user.userId());
+        String conversation = conversation(user);
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        mvc.perform(put("/api/v1/me/profile").cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(Map.of(
+                "expectedVersion", 0, "birthDate", today.minusYears(30), "sexForFormula", "MALE", "heightCm", 175,
+                "weightKg", 70, "activityLevel", "SEDENTARY", "goal", "MAINTAIN")))).andExpect(status().isOk());
+        UUID job = db.queryForObject("""
+            INSERT INTO meal_plan_jobs(id,user_id,profile_id,calculation_id,start_date,status,deadline_at,model_name,prompt_version)
+            SELECT gen_random_uuid(),p.user_id,p.id,c.id,?,'SUCCEEDED',now(),'test','test'
+            FROM nutrition_profiles p JOIN calculation_snapshots c ON c.profile_id=p.id WHERE p.user_id=? AND p.is_current
+            RETURNING id
+            """, UUID.class, today, owner);
+        UUID original = mealDay(today, null, owner);
+        UUID suggestion = mealDay(today, job, null);
+        UUID edited = mealDay(today, null, owner);
+        db.update("INSERT INTO meal_plan_calendar(user_id,date,saved_day_id,candidate_day_id) VALUES (?,?,?,?)",
+            owner, today, original, suggestion);
+        db.update("UPDATE chat_conversations SET turn_count=1 WHERE id=?::uuid", conversation);
+        db.update("""
+            INSERT INTO chat_messages(conversation_id,turn_index,role,content,meal_action,meal_job_id)
+            VALUES (?::uuid,1,'ASSISTANT','Đã tạo gợi ý','CREATED',?)
+            """, conversation, job);
+
+        String endpoint = CHAT + "/" + conversation + "/messages";
+        mvc.perform(send(user, conversation, "Ghi đè lên thực đơn hôm nay")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[2].mealReviewDate").value(today.toString()));
+        UUID firstReview = latestAssistant(conversation);
+        assertThat(savedMealDay(owner, today)).isEqualTo(original);
+
+        mvc.perform(request(user, endpoint, Map.of("content", "Xác nhận ghi đè",
+            "requestId", UUID.randomUUID(), "mealReviewMessageId", UUID.randomUUID()))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[4].content").value(containsString("hết hiệu lực")));
+        assertThat(savedMealDay(owner, today)).isEqualTo(original);
+        mvc.perform(send(user, conversation, "Ghi đè lên thực đơn hôm nay")).andExpect(status().isOk());
+        UUID secondReview = latestAssistant(conversation);
+        assertThat(secondReview).isNotEqualTo(firstReview);
+        db.update("UPDATE meal_plan_calendar SET saved_day_id=? WHERE user_id=? AND date=?", edited, owner, today);
+        mvc.perform(request(user, endpoint, Map.of("content", "Xác nhận ghi đè",
+            "requestId", UUID.randomUUID(), "mealReviewMessageId", secondReview))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[8].content").value(containsString("đã thay đổi")));
+        assertThat(savedMealDay(owner, today)).isEqualTo(edited);
+
+        mvc.perform(send(user, conversation, "Ghi đè lên thực đơn hôm nay")).andExpect(status().isOk());
+        var confirm = Map.of("content", "Xác nhận ghi đè", "requestId", UUID.randomUUID(),
+            "mealReviewMessageId", latestAssistant(conversation));
+        for (int retry = 0; retry < 2; retry++) {
+            mvc.perform(request(user, endpoint, confirm)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.messages.length()").value(13))
+                .andExpect(jsonPath("$.messages[12].content").value(startsWith("Đã ghi đè thực đơn")));
+        }
+        assertThat(savedMealDay(owner, today)).isEqualTo(suggestion);
+        assertThat(db.queryForObject("SELECT candidate_day_id FROM meal_plan_calendar WHERE user_id=? AND date=?",
+            UUID.class, owner, today)).isNull();
+        verifyNoInteractions(ai);
+    }
+
+    private UUID mealDay(LocalDate date, UUID job, UUID manualOwner) {
+        UUID plan = db.queryForObject("""
+            INSERT INTO meal_plans(id,generation_job_id,manual_user_id,explanation)
+            VALUES (gen_random_uuid(),?,?,'Gợi ý mẫu') RETURNING id
+            """, UUID.class, job, manualOwner);
+        return db.queryForObject("""
+            INSERT INTO meal_plan_days(id,meal_plan_id,date,target_kcal)
+            VALUES (gen_random_uuid(),?,?,2000) RETURNING id
+            """, UUID.class, plan, date);
+    }
+
+    private UUID latestAssistant(String conversation) {
+        return db.queryForObject("""
+            SELECT id FROM chat_messages WHERE conversation_id=?::uuid AND role='ASSISTANT'
+            ORDER BY turn_index DESC LIMIT 1
+            """, UUID.class, conversation);
+    }
+
+    private UUID savedMealDay(UUID owner, LocalDate date) {
+        return db.queryForObject("SELECT saved_day_id FROM meal_plan_calendar WHERE user_id=? AND date=?",
+            UUID.class, owner, date);
+    }
+
     @Test void US07_TC14_discards_late_output_and_allows_retry() throws Exception {
         var document = document("ACTIVE", MODEL, 1);
         Session user = login();
@@ -308,12 +447,12 @@ class ChatApiTest {
             }
             return result;
         }).thenReturn(result);
-        mvc.perform(send(user, conversation, "Bánh phở tươi bao nhiêu kcal?")).andExpect(status().isGatewayTimeout())
+        mvc.perform(send(user, conversation, "Theo tài liệu, bánh phở tươi bao nhiêu kcal?")).andExpect(status().isGatewayTimeout())
             .andExpect(jsonPath("$.code").value("CHAT_TIMEOUT"));
         assertThat(canceled.await(3, TimeUnit.SECONDS)).isTrue();
         mvc.perform(get(CHAT + "/" + conversation).cookie(user.cookie())).andExpect(status().isOk())
             .andExpect(jsonPath("$.messages").isEmpty());
-        mvc.perform(send(user, conversation, "Bánh phở tươi bao nhiêu kcal?")).andExpect(status().isOk())
+        mvc.perform(send(user, conversation, "Theo tài liệu, bánh phở tươi bao nhiêu kcal?")).andExpect(status().isOk())
             .andExpect(jsonPath("$.messages.length()").value(2)).andExpect(jsonPath("$.messages[1].sources.length()").value(1));
     }
 
@@ -395,7 +534,7 @@ class ChatApiTest {
         return request(user, CHAT + "/" + conversation + "/messages", Map.of("content", content));
     }
 
-    private MockHttpServletRequestBuilder request(Session user, String path, Map<String, String> body) throws Exception {
+    private MockHttpServletRequestBuilder request(Session user, String path, Map<String, ?> body) throws Exception {
         return post(path).cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
             .contentType("application/json").content(json.writeValueAsString(body));
     }

@@ -35,6 +35,8 @@ flowchart LR
 
 **Chatbot RAG.** Backend chia PDF đã duyệt thành các đoạn theo trang và lập chỉ mục bằng embedding. Khi nhận câu hỏi, backend tìm theo câu gốc và các bản viết lại song ngữ, rồi gộp kết quả bằng Reciprocal Rank Fusion (RRF). Backend đối chiếu mã trích dẫn với các đoạn đã truy xuất trước khi hiển thị câu trả lời.
 
+**Hybrid Search.** Đặt `RAG_HYBRID_ENABLED=true` ở backend để kết hợp tìm kiếm vector và tìm từ khóa bằng PostgreSQL. Nhánh từ khóa chuẩn hóa dấu tiếng Việt và hỗ trợ khớp mã thực phẩm. Sau khi đổi biến trong Compose, chạy `docker compose up -d --build backend`. Flyway lập chỉ mục từ nội dung đã lưu, giữ nguyên embedding và trích dẫn. Dùng `RAG_HYBRID_ENABLED=false` để quay lại truy xuất vector. Xem [kết quả và cách chạy lại phép đo](docs/rag-hybrid-eval.md).
+
 ### Đánh giá retrieval
 
 Trên bộ kiểm thử offline gồm **50 câu tiếng Việt có gán nhãn đoạn bằng chứng** từ hai PDF mẫu, truy vấn song ngữ nâng Evidence Hit@5 từ **50% (25/50) lên 94% (47/50)**. Đây là tỷ lệ câu có ít nhất một đoạn đúng trong năm kết quả đầu. Cấu hình gộp bằng RRF cũng đạt 94% trên bộ câu này. [Bộ câu hỏi](docs/fixtures/rag-evidence-50.tsv) · [Kết quả từng câu](docs/fixtures/rag-evidence-50-results.json)
@@ -54,6 +56,21 @@ Mở **http://localhost:3000** để xem trang giới thiệu. Chọn **Bắt đ
 Muốn dùng thực đơn và chatbot, điền `OPENAI_API_KEY` và `OPENAI_MODEL` trong `.env`. Model chat cần hỗ trợ đầu ra có cấu trúc bằng JSON Schema. `OPENAI_EMBEDDING_MODEL` mặc định là `text-embedding-3-small`. Chatbot cần kho PDF đã được quản trị viên nạp, kiểm tra và kích hoạt. Hồ sơ, chỉ số và tra cứu vẫn dùng được khi chưa cấu hình OpenAI.
 
 Chế độ tài khoản mẫu dùng `DEMO_ENABLED` cùng các biến mật khẩu trong [.env.example](.env.example). Khi triển khai qua HTTPS, đặt `COOKIE_SECURE=true` và cấu hình `JWT_SECRET` bằng một khóa ngẫu nhiên ổn định, có ít nhất 32 byte trước khi mã hóa Base64.
+
+## Chuẩn bị kho PDF
+
+Compose khởi động dịch vụ với kho trống trên máy mới. Nếu đã có bản sao, [khôi phục cả PostgreSQL và kho PDF](#sao-lưu-và-khôi-phục). Để tạo kho demo với hai nguồn mẫu, thực hiện các bước sau.
+
+1. Cấu hình `OPENAI_API_KEY`, `OPENAI_MODEL` hỗ trợ JSON Schema và `OPENAI_EMBEDDING_MODEL=text-embedding-3-small` ở backend. Vector dùng 1.536 chiều. Khởi động ứng dụng rồi đăng nhập Admin và mở **Tài liệu RAG**.
+2. Nạp [Bảng thành phần thực phẩm Việt Nam (2007)](docs/corpus/bangthanhphanthucphamVN.pdf). Nhập đơn vị **Bộ Y tế · Viện Dinh dưỡng**, năm và phiên bản **2007**, trang **14,26**. Mở mục **Bản chép đối chiếu** và dán [JSON chép lại các hàng đã đối chiếu](docs/corpus/phase3-transcriptions.json) vào ô **Bản chép theo trang**. Giữ nguyên tệp PDF gốc.
+3. Nạp [FDA Food Allergies: What You Need to Know](docs/fixtures/fda-food-allergies-2024.pdf). Nhập tổ chức **FDA**, năm và phiên bản **2024**, [URL nguồn](https://www.fda.gov/media/180903/download) và trang **1-2**.
+4. Khi tài liệu chuyển sang **Chờ duyệt**, mở từng trang đích từ đoạn trích. Đối chiếu câu chữ hoặc giá trị và đơn vị rồi chọn **Kích hoạt**.
+
+Dùng số trang tính từ đầu tệp PDF. Trang 14 và 26 của sách tương ứng trang in 1 và 13. Bản chép giúp tránh lỗi mã chữ và lẫn cột khi đọc bảng tự động.
+
+Đăng nhập bằng tài khoản người dùng, hỏi về năng lượng của gạo nếp cái mã 1001 và mở trích dẫn tới trang PDF 14. Hỏi thêm về cách ghi dị nguyên trên nhãn theo FDA và kiểm tra trang 2. Với câu hỏi về lượng iốt trong món canh tự nấu, chatbot cần báo thiếu căn cứ.
+
+Khi đổi model embedding, lập chỉ mục và duyệt lại nguồn dưới phiên bản mới trước khi thu hồi bản cũ. Giữ các bản ghi đã được trích dẫn. Đổi số chiều vector cần migration và lập lại chỉ mục.
 
 ## Phát triển và kiểm thử
 

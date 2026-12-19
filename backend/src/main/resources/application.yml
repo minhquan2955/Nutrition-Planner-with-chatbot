@@ -27,6 +27,9 @@ app:
   openai-model: ${OPENAI_MODEL:}
   openai-embedding-model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
   rag-minimum-similarity: ${RAG_MINIMUM_SIMILARITY:0.30}
+  rag-hybrid-enabled: ${RAG_HYBRID_ENABLED:false}
+  rag-lexical-top-k: ${RAG_LEXICAL_TOP_K:10}
+  rag-rrf-k: ${RAG_RRF_K:60}
   rag-storage: ${RAG_STORAGE:storage/rag}
 springdoc:
   api-docs:

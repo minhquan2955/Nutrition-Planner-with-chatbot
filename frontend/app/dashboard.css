@@ -80,9 +80,9 @@
 .checklist-dialog {
   position:fixed; inset:0; margin:auto; width:min(520px,calc(100% - 24px)); max-height:calc(100dvh - 24px);
   overflow:auto; padding:clamp(14px,4vw,24px); border:1px solid var(--line); border-radius:var(--card-radius);
-  background:var(--surface); color:var(--ink); color-scheme:dark; box-shadow:var(--lift);
+  background:var(--surface); color:var(--ink); box-shadow:var(--lift);
 }
-.checklist-dialog::backdrop { background:#071824c2 }
+.checklist-dialog::backdrop { background:#1a281780 }
 .checklist-dialog-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px }
 .checklist-form fieldset,.checklist-library { display:grid; gap:12px }
 .checklist-form .field { margin:0 }

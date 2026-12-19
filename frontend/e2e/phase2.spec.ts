@@ -114,11 +114,21 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
     if (width === 360) {
       await expect(week).toBeHidden();
       await expect(dayPicker.getByRole("button")).toHaveCount(7);
+      const selectedWeekday = dayPicker.locator('[aria-pressed="true"] .calendar-weekday');
+      await expect(selectedWeekday).toHaveCSS("border-radius", "50%");
+      await expect(selectedWeekday).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
       await expect(page.getByRole("heading", { name: "Bữa tối" })).toBeVisible();
     } else {
       await expect(week.getByRole("columnheader")).toHaveCount(8);
+      await expect(week.getByRole("columnheader").first()).toBeEmpty();
       await expect(week.getByRole("rowheader")).toHaveCount(3);
-      await expect(week.getByRole("cell", { name: "Phở bò đơn giản" }).first()).toHaveAttribute("data-status", "saved");
+      const savedCell = week.getByRole("cell", { name: "Phở bò đơn giản" }).first();
+      await expect(savedCell).toHaveAttribute("data-status", "saved");
+      await expect(savedCell).toHaveCSS("box-shadow", "none");
+      const selectedDay = week.locator('button[aria-pressed="true"]');
+      await expect(selectedDay).toHaveCSS("outline-style", "none");
+      await expect(selectedDay.locator(".calendar-weekday")).toHaveCSS("border-radius", "50%");
+      await expect(selectedDay.locator(".calendar-weekday")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     }
     await page.screenshot({ path: `test-results/meal-calendar-${width}.png`, fullPage: true });
   }

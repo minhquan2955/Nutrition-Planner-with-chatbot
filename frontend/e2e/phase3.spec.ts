@@ -26,8 +26,11 @@ test("US07 TC-11 TC-14 TC-15 retries a question and reopens the preserved source
   let created = false;
   let attempts = 0;
   let requestId: string;
+  let releaseCreation = () => {};
+  const creationGate = new Promise<void>(resolve => { releaseCreation = resolve; });
   await mockApi(page, "USER", async (route, path) => {
     if (path === "/conversations" && route.request().method() === "POST") {
+      await creationGate;
       created = true;
       return route.fulfill({ status: 201, json: summary });
     }
@@ -50,12 +53,25 @@ test("US07 TC-11 TC-14 TC-15 retries a question and reopens the preserved source
   await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
   await page.getByRole("button", { name: "Greenie", exact: true }).click();
   await expect(page.getByRole("button", { name: "Tài liệu RAG" })).toHaveCount(0);
-  await page.getByRole("textbox", { name: "Câu hỏi", exact: true }).fill("Gạo nếp cái có gì?");
-  await page.getByRole("button", { name: "Gửi câu hỏi" }).press("Enter");
+  const composer = page.getByRole("textbox", { name: "Câu hỏi", exact: true });
+  await composer.fill("Gạo nếp cái có gì?");
+  await composer.press("Shift+Enter");
+  await expect(composer).toHaveValue("Gạo nếp cái có gì?\n");
+  await composer.dispatchEvent("keydown", { key: "Enter", isComposing: true, cancelable: true });
+  await expect(composer).toHaveValue("Gạo nếp cái có gì?\n");
+  await composer.press("Enter");
+  const questionBubble = page.getByRole("log").getByText("Gạo nếp cái có gì?", { exact: true });
+  try {
+    await expect(questionBubble).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Câu hỏi", exact: true })).toHaveValue("");
+  } finally {
+    releaseCreation();
+  }
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Đã hết thời gian trả lời.");
-  await expect(page.getByRole("textbox", { name: "Câu hỏi", exact: true })).toHaveValue("Gạo nếp cái có gì?");
+  await expect(composer).toHaveValue("Gạo nếp cái có gì?\n");
   await page.getByRole("button", { name: "Thử gửi lại" }).press("Enter");
   await expect(page.getByText("Có trong <b>bảng thành phần</b>.", { exact: true })).toBeVisible();
+  await expect(questionBubble).toHaveCount(1);
   await expect(page.getByText("<img src=x>", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /Mở PDF/ })).toHaveAttribute("href", "/api/v1/conversations/conversation/sources/source/file#page=14");
   expect(await page.locator("body").evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(360);
@@ -113,6 +129,53 @@ test("US07 shows a cited answer alongside its seven-day plan and restores both",
   await expect(page.getByRole("heading", { name: "Thực đơn ngày 06/12/2026" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Mở lịch · 7 ngày đã lưu/ })).toBeVisible();
   await expect(page.getByText("Phở bò", { exact: true })).toBeVisible();
+});
+
+test("confirms a meal overwrite in chat using the displayed review message", async ({ page }) => {
+  const summary = { id: "meal-review", title: "Thực đơn hôm nay", createdAt: "2026-12-18T09:00:00Z" };
+  const messages: Array<{ id: string; role: string; content: string; createdAt: string; sources: []; mealReviewDate?: string }> = [];
+  let submitted = 0;
+  await mockApi(page, "USER", async (route, path) => {
+    if (path === "/conversations") return route.fulfill({ json: [summary] });
+    if (path === "/conversations/meal-review") return route.fulfill({ json: { ...summary, messages } });
+    if (path === "/conversations/meal-review/messages") {
+      const input = route.request().postDataJSON();
+      submitted += 1;
+      const asksToReplace = submitted % 2 === 1;
+      if (asksToReplace) {
+        expect(input).toEqual({ content: "Ghi đè lên thực đơn hôm nay", requestId: expect.any(String) });
+      } else {
+        expect(input).toEqual({ content: submitted === 2 ? "Giữ thực đơn hiện tại" : "Xác nhận ghi đè",
+          requestId: expect.any(String), mealReviewMessageId: `review-${submitted - 1}` });
+      }
+      messages.push({ id: `user-${submitted}`, role: "USER", content: input.content, createdAt: summary.createdAt, sources: [] });
+      messages.push(asksToReplace
+        ? { id: `review-${submitted}`, role: "ASSISTANT", content: "Ngày 18/12/2026 đã có thực đơn. Bạn có muốn thay không?",
+            createdAt: summary.createdAt, sources: [], mealReviewDate: "2026-12-18" }
+        : { id: `decision-${submitted}`, role: "ASSISTANT",
+            content: submitted === 2 ? "Mình sẽ giữ thực đơn hiện tại." : "Đã ghi đè thực đơn ngày 18/12/2026.",
+            createdAt: summary.createdAt, sources: [] });
+      return route.fulfill({ json: { ...summary, messages } });
+    }
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Greenie", exact: true }).click();
+  await page.getByRole("button", { name: /Thực đơn hôm nay/ }).click();
+  const composer = page.getByRole("textbox", { name: "Câu hỏi", exact: true });
+  await composer.fill("Ghi đè lên thực đơn hôm nay");
+  await composer.press("Enter");
+  const confirm = page.getByRole("button", { name: "Xác nhận ghi đè" });
+  await expect(confirm).toBeVisible();
+  expect(submitted).toBe(1);
+  await page.getByRole("button", { name: "Giữ thực đơn hiện tại" }).click();
+  await expect(page.getByText("Mình sẽ giữ thực đơn hiện tại.")).toBeVisible();
+  await expect(confirm).toHaveCount(0);
+  await composer.fill("Ghi đè lên thực đơn hôm nay");
+  await composer.press("Enter");
+  await confirm.click();
+  await expect(page.getByText("Đã ghi đè thực đơn ngày 18/12/2026.")).toBeVisible();
+  await expect(confirm).toHaveCount(0);
 });
 
 test("US05 TC-10 TC-15 uploads a PDF for review, activates it and revokes it", async ({ page }) => {

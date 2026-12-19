@@ -206,7 +206,9 @@ export function MealPlanScreen({ initialRange, targetKcal, hasProfile, editProfi
         selectDay(date);
         if (!compact && entry) openReview(entry, event.currentTarget);
       }}>
-      <span>{range.dayCount === 7 ? dayOfWeek === 0 ? "CN" : `T${dayOfWeek + 1}` : weekday.format(dateValue(date))}</span>
+      {range.dayCount === 7
+        ? <span className="calendar-weekday">{dayOfWeek === 0 ? "CN" : `T${dayOfWeek + 1}`}</span>
+        : <span>{weekday.format(dateValue(date))}</span>}
       <time dateTime={date}>{shortDate.format(dateValue(date))}</time>
       {compact ? <span className="calendar-picker-status" aria-hidden="true">{status === "review" ? "Xem" : status === "saved" ? "Có món" : "–"}</span> :
         <span className="calendar-day-status">{calendarResult && !calendarResult.error ? label : "—"}</span>}
@@ -264,14 +266,14 @@ export function MealPlanScreen({ initialRange, targetKcal, hasProfile, editProfi
         <div className="calendar-week-frame">
         <table className="calendar-week" aria-label="Thực đơn 7 ngày" aria-busy={!calendarResult}>
           <thead><tr>
-            <th scope="col">Bữa</th>
+            <th scope="col" aria-label="Các bữa ăn" />
             {visibleDays.map(day => <th scope="col" key={day.date}>{dayButton(day)}</th>)}
           </tr></thead>
           <tbody>{(Object.keys(mealLabels) as (keyof typeof mealLabels)[]).map(slot => <tr key={slot}>
             <th scope="row">{mealLabels[slot]}</th>
             {visibleDays.map(({ date, entry }) => {
               const meal = entry?.saved.day.meals.find(meal => meal.slot === slot);
-              return <td key={date} data-status={dayStatus(entry)} data-selected={date === selectedDate}>
+              return <td key={date} data-status={dayStatus(entry)}>
                 {meal && <button type="button" className="calendar-event" title={meal.items.map(item => item.recipeName).join(", ")}
                   onClick={event => { selectDay(date); if (entry) openReview(entry, event.currentTarget); }}>
                   {meal.items.map(item => <span key={item.recipeId}>{item.recipeName}</span>)}

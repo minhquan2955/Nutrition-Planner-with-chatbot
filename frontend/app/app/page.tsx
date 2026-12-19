@@ -150,7 +150,7 @@ export default function Page() {
   if (loading || !account) return <AuthForm onLogin={login} notice={notice} loadError={error} loading={loading} />;
 
   const [title, description] = headings[screen];
-  return <div className={screen === "dashboard" ? "app-layout home-screen" : "app-layout"}>
+  return <div className={`app-theme app-layout${screen === "dashboard" ? " home-screen" : ""}`}>
     <ChecklistNotifications accountId={account.id} />
     <a className="skip-link" href="#content">Đến nội dung chính</a>
     <aside className="sidebar" onKeyDown={event => {

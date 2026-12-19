@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "../lib/api";
 import { createUuid } from "../lib/uuid";
+import { searchKey } from "../lib/vietnamese-search";
 import { BotAvatar, Icon, Notice } from "./components";
 import { isPending, PlanDays, type Job, type Plan } from "./meal-plan";
 
@@ -10,10 +11,12 @@ type Conversation = { id: string; title: string; createdAt: string };
 type Source = { id: string; title: string; version: string; pageStart: number; pageEnd: number; quotedText: string; available: boolean };
 type MealAction = { kind: "CREATED" | "ALREADY_ACTIVE"; jobId: string };
 type Message = { id: string; role: "USER" | "ASSISTANT"; content: string; createdAt: string; sources: Source[];
-  mealAction?: MealAction | null; mealNotice?: string | null };
+  mealAction?: MealAction | null; mealNotice?: string | null; mealReviewDate?: string | null };
 type Thread = Conversation & { messages: Message[] };
 
 const conversationsPath = "/conversations";
+const confirmOverwrite = "Xác nhận ghi đè";
+const keepCurrent = "Giữ thực đơn hiện tại";
 const threadPath = (id: string) => `${conversationsPath}/${encodeURIComponent(id)}`;
 const date = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 
@@ -24,17 +27,18 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
   const [historyLoading, setHistoryLoading] = useState(true);
   const [thread, setThread] = useState<Thread | null>(null);
   const [draft, setDraft] = useState(initialDraft);
+  const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const [busy, setBusy] = useState<"opening" | "sending" | null>(null);
   const [openError, setOpenError] = useState<unknown>(null);
   const [sendError, setSendError] = useState<unknown>(null);
   const question = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
-  const requestId = useRef<string | null>(null);
+  const request = useRef<{ id: string; content: string; mealReviewMessageId?: string } | null>(null);
   const retryIds = useRef(new Map<string, string>());
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [thread]);
+  }, [thread, pendingQuestion]);
 
   useEffect(() => {
     let active = true;
@@ -54,7 +58,7 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
     try {
       const item = await api<Thread>(threadPath(id));
       setThread(item);
-      requestId.current = null;
+      request.current = null;
       setDraft("");
       setSendError(null);
       question.current?.focus();
@@ -67,21 +71,33 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
 
   function startNew() {
     setThread(null);
-    requestId.current = null;
+    request.current = null;
     setDraft("");
     setOpenError(null);
     setSendError(null);
     question.current?.focus();
   }
 
-  async function send(event: FormEvent<HTMLFormElement>) {
+  function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const content = draft.trim();
+    void sendMessage(draft);
+  }
+
+  async function sendMessage(submittedDraft: string, reviewOf?: string) {
+    const content = submittedDraft.trim();
     if (busy || historyLoading || !content) return;
+    const previous = request.current;
+    const lastMessage = thread?.messages.at(-1);
+    const reviewCommand = [confirmOverwrite, keepCurrent].some(command =>
+      searchKey(command) === searchKey(content).replace(/\s+/g, " ").replace(/[.!]+$/, ""));
+    const mealReviewMessageId = reviewOf ?? (reviewCommand && lastMessage?.mealReviewDate ? lastMessage.id : undefined);
+    const id = previous?.content === content && previous.mealReviewMessageId === mealReviewMessageId ? previous.id : createUuid();
+    request.current = { id, content, mealReviewMessageId };
+    setPendingQuestion(content);
+    setDraft("");
     setBusy("sending");
     setSendError(null);
     try {
-      requestId.current ??= createUuid();
       let current = thread;
       if (!current) {
         const created = await api<Conversation>(conversationsPath, "POST", { title: "" });
@@ -89,16 +105,18 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
         setThread(current);
         setConversations(items => [created, ...items]);
       }
-      const updated = await api<Thread>(`${threadPath(current.id)}/messages`, "POST", { content, requestId: requestId.current });
+      const updated = await api<Thread>(`${threadPath(current.id)}/messages`, "POST", { content, requestId: id, mealReviewMessageId });
       setThread(updated);
       setConversations(items => items.map(item => item.id === updated.id ? { id: updated.id, title: updated.title, createdAt: updated.createdAt } : item));
-      setDraft("");
-      requestId.current = null;
-      question.current?.focus();
+      request.current = null;
+      if (reviewOf) setDraft(draft);
     } catch (error) {
+      setDraft(submittedDraft);
       setSendError(error);
     } finally {
+      setPendingQuestion(null);
       setBusy(null);
+      question.current?.focus();
     }
   }
 
@@ -129,14 +147,14 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
           <button className="secondary" aria-label="Hỏi mới" onClick={startNew} disabled={!!busy}><Icon name="add" /> Hội thoại mới</button>
         </div>
         <div ref={log} className="chat-messages" role="log" aria-label="Tin nhắn" tabIndex={0}>
-          {!thread?.messages.length && <div className="chat-empty">
+          {!thread?.messages.length && !pendingQuestion && <div className="chat-empty">
             <BotAvatar size={64} />
             <h3>Chào bạn, mình là Greenie!</h3>
             <p className="muted">Bạn muốn hỏi về món ăn, tra cứu khẩu phần hay lên thực đơn theo hồ sơ?</p>
             {!busy && <div className="chat-prompts">
               {["Tạo thực đơn bảy ngày cho tôi", "Một khẩu phần cơm nên dùng bao nhiêu?"].map(prompt =>
                 <button key={prompt} className="secondary" type="button" onClick={() => {
-                  requestId.current = null;
+                  request.current = null;
                   setDraft(prompt);
                   question.current?.focus();
                 }}>{prompt}</button>)}
@@ -161,21 +179,37 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
               <button className="secondary" onClick={openProfile}>Xem hồ sơ dinh dưỡng</button>}
             {message.id === thread.messages.at(-1)?.id && message.mealNotice === "RESTRICTED" &&
               <button className="secondary" disabled={!!busy} onClick={() => {
-                requestId.current = null;
+                request.current = null;
                 setDraft("Tạo gợi ý thông thường");
                 question.current?.focus();
               }}>Dùng gợi ý thông thường</button>}
             {message.mealAction && <ChatMeal key={message.mealAction.jobId} action={message.mealAction}
               busy={!!busy} retry={() => void retryMeal(message.id)} />}
+            {message.id === thread.messages.at(-1)?.id && message.mealReviewDate &&
+              <div className="rag-actions">
+                <button type="button" className="primary" disabled={!!busy || historyLoading}
+                  onClick={() => void sendMessage(confirmOverwrite, message.id)}>{confirmOverwrite}</button>
+                <button type="button" className="secondary" disabled={!!busy || historyLoading}
+                  onClick={() => void sendMessage(keepCurrent, message.id)}>{keepCurrent}</button>
+              </div>}
           </article>)}
+          {pendingQuestion && <article className="chat-message chat-user">
+            <strong className="chat-role">Bạn</strong>
+            <p className="rag-text">{pendingQuestion}</p>
+          </article>}
         </div>
         {busy && <p className="muted" role="status">{busy === "opening" ? "Đang mở hội thoại…" : "Greenie đang trả lời…"}</p>}
         <Notice error={sendError} />
         <form onSubmit={send} className="chat-form">
           <label htmlFor="chat-question">Câu hỏi</label>
           <textarea ref={question} id="chat-question" rows={2} value={draft} readOnly={!!busy} placeholder="Hỏi Greenie về dinh dưỡng…"
+            onKeyDown={event => {
+              if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }}
             required maxLength={4000} onChange={event => {
-              requestId.current = null;
+              request.current = null;
               setDraft(event.target.value);
             }} />
           <button className="primary" disabled={!!busy || historyLoading || !draft.trim()}><Icon name="send" /> {sendError ? "Thử gửi lại" : "Gửi câu hỏi"}</button>
