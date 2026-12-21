@@ -15,3 +15,7 @@ test-results/
 backups/
 storage/rag/
 .DS_Store
+.idea/
+docs/Bao_cao_TTCS_*.docx
+docs/Ảnh thực tế/
+docs/*.drawio
