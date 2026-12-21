@@ -48,4 +48,32 @@ class OpenAiMealPlannerTest {
             List.of(new OpenAiMealPlanner.Candidate(recipeId, "Trứng luộc chín", new BigDecimal("77.5"), false)));
         assertThat(planner.generate(input)).isEqualTo(new OpenAiMealPlanner.Answer("{}", 100, 20));
     }
+
+    @Test void gemini_base_url_uses_unversioned_completions_path_and_compatible_schema() {
+        var json = new ObjectMapper();
+        UUID recipeId = UUID.fromString("40000000-0000-0000-0000-000000000001");
+        var http = RestClient.builder().requestInterceptor((request, body, execution) -> {
+            assertThat(request.getURI().toString())
+                .isEqualTo("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
+            var payload = json.readTree(body);
+            assertThat(payload.has("store")).isFalse();
+            var jsonSchema = payload.path("response_format").path("json_schema");
+            assertThat(jsonSchema.has("strict")).isFalse();
+            assertThat(jsonSchema.path("schema").toString()).doesNotContain("additionalProperties");
+            var response = new MockClientHttpResponse("""
+                {"id":"response","object":"chat.completion","created":1,"model":"gemini-2.5-flash",
+                 "choices":[{"index":0,"message":{"role":"assistant","content":"{}"},"finish_reason":"stop"}],
+                 "usage":{"prompt_tokens":80,"completion_tokens":25,"total_tokens":105}}
+                """.getBytes(StandardCharsets.UTF_8), HttpStatus.OK);
+            response.getHeaders().set(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+            return response;
+        });
+        var planner = new OpenAiMealPlanner(json, "https://generativelanguage.googleapis.com/v1beta/openai/",
+            "gemini-key", "gemini-2.5-flash", http);
+        var candidates = List.of(new OpenAiMealPlanner.Candidate(recipeId, "Trứng luộc chín", new BigDecimal("77.5"), false));
+        assertThat(planner.generate(new OpenAiMealPlanner.Request(new BigDecimal("1950"), "MAINTAIN", candidates, 1)))
+            .isEqualTo(new OpenAiMealPlanner.Answer("{}", 80, 25));
+        assertThat(planner.generate(new OpenAiMealPlanner.Request(new BigDecimal("1950"), "MAINTAIN", candidates, 7)))
+            .isEqualTo(new OpenAiMealPlanner.Answer("{}", 80, 25));
+    }
 }

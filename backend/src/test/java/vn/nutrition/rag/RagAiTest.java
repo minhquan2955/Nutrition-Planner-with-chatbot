@@ -11,6 +11,7 @@ import org.springframework.web.client.RestClient;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -139,6 +140,65 @@ class RagAiTest {
         assertThatThrownBy(() -> ai.embed(List.of("request text"), Duration.ofSeconds(1)))
             .isInstanceOf(RagAi.Timeout.class);
         assertThat(cancelled.await(2, TimeUnit.SECONDS)).isTrue();
+    }
+
+    @Test void gemini_base_url_adapts_paths_chat_options_and_embedding_dimensions() {
+        var geminiUrl = "https://generativelanguage.googleapis.com/v1beta/openai/";
+        for (var returnedModel : List.of("\"models/gemini-embedding-001\"", "\"gemini-embedding-001-001\"", "null")) {
+            var builder = RestClient.builder().requestInterceptor((request, body, execution) -> {
+                assertThat(request.getURI().toString())
+                    .isEqualTo("https://generativelanguage.googleapis.com/v1beta/openai/embeddings");
+                var payload = json.readTree(body);
+                assertThat(payload.path("model").asText()).isEqualTo("gemini-embedding-001");
+                assertThat(payload.path("dimensions").asInt()).isEqualTo(1536);
+                return response("""
+                    {"object":"list","model":%s,"data":[{"object":"embedding","embedding":[1.0%s]},%s],"usage":{"prompt_tokens":2,"total_tokens":2}}
+                    """.formatted(returnedModel, ",0.0".repeat(1535), embedding(1, 2.0f)), HttpStatus.OK);
+            });
+            var ai = new RagAi(json, geminiUrl, "gemini-key", "gemini-2.5-flash", "gemini-embedding-001", builder);
+            var vectors = ai.embed(List.of("first", "second"), BUDGET);
+            assertThat(vectors).hasSize(2);
+            assertThat(vectors.getFirst()).hasSize(1536);
+            assertThat(vectors.getFirst()[0]).isEqualTo(1.0f);
+            assertThat(vectors.getLast()[0]).isEqualTo(2.0f);
+        }
+
+        var mismatchedBuilder = RestClient.builder().requestInterceptor((request, body, execution) -> response("""
+            {"object":"list","model":"models/other-embedding","data":[%s],"usage":{"prompt_tokens":2,"total_tokens":2}}
+            """.formatted(embedding(0, 1.0f)), HttpStatus.OK));
+        var mismatchedAi = new RagAi(json, geminiUrl, "gemini-key", "gemini-2.5-flash",
+            "gemini-embedding-001", mismatchedBuilder);
+        assertThatThrownBy(() -> mismatchedAi.embed(List.of("first"), BUDGET))
+            .isInstanceOf(IllegalStateException.class);
+
+        var chatCalls = new AtomicInteger();
+        var chatBuilder = RestClient.builder().requestInterceptor((request, body, execution) -> {
+            assertThat(request.getURI().toString())
+                .isEqualTo("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
+            var payload = json.readTree(body);
+            assertThat(payload.has("store")).isFalse();
+            var jsonSchema = payload.path("response_format").path("json_schema");
+            assertThat(jsonSchema.has("strict")).isFalse();
+            var schemaNode = jsonSchema.path("schema");
+            assertThat(schemaNode.toString()).doesNotContain("additionalProperties");
+            if (chatCalls.incrementAndGet() == 1) {
+                return chatResponse("""
+                    {"supported":true,"content":"Trứng luộc.","citationIds":["%s"]}
+                    """.formatted(CHUNK), "stop");
+            }
+            var targetKcal = schemaNode.path("properties").path("targetKcal");
+            assertThat(targetKcal.path("type").asText()).isEqualTo("number");
+            assertThat(targetKcal.path("nullable").asBoolean()).isTrue();
+            return chatResponse("""
+                {"action":"NONE","question":"Trứng có bao nhiêu kcal?","days":1,"startDate":"",
+                 "targetKcal":null,"searchQueries":["egg calories"]}
+                """, "stop");
+        });
+        var geminiAi = new RagAi(json, geminiUrl, "gemini-key", "gemini-2.5-flash", "gemini-embedding-001", chatBuilder);
+        assertThat(geminiAi.answer("Món này là gì?", List.of(), List.of(new RagAi.Context(CHUNK, "Nguồn")), BUDGET)
+            .supported()).isTrue();
+        var routed = geminiAi.route("Trứng có bao nhiêu kcal?", List.of(), LocalDate.of(2026, 12, 16), BUDGET);
+        assertThat(routed.path("action").asText()).isEqualTo("NONE");
     }
 
     private RagAi adapter(RestClient.Builder builder) {

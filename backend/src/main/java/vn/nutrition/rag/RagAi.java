@@ -15,13 +15,16 @@ import org.springframework.ai.openai.api.OpenAiApi.ChatCompletion;
 import org.springframework.ai.openai.api.OpenAiApi.ChatCompletionRequest;
 import org.springframework.ai.openai.api.OpenAiApi.ChatCompletionMessage;
 import org.springframework.ai.openai.api.OpenAiApi.ChatCompletionMessage.Role;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.openai.api.OpenAiApi.EmbeddingRequest;
-import org.springframework.ai.openai.api.ResponseFormat;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.DefaultResponseErrorHandler;
 import org.springframework.web.client.RestClient;
+import vn.nutrition.common.OpenAiEndpoint;
 
 import java.net.SocketTimeoutException;
 import java.net.http.HttpClient;
@@ -30,6 +33,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.StringJoiner;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -40,6 +44,7 @@ import java.util.concurrent.TimeoutException;
 
 @Component
 public class RagAi {
+    private static final Logger LOG = LoggerFactory.getLogger(RagAi.class);
     private static final int DIMENSIONS = 1536;
     static final Encoding EMBEDDING_TOKENIZER =
         Encodings.newLazyEncodingRegistry().getEncoding(EncodingType.CL100K_BASE);
@@ -148,22 +153,35 @@ public class RagAi {
 
     private final ObjectMapper json;
     private final ObjectReader answerReader;
+    private final OpenAiEndpoint endpoint;
     private final String embeddingModel;
     private final String chatModel;
     private final OpenAiApi api;
     private final OpenAiChatOptions chatOptions;
 
-    RagAi(ObjectMapper json, @Value("${app.openai-api-key}") String apiKey,
+    RagAi(ObjectMapper json, String apiKey, String chatModel, String embeddingModel, RestClient.Builder restClient) {
+        this(json, "", apiKey, chatModel, embeddingModel, restClient);
+    }
+
+    @Autowired
+    RagAi(ObjectMapper json,
+          @Value("${app.openai-base-url:}") String baseUrl,
+          @Value("${app.openai-api-key}") String apiKey,
           @Value("${app.openai-model}") String chatModel,
           @Value("${app.openai-embedding-model:text-embedding-3-small}") String embeddingModel,
           RestClient.Builder restClient) {
         this.json = json;
         answerReader = json.readerFor(JsonNode.class).with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY,
             DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+        this.endpoint = OpenAiEndpoint.of(baseUrl);
         this.embeddingModel = embeddingModel.strip();
         this.chatModel = chatModel.strip();
-        chatOptions = OpenAiChatOptions.builder().model(this.chatModel).store(false).maxCompletionTokens(1000)
-            .responseFormat(new ResponseFormat(ResponseFormat.Type.JSON_SCHEMA, SCHEMA)).build();
+        var optionsBuilder = OpenAiChatOptions.builder().model(this.chatModel).maxCompletionTokens(1000)
+            .responseFormat(endpoint.responseFormat(SCHEMA));
+        if (!endpoint.gemini()) {
+            optionsBuilder.store(false);
+        }
+        chatOptions = optionsBuilder.build();
         if (apiKey.isBlank()) {
             api = null;
             return;
@@ -172,8 +190,9 @@ public class RagAi {
         var factory = new JdkClientHttpRequestFactory(http);
         factory.setReadTimeout(Duration.ofSeconds(50));
         // Spring AI's higher-level models can log the input when a response has no body or choices.
-        api = OpenAiApi.builder().apiKey(apiKey.strip()).restClientBuilder(restClient.requestFactory(factory))
-            .responseErrorHandler(new DefaultResponseErrorHandler()).build();
+        api = endpoint.configure(OpenAiApi.builder().apiKey(apiKey.strip())
+            .restClientBuilder(restClient.requestFactory(factory))
+            .responseErrorHandler(new DefaultResponseErrorHandler())).build();
     }
 
     public String embeddingModel() {
@@ -188,17 +207,29 @@ public class RagAi {
             throw upstreamFailure();
         }
         return within(timeout, () -> {
-            Integer dimensions = embeddingModel.startsWith("text-embedding-3-") ? DIMENSIONS : null;
+            String normalizedModel = stripModelsPrefix(embeddingModel);
+            Integer dimensions = normalizedModel.startsWith("text-embedding-3-")
+                || normalizedModel.equals("gemini-embedding-001")
+                || normalizedModel.startsWith("gemini-embedding-")
+                ? DIMENSIONS : null;
             var request = new EmbeddingRequest<>(List.copyOf(input), embeddingModel, "float", dimensions, null);
             var response = api.embeddings(request).getBody();
-            if (response == null || !embeddingModel.equals(response.model())
+            if (response == null || !matchesEmbeddingModel(response.model())
                 || response.data() == null || response.data().size() != input.size()) {
+                LOG.warn("Embedding response invalid (returnedModel={})", response == null ? "null" : response.model());
                 throw upstreamFailure();
             }
             var ordered = new float[input.size()][];
-            for (var embedding : response.data()) {
+            var items = response.data();
+            for (int i = 0; i < items.size(); i++) {
+                var embedding = items.get(i);
                 var index = embedding == null ? null : embedding.index();
+                // Gemini's OpenAI-compatible proto3 JSON omits default int value 0 for index.
+                if (index == null && endpoint.gemini()) {
+                    index = i;
+                }
                 if (index == null || index < 0 || index >= ordered.length || ordered[index] != null) {
+                    LOG.warn("Embedding item index invalid (pos={}, index={}, size={})", i, index, ordered.length);
                     throw upstreamFailure();
                 }
                 validateVector(embedding.embedding());
@@ -237,8 +268,12 @@ public class RagAi {
             var payload = json.writeValueAsString(new RoutingInput(message, history, today.toString()));
             var messages = List.of(new ChatCompletionMessage(ROUTE_PROMPT, Role.SYSTEM),
                 new ChatCompletionMessage(payload, Role.USER));
-            var options = OpenAiChatOptions.builder().model(chatModel).store(false).maxCompletionTokens(1400)
-                .responseFormat(new ResponseFormat(ResponseFormat.Type.JSON_SCHEMA, ROUTE_SCHEMA)).build();
+            var optionsBuilder = OpenAiChatOptions.builder().model(chatModel).maxCompletionTokens(1400)
+                .responseFormat(endpoint.responseFormat(ROUTE_SCHEMA));
+            if (!endpoint.gemini()) {
+                optionsBuilder.store(false);
+            }
+            var options = optionsBuilder.build();
             var request = ModelOptionsUtils.merge(options, new ChatCompletionRequest(messages, false), ChatCompletionRequest.class);
             var response = api.chatCompletionEntity(request).getBody();
             if (response == null || response.choices() == null || response.choices().size() != 1) throw upstreamFailure();
@@ -342,10 +377,37 @@ public class RagAi {
                     throw new Timeout();
                 }
             }
+            Throwable root = e.getCause();
+            LOG.warn("AI upstream call failed ({}): {}", root == null ? "unknown" : root.getClass().getSimpleName(),
+                root == null ? "" : sanitizeError(root.getMessage()));
             throw upstreamFailure();
         } finally {
             task.cancel(true);
         }
+    }
+
+    private boolean matchesEmbeddingModel(String returnedModel) {
+        if (returnedModel == null || returnedModel.isBlank()) {
+            return endpoint.gemini();
+        }
+        String expected = stripModelsPrefix(embeddingModel);
+        String actual = stripModelsPrefix(returnedModel.strip());
+        if (actual.equals(expected)) {
+            return true;
+        }
+        String expectedLower = expected.toLowerCase(Locale.ROOT);
+        String actualLower = actual.toLowerCase(Locale.ROOT);
+        return endpoint.gemini() && (actualLower.equals(expectedLower) || actualLower.startsWith(expectedLower + "-"));
+    }
+
+    private static String stripModelsPrefix(String model) {
+        return model.startsWith("models/") ? model.substring("models/".length()) : model;
+    }
+
+    private static String sanitizeError(String message) {
+        if (message == null || message.isBlank()) return "";
+        String cleaned = message.replaceAll("(?i)(bearer\\s+\\S+|AIza[0-9A-Za-z_\\-]{20,}|sk-[0-9A-Za-z_\\-]{16,})", "[REDACTED]");
+        return cleaned.length() > 240 ? cleaned.substring(0, 240) + "..." : cleaned;
     }
 
     private static IllegalStateException upstreamFailure() {

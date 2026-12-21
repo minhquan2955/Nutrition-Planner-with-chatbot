@@ -10,12 +10,13 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
-import org.springframework.ai.openai.api.ResponseFormat;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import vn.nutrition.common.OpenAiEndpoint;
 
 import java.math.BigDecimal;
 import java.net.http.HttpClient;
@@ -73,12 +74,22 @@ class OpenAiMealPlanner {
     record Answer(String text, long inputTokens, long outputTokens) {}
 
     private final ObjectMapper json;
+    private final OpenAiEndpoint endpoint;
     private final String modelName;
     private final OpenAiChatModel model;
 
-    OpenAiMealPlanner(ObjectMapper json, @Value("${app.openai-api-key}") String apiKey,
-                      @Value("${app.openai-model}") String modelName, RestClient.Builder restClient) {
+    OpenAiMealPlanner(ObjectMapper json, String apiKey, String modelName, RestClient.Builder restClient) {
+        this(json, "", apiKey, modelName, restClient);
+    }
+
+    @Autowired
+    OpenAiMealPlanner(ObjectMapper json,
+                      @Value("${app.openai-base-url:}") String baseUrl,
+                      @Value("${app.openai-api-key}") String apiKey,
+                      @Value("${app.openai-model}") String modelName,
+                      RestClient.Builder restClient) {
         this.json = json;
+        this.endpoint = OpenAiEndpoint.of(baseUrl);
         this.modelName = modelName.strip();
         if (apiKey.isBlank() || this.modelName.isBlank()) {
             model = null;
@@ -87,10 +98,10 @@ class OpenAiMealPlanner {
         var http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
         var requestFactory = new JdkClientHttpRequestFactory(http);
         requestFactory.setReadTimeout(Duration.ofSeconds(50));
-        var api = OpenAiApi.builder().apiKey(apiKey.strip())
-            .restClientBuilder(restClient.requestFactory(requestFactory)).build();
+        var api = endpoint.configure(OpenAiApi.builder().apiKey(apiKey.strip())
+            .restClientBuilder(restClient.requestFactory(requestFactory))).build();
         var options = OpenAiChatOptions.builder().model(this.modelName)
-            .responseFormat(new ResponseFormat(ResponseFormat.Type.JSON_SCHEMA, SCHEMA))
+            .responseFormat(endpoint.responseFormat(SCHEMA))
             .maxCompletionTokens(2400).build();
         model = OpenAiChatModel.builder().openAiApi(api).defaultOptions(options)
             .retryTemplate(RetryTemplate.builder().maxAttempts(1).build()).build();
@@ -117,7 +128,7 @@ class OpenAiMealPlanner {
                 """
             : SYSTEM_PROMPT), new UserMessage(payload));
         var prompt = input.dayCount() == 7 ? new Prompt(messages, OpenAiChatOptions.builder().model(modelName)
-            .responseFormat(new ResponseFormat(ResponseFormat.Type.JSON_SCHEMA, WEEK_SCHEMA))
+            .responseFormat(endpoint.responseFormat(WEEK_SCHEMA))
             .maxCompletionTokens(10_000).build()) : new Prompt(messages);
         var response = model.call(prompt);
         var result = response.getResult();
