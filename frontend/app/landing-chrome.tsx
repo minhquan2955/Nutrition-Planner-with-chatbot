@@ -20,13 +20,17 @@ export function LandingHeader() {
       <a className={styles.textLink} href="#huong-dan">Hướng dẫn</a>
       <a className={styles.textLink} href="#cau-hoi-thuong-gap">Câu hỏi thường gặp</a>
     </nav>
-    <Link className={`${styles.cut} ${styles.light} ${styles.enter} ${styles.loginLink}`} href="/app">Đăng nhập</Link>
+    <Link className={`${styles.cut} ${styles.light} ${styles.enter} ${styles.loginLink}`} href="/login">Đăng nhập</Link>
   </header>;
 }
 
 export function LandingFooter() {
   return <footer className={styles.footer}>
     <a href="#trang-chu" className={styles.textLink}>Về đầu trang ↑</a>
+    <nav className={styles.footerLinks} aria-label="Liên kết pháp lý">
+      <Link href="/privacy" className={styles.textLink}>Chính sách riêng tư</Link>
+      <Link href="/terms" className={styles.textLink}>Điều khoản sử dụng</Link>
+    </nav>
     <p>Đồ án thực tập cơ sở · Nhóm 9</p>
   </footer>;
 }

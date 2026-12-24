@@ -26,13 +26,15 @@ function PasswordInput({ name, registering, invalid }: {
   </div>;
 }
 
-export function AuthForm({ onLogin, notice, loadError, loading }: {
+export function AuthForm({ onLogin, notice, loadError, loading, initialMode = "login", routeLinks = false }: {
   onLogin: (account: Account) => Promise<void>;
   notice: string;
   loadError: unknown;
   loading: boolean;
+  initialMode?: "login" | "register";
+  routeLinks?: boolean;
 }) {
-  const [registering, setRegistering] = useState(false);
+  const [registering, setRegistering] = useState(initialMode === "register");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [confirmationError, setConfirmationError] = useState("");
@@ -127,12 +129,23 @@ export function AuthForm({ onLogin, notice, loadError, loading }: {
             </form>
             <p className={styles.switch}>
               {registering ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
-              <button className={styles.switchButton} type="button" disabled={busy} onClick={() => {
-                focusTitleOnSwitch.current = true;
-                setRegistering(value => !value);
-                setError(null);
-                setConfirmationError("");
-              }}>{registering ? "Đăng nhập" : "Đăng ký"}</button>
+              {routeLinks ? (
+                <Link className={styles.switchButton} href={registering ? "/login" : "/register"}>
+                  {registering ? "Đăng nhập" : "Đăng ký"}
+                </Link>
+              ) : (
+                <button className={styles.switchButton} type="button" disabled={busy} onClick={() => {
+                  focusTitleOnSwitch.current = true;
+                  setRegistering(value => !value);
+                  setError(null);
+                  setConfirmationError("");
+                }}>{registering ? "Đăng nhập" : "Đăng ký"}</button>
+              )}
+            </p>
+            <p className={styles.legalLinks}>
+              <Link href="/privacy">Chính sách riêng tư</Link>
+              {" · "}
+              <Link href="/terms">Điều khoản sử dụng</Link>
             </p>
           </>}
         </section>

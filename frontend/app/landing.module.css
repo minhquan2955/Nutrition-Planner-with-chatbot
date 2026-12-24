@@ -434,13 +434,70 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 20px;
+  gap: 8px 20px;
   padding: 12px var(--gutter);
   margin-top: var(--frame-padding);
   border-radius: var(--card-radius);
   background: var(--surface);
   color: var(--muted);
   font-size: 13px;
+}
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+.legalShell {
+  display: grid;
+  gap: clamp(20px, 3vw, 36px);
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-top: var(--edge);
+}
+.legalHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.legalCard {
+  display: grid;
+  gap: 20px;
+  padding: clamp(24px, 4vw, 48px);
+}
+.legalCard h1 {
+  font-size: clamp(28px, 3.6vw, 46px);
+  line-height: 1.15;
+  letter-spacing: -.03em;
+}
+.legalLead {
+  max-width: 68ch;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+.legalSection {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.legalSection h2 {
+  font-size: clamp(18px, 2vw, 22px);
+}
+.legalSection p {
+  max-width: 72ch;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.legalFooterNav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
 @keyframes fillMetric {

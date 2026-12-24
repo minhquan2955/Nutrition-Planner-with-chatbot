@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FeatureGrid } from "./feature-grid";
-import { LandingFooter, LandingHeader } from "./landing-chrome";
-import { LandingMotion } from "./landing-motion";
-import { LandingSections } from "./landing-sections";
-import styles from "./landing.module.css";
+import { FeatureGrid } from "../feature-grid";
+import { LandingFooter, LandingHeader } from "../landing-chrome";
+import { LandingMotion } from "../landing-motion";
+import { LandingSections } from "../landing-sections";
+import styles from "../landing.module.css";
 
 const title = "NutriPlan · Dinh dưỡng theo cách của bạn";
 const description = "Công cụ dinh dưỡng tiếng Việt giúp bạn lập hồ sơ, lên thực đơn theo mục tiêu và tra cứu thông tin từ tài liệu PDF.";

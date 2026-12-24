@@ -21,7 +21,7 @@
 
 | Milestone | Wave / Priority | Mục tiêu chính | Feature IDs | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- |
-| **M1** | Wave 1 · `P0` | Tách khung 3 phân hệ Public / User / Admin (URL & Layout độc lập) | `PUB-09`, `PUB-10`, `PUB-11`, `USR-01`, `ADM-01`, `ADM-08` | `Chưa bắt đầu` |
+| **M1** | Wave 1 · `P0` | Tách khung 3 phân hệ Public / User / Admin (URL & Layout độc lập) | `PUB-09`, `PUB-10`, `PUB-11`, `USR-01`, `ADM-01`, `ADM-08` | `Đang kiểm thử` |
 | **M2** | Wave 1 · `P0` | Xây dựng **Food Diary** & nâng cấp **User Dashboard** hiển thị thực nạp | `USR-05`, `USR-01` | `Chưa bắt đầu` |
 | **M3** | Wave 1 · `P0` | Hoàn thiện **Admin MVP** (Dashboard tổng quan & Quản lý người dùng) | `ADM-01`, `ADM-02` | `Chưa bắt đầu` |
 | **M4** | Wave 2 · `P1` | Tự chủ dữ liệu Admin (CRUD Food/Ingredient/Recipe, Audit, Jobs) & công cụ Public | `ADM-03`, `ADM-04`, `ADM-05`, `ADM-09`, `ADM-12`, `PUB-04`, `PUB-05`, `USR-10` | `Chưa bắt đầu` |
@@ -35,12 +35,12 @@
 ### M1 — Tách kiến trúc 3 phân hệ Public / User / Admin (`P0`)
 **Mục tiêu:** Chuyển từ SPA đơn `/app` sang kiến trúc URL rõ ràng cho 3 phân hệ mà **không đổi Backend API**.
 
-- [ ] Tạo 3 Route Groups trong `frontend/app/`: `(public)`, `(user)` (`/app/*`), `(admin)` (`/admin/*`) theo [ARCHITECTURE_3_PORTALS.md](ARCHITECTURE_3_PORTALS.md).
-- [ ] Tách trang `/login` và `/register` (`PUB-09`) từ `auth-form.tsx`; giữ redirect an toàn nếu user đã đăng nhập.
-- [ ] Tạo 2 trang tĩnh `/privacy` (`PUB-10` — chính sách riêng tư & phạm vi dữ liệu gửi AI) và `/terms` (`PUB-11` — điều khoản & miễn trừ y khoa).
-- [ ] Bóc các màn hình trong `frontend/app/app/page.tsx` ra từng route độc lập: `/app/dashboard`, `/app/meals`, `/app/chat`, `/app/catalog`, `/app/metrics`, `/app/profile`, `/app/settings` (chuyển `/app` → `/app/dashboard`).
-- [ ] Tách layout `/admin` riêng khỏi sidebar User; đưa `rag-documents.tsx` sang `/admin/rag-documents` (`ADM-08`) và tạo khung `/admin` (`ADM-01`).
-- [ ] Thêm route guard phía client/layout: chưa đăng nhập → `/login`; `USER` vào `/admin/*` → chặn/chuyển về `/app/dashboard`; `ADMIN` vào `/admin/*` bình thường.
+- [x] Tạo 3 Route Groups trong `frontend/app/`: `(public)`, `(user)` (`/app/*`), `(admin)` (`/admin/*`) theo [ARCHITECTURE_3_PORTALS.md](ARCHITECTURE_3_PORTALS.md).
+- [x] Tách trang `/login` và `/register` (`PUB-09`) từ `auth-form.tsx`; giữ redirect an toàn nếu user đã đăng nhập.
+- [x] Tạo 2 trang tĩnh `/privacy` (`PUB-10` — chính sách riêng tư & phạm vi dữ liệu gửi AI) và `/terms` (`PUB-11` — điều khoản & miễn trừ y khoa).
+- [x] Bóc các màn hình trong `frontend/app/app/page.tsx` ra từng route độc lập: `/app/dashboard`, `/app/meals`, `/app/chat`, `/app/catalog`, `/app/metrics`, `/app/profile`, `/app/settings` (chuyển `/app` → `/app/dashboard`).
+- [x] Tách layout `/admin` riêng khỏi sidebar User; đưa `rag-documents.tsx` sang `/admin/rag-documents` (`ADM-08`) và tạo khung `/admin` (`ADM-01`).
+- [x] Thêm route guard phía client/layout: chưa đăng nhập → `/login`; `USER` vào `/admin/*` → chặn/chuyển về `/app/dashboard`; `ADMIN` vào `/admin/*` bình thường.
 
 **Definition of Done (DoD):**
 - Toàn bộ chức năng cũ (đăng nhập, hồ sơ, thực đơn, tra cứu, chat, quản trị PDF) hoạt động bình thường trên URL mới.
