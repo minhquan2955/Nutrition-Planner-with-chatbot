@@ -3,6 +3,8 @@ package vn.nutrition.mealplan;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -26,6 +28,7 @@ import java.util.UUID;
 
 @Component
 class OpenAiMealPlanner {
+    private static final Logger LOG = LoggerFactory.getLogger(OpenAiMealPlanner.class);
     static final String PROMPT_VERSION = "meal-day-v2";
     static final String WEEK_PROMPT_VERSION = "meal-week-v3";
     private static final String SYSTEM_PROMPT = """
@@ -76,10 +79,15 @@ class OpenAiMealPlanner {
     private final ObjectMapper json;
     private final OpenAiEndpoint endpoint;
     private final String modelName;
+    private final List<String> modelChain;
     private final OpenAiChatModel model;
 
     OpenAiMealPlanner(ObjectMapper json, String apiKey, String modelName, RestClient.Builder restClient) {
-        this(json, "", apiKey, modelName, restClient);
+        this(json, "", apiKey, modelName, "", restClient);
+    }
+
+    OpenAiMealPlanner(ObjectMapper json, String baseUrl, String apiKey, String modelName, RestClient.Builder restClient) {
+        this(json, baseUrl, apiKey, modelName, "", restClient);
     }
 
     @Autowired
@@ -87,10 +95,12 @@ class OpenAiMealPlanner {
                       @Value("${app.openai-base-url:}") String baseUrl,
                       @Value("${app.openai-api-key}") String apiKey,
                       @Value("${app.openai-model}") String modelName,
+                      @Value("${app.openai-fallback-models:}") String fallbackModels,
                       RestClient.Builder restClient) {
         this.json = json;
         this.endpoint = OpenAiEndpoint.of(baseUrl);
-        this.modelName = modelName.strip();
+        this.modelChain = OpenAiEndpoint.modelChain(modelName, fallbackModels);
+        this.modelName = this.modelChain.isEmpty() ? "" : this.modelChain.getFirst();
         if (apiKey.isBlank() || this.modelName.isBlank()) {
             model = null;
             return;
@@ -127,15 +137,31 @@ class OpenAiMealPlanner {
                 sang bữa khác không tạo thành một tổ hợp mới.
                 """
             : SYSTEM_PROMPT), new UserMessage(payload));
-        var prompt = input.dayCount() == 7 ? new Prompt(messages, OpenAiChatOptions.builder().model(modelName)
-            .responseFormat(endpoint.responseFormat(WEEK_SCHEMA))
-            .maxCompletionTokens(10_000).build()) : new Prompt(messages);
-        var response = model.call(prompt);
-        var result = response.getResult();
-        var usage = response.getMetadata().getUsage();
-        var inputTokens = usage == null ? null : usage.getPromptTokens();
-        var outputTokens = usage == null ? null : usage.getCompletionTokens();
-        return new Answer(result == null ? null : result.getOutput().getText(),
-            inputTokens == null ? 0 : inputTokens, outputTokens == null ? 0 : outputTokens);
+        boolean week = input.dayCount() == 7;
+        for (int i = 0; i < modelChain.size(); i++) {
+            String candidateModel = modelChain.get(i);
+            var prompt = (!week && i == 0)
+                ? new Prompt(messages)
+                : new Prompt(messages, OpenAiChatOptions.builder().model(candidateModel)
+                    .responseFormat(endpoint.responseFormat(week ? WEEK_SCHEMA : SCHEMA))
+                    .maxCompletionTokens(week ? 10_000 : 2400).build());
+            try {
+                var response = model.call(prompt);
+                var result = response.getResult();
+                var usage = response.getMetadata().getUsage();
+                var inputTokens = usage == null ? null : usage.getPromptTokens();
+                var outputTokens = usage == null ? null : usage.getCompletionTokens();
+                return new Answer(result == null ? null : result.getOutput().getText(),
+                    inputTokens == null ? 0 : inputTokens, outputTokens == null ? 0 : outputTokens);
+            } catch (RuntimeException e) {
+                if (i + 1 < modelChain.size() && OpenAiEndpoint.isFallbackEligible(e)) {
+                    LOG.warn("Meal planner model {} unavailable or rate-limited, falling back to {}",
+                        candidateModel, modelChain.get(i + 1));
+                    continue;
+                }
+                throw e;
+            }
+        }
+        throw new IllegalStateException("No AI model configured for meal planner");
     }
 }

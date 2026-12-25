@@ -76,4 +76,34 @@ class OpenAiMealPlannerTest {
         assertThat(planner.generate(new OpenAiMealPlanner.Request(new BigDecimal("1950"), "MAINTAIN", candidates, 7)))
             .isEqualTo(new OpenAiMealPlanner.Answer("{}", 80, 25));
     }
+
+    @Test void falls_back_to_next_model_on_rate_limit_429() {
+        var json = new ObjectMapper();
+        UUID recipeId = UUID.fromString("40000000-0000-0000-0000-000000000001");
+        var seenModels = new java.util.ArrayList<String>();
+        var http = RestClient.builder().requestInterceptor((request, body, execution) -> {
+            String requestedModel = json.readTree(body).path("model").asText();
+            seenModels.add(requestedModel);
+            if ("gemini-3.5-flash-lite".equals(requestedModel)) {
+                var rateLimited = new MockClientHttpResponse(
+                    "{\"error\":{\"message\":\"RESOURCE_EXHAUSTED\"}}".getBytes(StandardCharsets.UTF_8),
+                    HttpStatus.TOO_MANY_REQUESTS);
+                rateLimited.getHeaders().set(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+                return rateLimited;
+            }
+            var ok = new MockClientHttpResponse("""
+                {"id":"response","object":"chat.completion","created":1,"model":"gemini-3.1-flash-lite",
+                 "choices":[{"index":0,"message":{"role":"assistant","content":"{}"},"finish_reason":"stop"}],
+                 "usage":{"prompt_tokens":60,"completion_tokens":15,"total_tokens":75}}
+                """.getBytes(StandardCharsets.UTF_8), HttpStatus.OK);
+            ok.getHeaders().set(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+            return ok;
+        });
+        var planner = new OpenAiMealPlanner(json, "https://generativelanguage.googleapis.com/v1beta/openai/",
+            "gemini-key", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite,gemini-3.8-flash", http);
+        var candidates = List.of(new OpenAiMealPlanner.Candidate(recipeId, "Trứng luộc chín", new BigDecimal("77.5"), false));
+        assertThat(planner.generate(new OpenAiMealPlanner.Request(new BigDecimal("1950"), "MAINTAIN", candidates, 1)))
+            .isEqualTo(new OpenAiMealPlanner.Answer("{}", 60, 15));
+        assertThat(seenModels).containsExactly("gemini-3.5-flash-lite", "gemini-3.1-flash-lite");
+    }
 }

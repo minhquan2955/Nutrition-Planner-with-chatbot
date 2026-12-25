@@ -201,6 +201,27 @@ class RagAiTest {
         assertThat(routed.path("action").asText()).isEqualTo("NONE");
     }
 
+    @Test void falls_back_to_next_chat_model_on_rate_limit_429() {
+        var seenModels = new java.util.ArrayList<String>();
+        var builder = RestClient.builder().requestInterceptor((request, body, execution) -> {
+            String requestedModel = json.readTree(body).path("model").asText();
+            seenModels.add(requestedModel);
+            if ("gemini-3.5-flash-lite".equals(requestedModel)) {
+                return response("{\"error\":{\"message\":\"RESOURCE_EXHAUSTED\"}}", HttpStatus.TOO_MANY_REQUESTS);
+            }
+            return chatResponse("""
+                {"supported":true,"content":"Trứng luộc.","citationIds":["%s"]}
+                """.formatted(CHUNK), "stop");
+        });
+        var ai = new RagAi(json, "https://generativelanguage.googleapis.com/v1beta/openai",
+            "gemini-key", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite,gemini-3.8-flash",
+            "gemini-embedding-001", builder);
+        var result = ai.answer("Món này là gì?", List.of(), List.of(new RagAi.Context(CHUNK, "Nguồn")), BUDGET);
+        assertThat(result.supported()).isTrue();
+        assertThat(result.content()).isEqualTo("Trứng luộc.");
+        assertThat(seenModels).containsExactly("gemini-3.5-flash-lite", "gemini-3.1-flash-lite");
+    }
+
     private RagAi adapter(RestClient.Builder builder) {
         return new RagAi(json, "test-key", "test-chat", "test-embedding", builder);
     }

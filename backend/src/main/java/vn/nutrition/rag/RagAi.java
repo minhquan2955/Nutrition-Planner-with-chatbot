@@ -156,11 +156,15 @@ public class RagAi {
     private final OpenAiEndpoint endpoint;
     private final String embeddingModel;
     private final String chatModel;
+    private final List<String> chatModels;
     private final OpenAiApi api;
-    private final OpenAiChatOptions chatOptions;
 
     RagAi(ObjectMapper json, String apiKey, String chatModel, String embeddingModel, RestClient.Builder restClient) {
-        this(json, "", apiKey, chatModel, embeddingModel, restClient);
+        this(json, "", apiKey, chatModel, "", embeddingModel, restClient);
+    }
+
+    RagAi(ObjectMapper json, String baseUrl, String apiKey, String chatModel, String embeddingModel, RestClient.Builder restClient) {
+        this(json, baseUrl, apiKey, chatModel, "", embeddingModel, restClient);
     }
 
     @Autowired
@@ -168,6 +172,7 @@ public class RagAi {
           @Value("${app.openai-base-url:}") String baseUrl,
           @Value("${app.openai-api-key}") String apiKey,
           @Value("${app.openai-model}") String chatModel,
+          @Value("${app.openai-fallback-models:}") String fallbackModels,
           @Value("${app.openai-embedding-model:text-embedding-3-small}") String embeddingModel,
           RestClient.Builder restClient) {
         this.json = json;
@@ -175,13 +180,8 @@ public class RagAi {
             DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
         this.endpoint = OpenAiEndpoint.of(baseUrl);
         this.embeddingModel = embeddingModel.strip();
-        this.chatModel = chatModel.strip();
-        var optionsBuilder = OpenAiChatOptions.builder().model(this.chatModel).maxCompletionTokens(1000)
-            .responseFormat(endpoint.responseFormat(SCHEMA));
-        if (!endpoint.gemini()) {
-            optionsBuilder.store(false);
-        }
-        chatOptions = optionsBuilder.build();
+        this.chatModels = OpenAiEndpoint.modelChain(chatModel, fallbackModels);
+        this.chatModel = this.chatModels.isEmpty() ? "" : this.chatModels.getFirst();
         if (apiKey.isBlank()) {
             api = null;
             return;
@@ -249,33 +249,25 @@ public class RagAi {
     }
 
     public Result answer(String question, List<String> history, List<Context> contexts, Duration timeout) {
-        if (api == null || chatModel.isBlank()) {
+        if (api == null || chatModels.isEmpty()) {
             throw upstreamFailure();
         }
         return within(timeout, () -> {
             var payload = json.writeValueAsString(new Question(question, history, contexts));
             var messages = List.of(new ChatCompletionMessage(SYSTEM_PROMPT, Role.SYSTEM),
                 new ChatCompletionMessage(payload, Role.USER));
-            var request = ModelOptionsUtils.merge(chatOptions, new ChatCompletionRequest(messages, false),
-                ChatCompletionRequest.class);
-            return parseAnswer(api.chatCompletionEntity(request).getBody());
+            var completion = callChatWithFallback(messages, SCHEMA, 1000);
+            return parseAnswer(completion.body(), completion.requestedModel());
         });
     }
 
     public JsonNode route(String message, List<RecentTurn> history, LocalDate today, Duration timeout) {
-        if (api == null || chatModel.isBlank()) throw upstreamFailure();
+        if (api == null || chatModels.isEmpty()) throw upstreamFailure();
         return within(timeout, () -> {
             var payload = json.writeValueAsString(new RoutingInput(message, history, today.toString()));
             var messages = List.of(new ChatCompletionMessage(ROUTE_PROMPT, Role.SYSTEM),
                 new ChatCompletionMessage(payload, Role.USER));
-            var optionsBuilder = OpenAiChatOptions.builder().model(chatModel).maxCompletionTokens(1400)
-                .responseFormat(endpoint.responseFormat(ROUTE_SCHEMA));
-            if (!endpoint.gemini()) {
-                optionsBuilder.store(false);
-            }
-            var options = optionsBuilder.build();
-            var request = ModelOptionsUtils.merge(options, new ChatCompletionRequest(messages, false), ChatCompletionRequest.class);
-            var response = api.chatCompletionEntity(request).getBody();
+            var response = callChatWithFallback(messages, ROUTE_SCHEMA, 1400).body();
             if (response == null || response.choices() == null || response.choices().size() != 1) throw upstreamFailure();
             var choice = response.choices().getFirst();
             if (choice == null || choice.finishReason() != OpenAiApi.ChatCompletionFinishReason.STOP ||
@@ -286,11 +278,37 @@ public class RagAi {
         });
     }
 
-    private Result parseAnswer(ChatCompletion response) {
+    private record ChatCallResult(ChatCompletion body, String requestedModel) {}
+
+    private ChatCallResult callChatWithFallback(List<ChatCompletionMessage> messages, String schema, int maxTokens) {
+        for (int i = 0; i < chatModels.size(); i++) {
+            String candidateModel = chatModels.get(i);
+            var optionsBuilder = OpenAiChatOptions.builder().model(candidateModel).maxCompletionTokens(maxTokens)
+                .responseFormat(endpoint.responseFormat(schema));
+            if (!endpoint.gemini()) {
+                optionsBuilder.store(false);
+            }
+            var request = ModelOptionsUtils.merge(optionsBuilder.build(),
+                new ChatCompletionRequest(messages, false), ChatCompletionRequest.class);
+            try {
+                return new ChatCallResult(api.chatCompletionEntity(request).getBody(), candidateModel);
+            } catch (RuntimeException e) {
+                if (i + 1 < chatModels.size() && OpenAiEndpoint.isFallbackEligible(e)) {
+                    LOG.warn("Chat model {} unavailable or rate-limited, falling back to {}",
+                        candidateModel, chatModels.get(i + 1));
+                    continue;
+                }
+                throw e;
+            }
+        }
+        throw upstreamFailure();
+    }
+
+    private Result parseAnswer(ChatCompletion response, String fallbackModelName) {
         if (response == null || response.choices() == null || response.choices().size() != 1) {
             throw upstreamFailure();
         }
-        var model = response.model() == null || response.model().isBlank() ? chatModel : response.model();
+        var model = response.model() == null || response.model().isBlank() ? fallbackModelName : response.model();
         var usage = response.usage();
         var inputTokens = usage == null ? null : usage.promptTokens();
         var outputTokens = usage == null ? null : usage.completionTokens();
