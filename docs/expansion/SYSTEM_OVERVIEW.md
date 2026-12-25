@@ -70,7 +70,7 @@ flowchart LR
 | `/api/v1/me/reports/nutrition` | User | Báo cáo 1 / 7 / 30 ngày: kcal trung bình, tuân thủ ±10%, tỷ lệ Macro, cân nặng & nước. |
 | `/api/v1/meal-plans/**`, `/api/v1/meal-plan-jobs/**`, `/api/v1/food-lookup` | User | Tạo thực đơn AI bất đồng bộ (1 & 7 ngày), chỉnh sửa thủ công, tra cứu thực phẩm. |
 | `/api/v1/chat/**` | User | Hội thoại Greenie RAG, mở trang PDF trích dẫn, tạo thực đơn trong hội thoại. |
-| `/api/v1/admin/**`, `/api/v1/rag/documents/**` | Admin | Thống kê hệ thống, khóa/mở tài khoản, CRUD `food_lookup`, quản lý vòng đời PDF RAG. |
+| `/api/v1/admin/**`, `/api/v1/admin/rag-documents/**` | Admin | Thống kê hệ thống, khóa/mở tài khoản, CRUD `food_lookup`, quản lý vòng đời PDF RAG. |
 
 ---
 
