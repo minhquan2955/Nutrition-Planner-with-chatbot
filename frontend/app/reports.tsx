@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api, type NutritionReport, type ReportDayPoint } from "../lib/api";
-import { Icon, Notice } from "./components";
+import { api, type NutritionReport, type ProfileView, type ReportDayPoint } from "../lib/api";
+import { Icon, Notice, weightGoalSummary } from "./components";
 import { shiftDate, vietnamDate } from "./meal-calendar";
 
 const num = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
@@ -27,12 +27,15 @@ const statusLabel: Record<ReportDayPoint["status"], string> = {
 };
 
 export function ReportsScreen({
+  profile,
   openDiary,
   openProfile,
 }: {
+  profile: ProfileView | null;
   openDiary: () => void;
   openProfile: () => void;
 }) {
+  const goalInfo = weightGoalSummary(profile);
   const [range, setRange] = useState<"day" | "week" | "month">("week");
   const [endDate, setEndDate] = useState(() => vietnamDate.format(new Date()));
   const [report, setReport] = useState<NutritionReport | null>(null);
@@ -248,6 +251,24 @@ export function ReportsScreen({
                         : "Ghi lượng nước tại mục Tổng quan"}
                     </small>
                   </div>
+                  {goalInfo && (
+                    <div className="weight-goal-banner compact" data-reached={goalInfo.reached}>
+                      <div className="weight-goal-head">
+                        <span>Mục tiêu cân nặng</span>
+                        <strong>{num.format(goalInfo.currentKg)} kg → {num.format(goalInfo.targetKg)} kg</strong>
+                      </div>
+                      {goalInfo.goal === "MAINTAIN" ? (
+                        <p>Duy trì quanh mốc <b>{num.format(goalInfo.targetKg)} kg</b>.</p>
+                      ) : goalInfo.reached ? (
+                        <p>Đã đạt mục tiêu <b>{num.format(goalInfo.targetKg)} kg</b>!</p>
+                      ) : (
+                        <p>
+                          Còn <b>{num.format(goalInfo.remainingKg)} kg</b>
+                          {goalInfo.estimatedWeeks != null && <> · Ước tính ~<b>{goalInfo.estimatedWeeks} tuần</b></>}
+                        </p>
+                      )}
+                    </div>
+                  )}
                   {report.weightTrend.length > 0 ? (
                     <ul className="weight-history-list">
                       {report.weightTrend.slice(-6).map(pt => (

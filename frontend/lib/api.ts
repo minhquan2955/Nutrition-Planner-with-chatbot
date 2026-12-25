@@ -34,7 +34,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
 export type Account = { id: string; email: string; displayName: string; role: "USER" | "ADMIN"; birthDate?: string | null };
 export type Profile = {
   expectedVersion: number; birthDate: string; sexForFormula: string; heightCm: number; weightKg: number;
-  activityLevel: string; goal: string;
+  activityLevel: string; goal: string; targetWeightKg?: number | null;
 };
 export type Metrics = { bmi: number; estimatedBmr: number; tdee: number; targetKcal: number; proteinG: number; carbohydrateG: number; fatG: number; waterMl: number };
 export type ProfileView = { id: string; version: number; profile: Profile; adult: boolean; metrics: Metrics | null; ruleVersion: string | null; formulaName: string | null; sourceReference: string | null; calculatedAt: string | null };

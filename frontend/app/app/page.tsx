@@ -246,7 +246,7 @@ export default function Page() {
         {screen === "diary" && <FoodDiaryScreen profile={profile} />}
         {screen === "grocery" && <GroceryListScreen accountId={account.id}
           openMeals={(date, dayCount = 7) => navigate("meals", date ? { startDate: date, dayCount } : undefined)} />}
-        {screen === "reports" && <ReportsScreen openDiary={() => navigate("diary")} openProfile={() => navigate("profile")} />}
+        {screen === "reports" && <ReportsScreen profile={profile} openDiary={() => navigate("diary")} openProfile={() => navigate("profile")} />}
         {screen === "catalog" && <Catalog initialQuery={search} />}
         {screen === "metrics" &&
           <div className="metrics-layout">

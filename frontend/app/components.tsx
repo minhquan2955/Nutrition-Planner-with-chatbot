@@ -40,17 +40,28 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
 }) {
   const p = current?.profile;
   const birthDate = p?.birthDate ?? account.birthDate;
+  const [goal, setGoal] = useState(p?.goal || "MAINTAIN");
+  const [weightDraft, setWeightDraft] = useState(p?.weightKg != null ? String(p.weightKg) : "");
+  const [targetWeightDraft, setTargetWeightDraft] = useState(p?.targetWeightKg != null ? String(p.targetWeightKg) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const errors = error instanceof ApiError ? error.fieldErrors : {};
   const invalid = (name: string) => ({ "aria-invalid": !!errors[name], "aria-describedby": errors[name] ? `${name}-error` : undefined });
+  const isMaintain = goal === "MAINTAIN";
+  const parsedTarget = Number(isMaintain ? weightDraft : targetWeightDraft);
+  const parsedHeight = p?.heightCm ?? 0;
+  const targetBmiPreview = parsedTarget > 0 && parsedHeight > 0 ? parsedTarget / ((parsedHeight / 100) ** 2) : null;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(null);
     const d = new FormData(event.currentTarget);
     const str = (key: string) => String(d.get(key) || "");
+    const weightVal = Number(d.get("weightKg"));
+    const goalVal = str("goal");
+    const targetVal = goalVal === "MAINTAIN" ? weightVal : Number(d.get("targetWeightKg"));
     const payload: Profile = {
       expectedVersion: current?.version || 0, birthDate: str("birthDate"), sexForFormula: str("sexForFormula"),
-      heightCm: Number(d.get("heightCm")), weightKg: Number(d.get("weightKg")), activityLevel: str("activityLevel"), goal: str("goal"),
+      heightCm: Number(d.get("heightCm")), weightKg: weightVal, activityLevel: str("activityLevel"),
+      goal: goalVal, targetWeightKg: Number.isFinite(targetVal) && targetVal > 0 ? targetVal : null,
     };
     try { onSave(await api<ProfileView>("/me/profile", "PUT", payload)); }
     catch (e) { setError(e); } finally { setBusy(false); }
@@ -101,9 +112,27 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
             <small id="formula-hint">Dùng để ước tính nhu cầu năng lượng cơ bản (BMR).</small>
           </fieldset>
           <Field name="heightCm" label="Chiều cao (cm)" errors={errors}><input {...invalid("heightCm")} id="heightCm" name="heightCm" type="number" min="0.001" max="300" step="0.001" required defaultValue={p?.heightCm} placeholder="Ví dụ: 175" /></Field>
-          <Field name="weightKg" label="Cân nặng (kg)" errors={errors}><input {...invalid("weightKg")} id="weightKg" name="weightKg" type="number" min="0.001" max="500" step="0.001" required defaultValue={p?.weightKg} placeholder="Ví dụ: 70" /></Field>
+          <Field name="weightKg" label="Cân nặng (kg)" errors={errors}><input {...invalid("weightKg")} id="weightKg" name="weightKg" type="number" min="0.001" max="500" step="0.001" required value={weightDraft} onChange={e => setWeightDraft(e.target.value)} placeholder="Ví dụ: 70" /></Field>
           <Field name="activityLevel" label="Mức độ vận động" errors={errors}><select id="activityLevel" name="activityLevel" defaultValue={p?.activityLevel || "SEDENTARY"}><option value="SEDENTARY">Ít vận động (chủ yếu ngồi văn phòng)</option><option value="LIGHT">Nhẹ (tập 1–3 buổi/tuần)</option><option value="MODERATE">Vừa (tập 3–5 buổi/tuần)</option><option value="ACTIVE">Nhiều (tập 6–7 buổi/tuần)</option><option value="VERY_ACTIVE">Rất nhiều (lao động nặng / tập 2 buổi/ngày)</option></select></Field>
-          <Field name="goal" label="Mục tiêu" errors={errors}><select id="goal" name="goal" defaultValue={p?.goal || "MAINTAIN"}><option value="MAINTAIN">Duy trì cân nặng</option><option value="LOSE">Giảm cân</option><option value="GAIN">Tăng cân</option><option value="MUSCLE">Tăng cơ</option></select></Field>
+          <Field name="goal" label="Mục tiêu" errors={errors}><select id="goal" name="goal" value={goal} onChange={e => {
+            const nextGoal = e.target.value;
+            setGoal(nextGoal);
+            if (nextGoal === "MAINTAIN") setTargetWeightDraft(weightDraft);
+          }}><option value="MAINTAIN">Duy trì cân nặng</option><option value="LOSE">Giảm cân</option><option value="GAIN">Tăng cân</option><option value="MUSCLE">Tăng cơ</option></select></Field>
+          <Field name="targetWeightKg" label="Cân nặng mục tiêu (kg)" errors={errors}
+            hint={isMaintain
+              ? "Tự động bằng cân nặng hiện tại khi chọn Duy trì cân nặng."
+              : targetBmiPreview != null && targetBmiPreview < 18.5
+                ? `Lưu ý: BMI ở mốc này khoảng ${fmt(targetBmiPreview, 1)} (< 18,5 · thiếu cân). Bạn nên cân nhắc mốc an toàn hơn.`
+                : goal === "LOSE" ? "Nhập cân nặng nhỏ hơn cân hiện tại."
+                  : goal === "GAIN" ? "Nhập cân nặng lớn hơn cân hiện tại."
+                    : "Nhập cân nặng lớn hơn hoặc bằng cân hiện tại."}>
+            <input {...invalid("targetWeightKg")} id="targetWeightKg" name="targetWeightKg" type="number"
+              min="0.001" max="500" step="0.001" required={!isMaintain} readOnly={isMaintain}
+              value={isMaintain ? weightDraft : targetWeightDraft}
+              onChange={e => setTargetWeightDraft(e.target.value)}
+              placeholder={goal === "LOSE" ? "Ví dụ: 65" : "Ví dụ: 75"} />
+          </Field>
         </div>
         <div className="form-actions">
           {current && !calculator && <button type="button" className="secondary" onClick={deleteProfile} disabled={busy}>Xóa hồ sơ hiện tại</button>}
@@ -114,9 +143,50 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
 }
 
 const fmt = (n: number, digits = 0) => n.toLocaleString("vi-VN", { maximumFractionDigits: digits });
+
+export type WeightGoalSummary = {
+  currentKg: number;
+  targetKg: number;
+  remainingKg: number;
+  goal: string;
+  reached: boolean;
+  estimatedWeeks: number | null;
+  targetBmi: number | null;
+  underweightWarning: boolean;
+};
+
+export function weightGoalSummary(view: ProfileView | null): WeightGoalSummary | null {
+  const p = view?.profile;
+  if (!p || p.targetWeightKg == null || p.targetWeightKg <= 0) return null;
+  const currentKg = p.weightKg;
+  const targetKg = p.targetWeightKg;
+  const remainingKg = Math.abs(targetKg - currentKg);
+  const reached = p.goal === "MAINTAIN"
+    ? remainingKg <= 0.5
+    : p.goal === "LOSE"
+      ? currentKg <= targetKg
+      : currentKg >= targetKg;
+  const dailyDelta = view?.metrics ? Math.abs(view.metrics.tdee - view.metrics.targetKcal) : 0;
+  const estimatedWeeks = !reached && remainingKg > 0 && dailyDelta >= 50
+    ? Math.max(1, Math.round((remainingKg * 7700) / (dailyDelta * 7)))
+    : null;
+  const targetBmi = p.heightCm > 0 ? targetKg / ((p.heightCm / 100) ** 2) : null;
+  return {
+    currentKg,
+    targetKg,
+    remainingKg,
+    goal: p.goal,
+    reached,
+    estimatedWeeks,
+    targetBmi,
+    underweightWarning: targetBmi != null && targetBmi < 18.5,
+  };
+}
+
 export function MetricsDetails({ view, openMeals }: { view: ProfileView | null; openMeals: () => void }) {
   const metrics = view?.metrics;
   const profile = view?.profile;
+  const goalInfo = weightGoalSummary(view);
   return <div className="metrics-results">
     <section className="panel analysis-card">
       <div className="panel-heading"><h2><Icon name="monitoring" /> Kết quả phân tích cơ thể</h2><span className="pill">Ước tính</span></div>
@@ -144,6 +214,27 @@ export function MetricsDetails({ view, openMeals }: { view: ProfileView | null; 
         <div><dt>Carb</dt><dd>{fmt(metrics.carbohydrateG, 1)} g</dd></div>
         <div><dt>Chất béo</dt><dd>{fmt(metrics.fatG, 1)} g</dd></div>
       </dl>}
+      {goalInfo && (
+        <div className="weight-goal-banner" data-reached={goalInfo.reached}>
+          <div className="weight-goal-head">
+            <span><Icon name="monitor_weight" />Lộ trình cân nặng mục tiêu</span>
+            <strong>{fmt(goalInfo.currentKg, 1)} kg → {fmt(goalInfo.targetKg, 1)} kg</strong>
+          </div>
+          {goalInfo.goal === "MAINTAIN" ? (
+            <p>Đang duy trì quanh mốc <b>{fmt(goalInfo.targetKg, 1)} kg</b>.</p>
+          ) : goalInfo.reached ? (
+            <p>Chúc mừng! Bạn đã chạm mốc mục tiêu <b>{fmt(goalInfo.targetKg, 1)} kg</b> — có thể chuyển sang chế độ <b>Duy trì cân nặng</b>.</p>
+          ) : (
+            <p>
+              Còn <b>{fmt(goalInfo.remainingKg, 1)} kg</b>
+              {goalInfo.estimatedWeeks != null && <> · Ước tính khoảng <b>{goalInfo.estimatedWeeks} tuần</b> nếu duy trì đều mức calo mục tiêu (1 kg ≈ 7.700 kcal)</>}.
+            </p>
+          )}
+          {goalInfo.underweightWarning && goalInfo.targetBmi != null && (
+            <small>Lưu ý an toàn: BMI ở cân nặng mục tiêu là {fmt(goalInfo.targetBmi, 1)} (&lt; 18,5 · thiếu cân).</small>
+          )}
+        </div>
+      )}
     </section>
     {metrics && <section className="source-panel"><span className="source-mark" aria-hidden="true">i</span>
       <div><h2>Nguồn và cách tính</h2><p>Năng lượng nghỉ ước tính theo công thức

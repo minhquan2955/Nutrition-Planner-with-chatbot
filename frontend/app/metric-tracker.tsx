@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, type ProfileView } from "../lib/api";
-import { BellIcon, Icon, Notice } from "./components";
+import { BellIcon, Icon, Notice, weightGoalSummary } from "./components";
 import { shiftDate } from "./meal-calendar";
 
 const metrics = {
@@ -79,6 +79,7 @@ export function MetricTracker({ today, view, onSave }: {
   const current = points.find(p => p.date === date);
   const recorded = points.some(p => p.date === today);
   const latest = points.at(-1);
+  const goalInfo = metric === "WEIGHT" ? weightGoalSummary(view) : null;
   function choose(day: string) {
     setDate(day); setDraft(undefined); setError(undefined);
   }
@@ -140,6 +141,22 @@ export function MetricTracker({ today, view, onSave }: {
         </svg> : <BellIcon />}
         {recorded ? "Đã ghi " + label.toLowerCase() + " hôm nay." : "Bạn chưa ghi " + label.toLowerCase() + " hôm nay."}
       </div>
+      {goalInfo && goalInfo.goal !== "MAINTAIN" && (
+        <div className="weight-goal-banner compact" data-reached={goalInfo.reached}>
+          <div className="weight-goal-head">
+            <span>Mục tiêu cân nặng</span>
+            <strong>{format.format(goalInfo.currentKg)} kg → {format.format(goalInfo.targetKg)} kg</strong>
+          </div>
+          {goalInfo.reached ? (
+            <p>Bạn đã đạt mục tiêu {format.format(goalInfo.targetKg)} kg!</p>
+          ) : (
+            <p>
+              Còn <b>{format.format(Number(goalInfo.remainingKg.toFixed(1)))} kg</b>
+              {goalInfo.estimatedWeeks != null && <> · Dự kiến ~<b>{goalInfo.estimatedWeeks} tuần</b></>}
+            </p>
+          )}
+        </div>
+      )}
       {points.length > 1 ? <Chart key={metric + days + points.length} points={points} unit={unit} select={choose}/> :
         <p className="track-empty">{latest ? "Ghi thêm một ngày để xem xu hướng." : "Nhập số liệu của ít nhất hai ngày để xem biểu đồ."}</p>}
       <form onSubmit={e => { e.preventDefault(); void save(); }}>

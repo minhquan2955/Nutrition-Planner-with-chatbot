@@ -107,8 +107,8 @@ test.describe("NutriPlan v2 — Kiểm thử toàn diện 5 tính năng mở r�
     const birthDateInput = page.getByLabel("Ngày sinh");
     await expect(birthDateInput).toBeVisible({ timeout: 10_000 });
     await birthDateInput.fill("1999-06-15");
-    await page.getByLabel(/Chiều cao/).fill("172");
-    await page.getByLabel(/Cân nặng/).fill("68");
+    await page.getByLabel("Chiều cao (cm)").fill("172");
+    await page.getByLabel("Cân nặng (kg)", { exact: true }).fill("68");
     await page.getByRole("button", { name: /Lưu hồ sơ/ }).click();
 
     // Should land on Dashboard
