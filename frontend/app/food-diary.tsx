@@ -256,7 +256,7 @@ export function FoodDiaryScreen({ profile }: { profile: ProfileView | null }) {
           <h2><Icon name="add" />Thêm thực phẩm đã ăn</h2>
           <form onSubmit={addEntry} className="diary-form">
             <label className="field">
-              <span>Tìm món trong danh mục (180 thực phẩm)</span>
+              <span>{foods.length > 0 ? `Tìm món trong danh mục (${foods.length} thực phẩm)` : "Tìm món trong danh mục"}</span>
               <input value={query} onChange={e => setQuery(e.target.value)}
                 placeholder="Gõ tên món (có dấu hoặc không dấu), ví dụ: phở, cơm trắng, trứng..." />
             </label>

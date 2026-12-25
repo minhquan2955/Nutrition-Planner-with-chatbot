@@ -21,6 +21,9 @@ export function PublicShell({
         <div className="public-topbar-inner">
           <LandingBrand href="/" className="app-brand" />
           <nav className="public-nav" aria-label="Công cụ công khai">
+            <Link href="/" className="public-nav-link">
+              Trang chủ
+            </Link>
             <Link href="/foods" className={active === "foods" ? "public-nav-link active" : "public-nav-link"}
               aria-current={active === "foods" ? "page" : undefined}>
               Tra cứu thực phẩm
@@ -30,7 +33,7 @@ export function PublicShell({
               Tính BMI &amp; TDEE
             </Link>
           </nav>
-          <Link href="/app" className="primary-btn">Đăng nhập / Vào ứng dụng</Link>
+          <Link href="/app" className="primary-btn">Vào ứng dụng</Link>
         </div>
       </header>
       <main id="public-content" className="public-main">

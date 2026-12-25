@@ -36,7 +36,7 @@ const headings: Record<Screen, [string, string]> = {
   chat: ["Greenie · Trợ lý dinh dưỡng", "Hỏi đáp thành phần món ăn, tính khẩu phần và xem tài liệu tham khảo."],
   meals: ["Thực đơn", "Xem và tạo gợi ý bữa ăn theo ngày."],
   metrics: ["BMI & TDEE", "Cập nhật thông số cơ thể để tính mức năng lượng và dinh dưỡng theo mục tiêu."],
-  profile: ["Tài khoản", "Quản lý thông tin cá nhân và bảo mật tài khoản."],
+  profile: ["Hồ sơ cá nhân", "Cập nhật thông số cơ thể, mức độ vận động và mục tiêu dinh dưỡng của bạn."],
   account: ["Tài khoản", "Quản lý thông tin cá nhân và bảo mật tài khoản."],
   admin: ["Quản trị hệ thống", "Thống kê vận hành, quản lý tài khoản và danh mục thực phẩm tra cứu."],
   documents: ["Quản lý tài liệu RAG", "Nạp PDF, đối chiếu đoạn trích với bản gốc, rồi kích hoạt tài liệu cho Greenie."],

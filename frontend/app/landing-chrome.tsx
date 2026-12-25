@@ -28,7 +28,11 @@ export function LandingHeader() {
 
 export function LandingFooter() {
   return <footer className={styles.footer}>
-    <a href="#trang-chu" className={styles.textLink}>Về đầu trang ↑</a>
-    <p>Đồ án thực tập cơ sở · Nhóm 9</p>
+    <a href="#trang-chu" className={`${styles.cut} ${styles.glass} ${styles.backToTop}`}>
+      <span>Về đầu trang</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 19V5m-6 6 6-6 6 6" />
+      </svg>
+    </a>
   </footer>;
 }

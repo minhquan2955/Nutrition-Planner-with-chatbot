@@ -40,7 +40,7 @@ test.describe("NutriPlan v2 — Kiểm thử toàn diện 5 tính năng mở r�
     // Navigate to /foods without login
     await page.getByRole("link", { name: "Tra cứu thực phẩm" }).click();
     await expect(page).toHaveURL(/\/foods$/);
-    await expect(page.getByRole("heading", { level: 1, name: /Tra cứu 180 thực phẩm/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Tra cứu thực phẩm Việt Nam/ })).toBeVisible();
 
     // Wait for catalog results to load and verify images actually load
     const firstResult = page.locator(".catalog-result").first();

@@ -150,7 +150,7 @@ export default function PublicCalculatorPage() {
 
               <div className="calc-cta-box">
                 <p>Muốn lưu hồ sơ, lên thực đơn AI 7 ngày và theo dõi nhật ký ăn uống thực tế?</p>
-                <Link href="/app" className="primary-btn">
+                <Link href="/app?mode=register" className="primary-btn">
                   Tạo tài khoản miễn phí <Icon name="arrow_forward" />
                 </Link>
               </div>

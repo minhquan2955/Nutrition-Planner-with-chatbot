@@ -334,15 +334,71 @@
   --card-accent: var(--sage);
 }
 .featureCopy { flex: 1; padding: clamp(20px, 2.3vw, 34px); }
+.featureCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.featureIconStack {
+  display: grid;
+  width: 42px;
+  height: 42px;
+}
 .featureIcon {
+  grid-area: 1 / 1;
   display: grid;
   place-items: center;
   width: 42px;
   height: 42px;
-  margin-bottom: 18px;
   clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 22% 100%, 0 78%);
   background: var(--card-accent);
   color: var(--brand-ink);
+}
+.featurePager {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-soft) 75%, transparent);
+}
+.featurePager button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
+  cursor: pointer;
+  transition: width .3s var(--ease), background-color .3s var(--ease);
+}
+.featurePager button[aria-pressed="true"] {
+  width: 20px;
+  background: var(--card-accent);
+}
+.featurePager button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.featureTextStack, .previewStack {
+  display: grid;
+}
+.featureTextPane {
+  grid-area: 1 / 1;
+}
+.featureSlide {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity .45s var(--ease), transform .45s var(--ease);
+}
+.featureSlideActive {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
 }
 .featureCard h3 { font-size: clamp(20px, 2vw, 28px); font-weight: 650; line-height: 1.24; letter-spacing: -.035em; }
 .featureCard p { margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 1.6; }
@@ -356,8 +412,13 @@
   border-top: 1px solid var(--line);
   background: radial-gradient(ellipse at 30% 0%, var(--preview-light), transparent 85%);
 }
-.previewContent {
+.previewStack {
   width: min(100%, 285px);
+  align-items: center;
+}
+.previewContent {
+  grid-area: 1 / 1;
+  width: 100%;
   color: var(--ink);
   font-size: clamp(12px, 1.15vw, 14px);
 }
@@ -420,6 +481,89 @@
 }
 .chatSource b { padding: 2px 4px; border-radius: 3px; background: var(--preview-light); font: 700 10px var(--mono); }
 
+.reportPreview, .diaryPreview, .lookupPreview {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 91%, transparent);
+}
+.reportHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+.reportHead b { color: var(--card-accent); font-weight: 750; }
+.reportBars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  align-items: end;
+  height: 76px;
+}
+.reportBar {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  border-radius: 6px;
+  background: #f8faf110;
+  overflow: hidden;
+}
+.reportBar i {
+  display: block;
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, var(--card-accent), color-mix(in srgb, var(--card-accent) 45%, transparent));
+}
+.diaryKcal {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f8faf10e;
+}
+.diaryKcal span { font-size: 11px; color: var(--muted); }
+.diaryKcal strong { font-size: 18px; font-weight: 750; color: var(--card-accent); }
+.diaryKcal em { font-style: normal; font-size: 12px; font-weight: 500; color: var(--muted); }
+.diaryMacros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.diaryMacros span {
+  display: grid;
+  justify-items: center;
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #f8faf108;
+  font-size: 11px;
+  color: var(--muted);
+}
+.diaryMacros b { color: var(--ink); font-size: 12px; margin-top: 2px; }
+.lookupSearch {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #f8faf10a;
+  color: var(--muted);
+  font-size: 12px;
+}
+.lookupRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #f8faf10e;
+}
+.lookupRow strong { font-weight: 650; }
+.lookupRow span { color: var(--card-accent); font-size: 12px; font-weight: 700; }
+
 .infoContent { min-width: 0; }
 .guideSteps { list-style: decimal-leading-zero outside; padding-left: 2rem; }
 .guideSteps li::marker { color: var(--accent); font: 700 14px var(--mono); }
@@ -431,16 +575,26 @@
 .infoContent p { margin-top: 8px; max-width: 65ch; color: var(--muted); font-size: 16px; line-height: 1.65; }
 .footer {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px 20px;
-  padding: 12px var(--gutter);
+  justify-content: center;
+  padding: 20px var(--gutter);
   margin-top: var(--frame-padding);
+  border: 1px solid var(--line);
   border-radius: var(--card-radius);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 13px;
+  background: linear-gradient(155deg, #303f28e0, #142011f2);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+.backToTop {
+  --corner: 10px;
+  min-height: 48px;
+  padding: 0 28px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.backToTop svg { flex: none; transition: transform .2s var(--ease); }
+@media (hover: hover) {
+  .backToTop:hover svg { transform: translateY(-3px); }
 }
 
 @keyframes fillMetric {
@@ -507,7 +661,7 @@
   .featureGrid { grid-template-columns: minmax(0, 1fr); }
   .infoSection { grid-template-columns: minmax(0, 1fr); }
   .infoSection > h2 span { display: inline; }
-  .featureIcon { margin-bottom: 14px; }
+  .featureCardTop { margin-bottom: 14px; }
   .previewContent { font-size: 13px; }
 }
 
@@ -521,6 +675,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cut, .cut::before, .cut::after, .cta svg { transition: none; }
-  .cut:hover, .cut:active, .cta:hover svg { translate: none; transform: none; }
+  .cut, .cut::before, .cut::after, .cta svg, .backToTop svg, .featureSlide, .featurePager button { transition: none; }
+  .cut:hover, .cut:active, .cta:hover svg, .backToTop:hover svg { translate: none; transform: none; }
 }

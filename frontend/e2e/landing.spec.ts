@@ -69,7 +69,7 @@ test("Tag và menu cuộn đến các mục trên cùng một landing page", asy
 
   const tags = page.getByRole("navigation", { name: "Đi nhanh đến tính năng" });
   await expect(tags.getByRole("link")).toHaveCount(3);
-  await tags.getByRole("link", { name: "Greenie" }).click();
+  await tags.getByRole("link", { name: "Greenie & Tra cứu" }).click();
   await expect(page).toHaveURL(/#chatbot-pdf$/);
   await expect(page.getByRole("heading", { name: "Greenie trả lời có dẫn nguồn" })).toBeInViewport();
 

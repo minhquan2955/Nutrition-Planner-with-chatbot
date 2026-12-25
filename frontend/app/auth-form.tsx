@@ -32,7 +32,9 @@ export function AuthForm({ onLogin, notice, loadError, loading }: {
   loadError: unknown;
   loading: boolean;
 }) {
-  const [registering, setRegistering] = useState(false);
+  const [registering, setRegistering] = useState(
+    () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("mode") === "register",
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [confirmationError, setConfirmationError] = useState("");
