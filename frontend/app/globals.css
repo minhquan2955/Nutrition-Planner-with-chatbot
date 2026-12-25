@@ -471,9 +471,9 @@ textarea { resize:vertical }
 .meal-detail-grid .meal-group { display:grid; grid-template-columns:minmax(72px,1fr) minmax(0,2fr); gap:12px; }
 .meal-detail-grid .food-placeholder { height:100%; min-height:120px; aspect-ratio:auto; }
 .meal-detail-grid h3 { color:var(--accent); }
-.profile-identity dl,.profile-preferences dl { display:grid; gap:10px; margin-top:14px; }
-.profile-identity dl>div,.profile-preferences dl>div { background:var(--surface-soft); padding:10px 12px; border-radius:10px; }
-.profile-identity dt,.profile-preferences dt { font-weight:650; }
+.profile-identity dl { display:grid; gap:10px; margin-top:14px; }
+.profile-identity dl>div { background:var(--surface-soft); padding:10px 12px; border-radius:10px; }
+.profile-identity dt { font-weight:650; }
 .profile-current dl { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .profile-current dl>div { padding:8px; overflow-wrap:anywhere; }
 .metrics-layout { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:24px; align-items:start; }

@@ -389,9 +389,11 @@ class ChatConversations {
         transactions.executeWithoutResult(status -> {
             limitStatements(deadline);
             int turn = db.query("""
-                UPDATE chat_conversations SET turn_count=turn_count+1
+                UPDATE chat_conversations
+                SET turn_count = turn_count + 1,
+                    title = CASE WHEN turn_count = 0 AND title = 'Hội thoại mới' THEN ? ELSE title END
                 WHERE id=? AND pending_id=? AND pending_until>clock_timestamp() RETURNING turn_count
-                """, (rs, row) -> rs.getInt(1), id, token).stream().findFirst().orElseThrow(ChatConversations::timeout);
+                """, (rs, row) -> rs.getInt(1), deriveTitle(question), id, token).stream().findFirst().orElseThrow(ChatConversations::timeout);
             var calendar = change == null ? null : mealChanges.execute(account.id(), id, change, LocalDate.now(ZONE));
             var review = calendar == null ? null : calendar.review();
             var answer = outcome == null ? null : outcome.answer();
@@ -492,6 +494,18 @@ class ChatConversations {
     private static Summary summary(ResultSet rs) throws SQLException {
         return new Summary(rs.getObject("id", UUID.class), rs.getString("title"),
             rs.getObject("created_at", OffsetDateTime.class));
+    }
+
+    static String deriveTitle(String question) {
+        if (question == null) return "Hội thoại mới";
+        String cleaned = question.replaceAll("\\s+", " ").strip();
+        String stripped = cleaned.replaceFirst("(?iu)^((xin\\s+)?chào|hi|hello|hey|greenie)(\\s+greenie)?[,!.:\\s-]+", "").strip();
+        if (!stripped.isEmpty()) cleaned = stripped;
+        if (cleaned.isEmpty()) return "Hội thoại mới";
+        cleaned = Character.toUpperCase(cleaned.charAt(0)) + cleaned.substring(1);
+        if (cleaned.length() <= 54) return cleaned;
+        int cut = cleaned.lastIndexOf(' ', 54);
+        return (cut >= 24 ? cleaned.substring(0, cut) : cleaned.substring(0, 54)).strip() + "…";
     }
 
     static String sanitize(String text, Account account) {

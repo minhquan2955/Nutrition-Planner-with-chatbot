@@ -27,9 +27,8 @@ test("Nút Tính năng cuộn từ phần mở đầu đến danh sách tính n�
   await expect(page).toHaveURL(/#tinh-nang$/);
   await expect(section.getByRole("heading", { level: 2 })).toBeInViewport();
   await expect(section.getByRole("listitem")).toHaveCount(3);
-  await expect.poll(() => section.getByRole("listitem").evaluateAll(cards =>
-    cards.map(card => card.getAnimations({ subtree: true }).length)
-  )).toEqual([3, 3, 3]);
+  await expect(section.locator("img")).toHaveCount(6);
+  await expect.poll(() => section.locator("img").first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
 test("Trang chủ trên điện thoại dùng ảnh tĩnh khi giảm chuyển động và mở đăng nhập", async ({ page }) => {
@@ -69,7 +68,7 @@ test("Tag và menu cuộn đến các mục trên cùng một landing page", asy
 
   const tags = page.getByRole("navigation", { name: "Đi nhanh đến tính năng" });
   await expect(tags.getByRole("link")).toHaveCount(3);
-  await tags.getByRole("link", { name: "Greenie" }).click();
+  await tags.getByRole("link", { name: "Greenie & Tra cứu" }).click();
   await expect(page).toHaveURL(/#chatbot-pdf$/);
   await expect(page.getByRole("heading", { name: "Greenie trả lời có dẫn nguồn" })).toBeInViewport();
 

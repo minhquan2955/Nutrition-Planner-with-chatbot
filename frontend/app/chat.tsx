@@ -5,7 +5,7 @@ import { api, ApiError } from "../lib/api";
 import { createUuid } from "../lib/uuid";
 import { searchKey } from "../lib/vietnamese-search";
 import { BotAvatar, Icon, Notice } from "./components";
-import { isPending, MealCards, PlanDays, type ChatMealDecision, type Job, type Plan } from "./meal-plan";
+import { isPending, MealCards, PlanDays, planDays, type ChatMealDecision, type Job, type Plan } from "./meal-plan";
 import type { CalendarDay, CalendarPlan } from "./manual-meal-editor";
 
 type Conversation = { id: string; title: string; createdAt: string };
@@ -21,7 +21,11 @@ const keepCurrent = "Giữ thực đơn hiện tại";
 const threadPath = (id: string) => `${conversationsPath}/${encodeURIComponent(id)}`;
 const date = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 
-export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: string; openProfile?: () => void }) {
+export function ChatScreen({ initialDraft = "", openProfile, openMeals }: {
+  initialDraft?: string;
+  openProfile?: () => void;
+  openMeals?: (date?: string, dayCount?: 1 | 7) => void;
+}) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [historyError, setHistoryError] = useState<unknown>(null);
   const [historyVersion, setHistoryVersion] = useState(0);
@@ -187,7 +191,7 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
             {message.mealAction && <ChatMeal key={message.mealAction.jobId} action={message.mealAction}
               busy={!!busy} threadVersion={thread.messages.length}
               showDecision={message.id === thread.messages.findLast(item => item.mealAction?.jobId === message.mealAction?.jobId)?.id}
-              retry={() => void retryMeal(message.id)} />}
+              retry={() => void retryMeal(message.id)} openMeals={openMeals} />}
             {message.id === thread.messages.at(-1)?.id && message.mealReviewDate &&
               <div className="rag-actions">
                 <button type="button" className="primary" disabled={!!busy || historyLoading}
@@ -243,8 +247,13 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
     </div>;
 }
 
-function ChatMeal({ action, busy, retry, threadVersion, showDecision }: {
-  action: MealAction; busy: boolean; retry: () => void; threadVersion: number; showDecision: boolean;
+function ChatMeal({ action, busy, retry, threadVersion, showDecision, openMeals }: {
+  action: MealAction;
+  busy: boolean;
+  retry: () => void;
+  threadVersion: number;
+  showDecision: boolean;
+  openMeals?: (date?: string, dayCount?: 1 | 7) => void;
 }) {
   const [job, setJob] = useState<Job>();
   const [plan, setPlan] = useState<Plan>();
@@ -331,5 +340,26 @@ function ChatMeal({ action, busy, retry, threadVersion, showDecision }: {
       </> : <p role="status">{job.chatDecision === "ACCEPTED" ? "Đã chấp nhận và lưu vào lịch thực đơn." : "Đã từ chối đề xuất."}</p>}
       <Notice error={decisionError} />
     </>}
+    {plan && (!job?.chatDecision || job.chatDecision === "ACCEPTED") && (
+      <div className="chat-meal-footer">
+        {!job?.chatDecision && (
+          <small className="muted">
+            Ngày trống đã tự động lưu vào lịch; ngày đã có thực đơn cũ được giữ nguyên để bạn so sánh.
+          </small>
+        )}
+        {openMeals && (
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              const days = planDays(plan);
+              openMeals(days[0]?.date ?? plan.date, days.length === 7 ? 7 : 1);
+            }}
+          >
+            Mở lịch Thực đơn →
+          </button>
+        )}
+      </div>
+    )}
   </div>;
 }

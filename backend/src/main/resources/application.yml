@@ -26,6 +26,7 @@ app:
   openai-base-url: ${OPENAI_BASE_URL:}
   openai-api-key: ${OPENAI_API_KEY:}
   openai-model: ${OPENAI_MODEL:}
+  openai-fallback-models: ${OPENAI_FALLBACK_MODELS:}
   openai-embedding-model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
   rag-minimum-similarity: ${RAG_MINIMUM_SIMILARITY:0.30}
   rag-hybrid-enabled: ${RAG_HYBRID_ENABLED:false}

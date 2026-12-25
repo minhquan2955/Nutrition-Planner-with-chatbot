@@ -34,7 +34,7 @@ public class SecurityConfig {
             .csrf(c->c.csrfTokenRepository(csrf).csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .requestCache(c->c.disable()).formLogin(c->c.disable()).httpBasic(c->c.disable()).logout(c->c.disable())
             .authorizeHttpRequests(a->a
-                .requestMatchers("/api/v1/health","/api/v1/auth/csrf","/api/v1/auth/register","/api/v1/auth/login","/api/v1/openapi/**","/api/v1/docs","/swagger-ui/**").permitAll()
+                .requestMatchers("/api/v1/health","/api/v1/auth/csrf","/api/v1/auth/register","/api/v1/auth/login","/api/v1/public/**","/api/v1/openapi/**","/api/v1/docs","/swagger-ui/**").permitAll()
                 .requestMatchers("/api/v1/auth/me","/api/v1/auth/logout","/api/v1/auth/change-password","/api/v1/me/**","/api/v1/ingredients").authenticated()
                 .requestMatchers("/api/v1/food-lookup").authenticated()
                 .requestMatchers("/api/v1/foods","/api/v1/recipes","/api/v1/meal-plan-jobs/**","/api/v1/meal-plans/**").authenticated()
@@ -48,7 +48,7 @@ public class SecurityConfig {
                     var account=sessions.find(req).orElse(null);
                     if(account!=null) {
                         boolean mutation=!List.of("GET","HEAD","OPTIONS").contains(req.getMethod());
-                        boolean authEntry=List.of("/api/v1/auth/login","/api/v1/auth/register").contains(req.getRequestURI());
+                        boolean authEntry=List.of("/api/v1/auth/login","/api/v1/auth/register").contains(req.getRequestURI()) || req.getRequestURI().startsWith("/api/v1/public/");
                         // A tab must act on the same session it loaded, even if another tab replaced the shared cookie.
                         if(mutation && !authEntry && !account.sessionContext().toString().equals(req.getHeader("X-Session-Context"))) {
                             ApiErrors.write(res,json,409,"SESSION_CHANGED","Phiên đăng nhập đã thay đổi. Vui lòng tải lại trang trước khi tiếp tục.");return;

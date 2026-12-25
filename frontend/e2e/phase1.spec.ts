@@ -21,8 +21,7 @@ test("US01_US02_US04: đăng ký, hồ sơ, chỉ số, tải lại, đổi mậ
   await expect(page.getByRole("heading", { name: "Chỉ số cơ bản" })).toBeVisible();
   await expect(page.getByTestId("metric-bmi")).toContainText("22,86");
   await expect(page.getByText("Bạn chưa ghi cân nặng hôm nay.")).toBeVisible();
-  const metric = page.getByLabel("Chỉ số theo dõi");
-  await metric.selectOption("WATER");
+  await page.getByRole("group", { name: "Chỉ số theo dõi" }).getByRole("button", { name: "Lượng nước uống" }).click();
   const amount = page.getByLabel("Lượng nước uống (ml)");
   const day = page.getByLabel("Ngày ghi", { exact: true });
   const today = await day.inputValue();
@@ -74,7 +73,7 @@ test("US01_US02_US04: đăng ký, hồ sơ, chỉ số, tải lại, đổi mậ
   await expect(page.getByText("1/2 mục")).toBeVisible();
   await expect(page.getByLabel("Đi bộ")).toBeEnabled();
   await page.reload();
-  await expect(metric).toHaveValue("WATER");
+  await expect(page.getByRole("group", { name: "Chỉ số theo dõi" }).getByRole("button", { name: "Lượng nước uống" })).toHaveAttribute("aria-pressed", "true");
   await expect(amount).toHaveValue("1800");
   await expect(page.getByLabel("Đi bộ")).toBeChecked();
   await page.getByLabel("Khoảng thời gian").selectOption("7");
@@ -104,7 +103,7 @@ test("US01_US02_US04: đăng ký, hồ sơ, chỉ số, tải lại, đổi mậ
     await page.screenshot({ path: `test-results/dashboard-${width}.png`, fullPage: true });
     await accountMenu.click();
     await accountSection("Hồ sơ").click();
-    await expect(page.getByRole("heading", { name: "Tài khoản", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Hồ sơ cá nhân", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Hồ sơ dinh dưỡng" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Thông tin tài khoản" })).toContainText(email);
     await expect(page.getByRole("region", { name: "Thông tin tài khoản" })).toContainText("01/01/1996");

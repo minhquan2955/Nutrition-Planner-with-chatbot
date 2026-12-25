@@ -37,7 +37,7 @@ function FoodThumb({ src, onError }: { src: string | null; onError: () => void }
   );
 }
 
-export function Catalog({ initialQuery = "" }: { initialQuery?: string }) {
+export function Catalog({ initialQuery = "", endpoint = "/food-lookup" }: { initialQuery?: string; endpoint?: string }) {
   const [foods, setFoods] = useState<Food[]>();
   const [error, setError] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
@@ -50,11 +50,11 @@ export function Catalog({ initialQuery = "" }: { initialQuery?: string }) {
 
   useEffect(() => {
     let active = true;
-    void api<Food[]>("/food-lookup")
+    void api<Food[]>(endpoint)
       .then(result => { if (active) setFoods(result); })
       .catch(failure => { if (active) setError(failure); });
     return () => { active = false; };
-  }, [attempt]);
+  }, [attempt, endpoint]);
 
   function markBroken(url: string | null) {
     if (!url) return;

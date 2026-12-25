@@ -345,4 +345,30 @@ class Phase1ApiTest {
         }
         assertThat(db.queryForObject("SELECT count(*) FROM sessions WHERE revoked_at IS NULL",Integer.class)).isZero();
     }
+    @Test void target_weight_validates_by_goal_and_survives_daily_weight_update() throws Exception {
+        register("goal@example.com");Cookie c=login("goal@example.com","SecurePassword1!");
+        // MAINTAIN auto-fills targetWeightKg = weightKg when omitted
+        var maintain=save(c,profile(),200);
+        assertThat(json.readTree(maintain.getResponse().getContentAsString()).path("profile").path("targetWeightKg").decimalValue())
+            .isEqualByComparingTo("70");
+        // LOSE requires targetWeightKg < weightKg
+        var missingTarget=profile();missingTarget.put("expectedVersion",1);missingTarget.put("goal","LOSE");
+        save(c,missingTarget,400);
+        var invalidLose=profile();invalidLose.put("expectedVersion",1);invalidLose.put("goal","LOSE");invalidLose.put("targetWeightKg",72);
+        save(c,invalidLose,400);
+        var validLose=profile();validLose.put("expectedVersion",1);validLose.put("goal","LOSE");validLose.put("targetWeightKg",65);
+        var saved=save(c,validLose,200);
+        assertThat(json.readTree(saved.getResponse().getContentAsString()).path("profile").path("targetWeightKg").decimalValue())
+            .isEqualByComparingTo("65");
+        // Logging today's weight at/below goal (64.5 kg) still succeeds and preserves targetWeightKg = 65
+        var today=java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toString();
+        var updated=mvc.perform(put("/api/v1/me/metric-history").cookie(c)
+            .header("X-Session-Context",sessionContexts.get(c.getValue())).with(csrf())
+            .contentType("application/json")
+            .content("{\"metric\":\"WEIGHT\",\"date\":\""+today+"\",\"amount\":64.5,\"profileVersion\":2}"))
+            .andExpect(status().isOk()).andReturn();
+        var node=json.readTree(updated.getResponse().getContentAsString());
+        assertThat(node.path("profile").path("weightKg").decimalValue()).isEqualByComparingTo("64.5");
+        assertThat(node.path("profile").path("targetWeightKg").decimalValue()).isEqualByComparingTo("65");
+    }
 }

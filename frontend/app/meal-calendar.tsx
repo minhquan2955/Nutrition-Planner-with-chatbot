@@ -313,7 +313,10 @@ export function MealPlanScreen({ initialRange, targetKcal, hasProfile, editProfi
         </div>
         <div className="calendar-action-buttons">
           {!edit && <button className="primary" ref={editTrigger} onClick={() => openEditor(selected?.saved)}
-            disabled={!calendarResult || !!calendarResult.error}><Icon name={selected ? "edit" : "add"} /> {selected ? "Chỉnh thực đơn" : "Tự lập thực đơn"}</button>}
+            disabled={!calendarResult || !!calendarResult.error}>
+            {selected ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+            </svg> : <Icon name="add" />} {selected ? "Chỉnh thực đơn" : "Tự lập thực đơn"}</button>}
           {selected && <button className="secondary" onClick={() => openChat(`Gợi ý cách điều chỉnh thực đơn ngày ${selectedDate} theo mục tiêu của tôi.`)}>
             <Icon name="chat_bubble" /> Hỏi AI
           </button>}

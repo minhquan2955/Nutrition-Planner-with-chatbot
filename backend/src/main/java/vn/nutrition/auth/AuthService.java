@@ -27,7 +27,7 @@ public class AuthService {
     public static String email(String value) { return value==null?null:value.trim().toLowerCase(Locale.ROOT); }
     private void validPassword(String value,String field) {
         if(value==null || value.length()<12 || value.getBytes(StandardCharsets.UTF_8).length>72)
-            throw ApiException.field(field,"Mật khẩu cần ít nhất 12 ký tự và không quá 72 byte UTF-8.");
+            throw ApiException.field(field,"Mật khẩu cần tối thiểu 12 ký tự và không vượt quá giới hạn cho phép.");
     }
     @Transactional
     public Account register(String email,String password,String name) {

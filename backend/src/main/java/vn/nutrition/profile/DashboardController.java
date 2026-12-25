@@ -70,12 +70,10 @@ public class DashboardController {
         ProfileService.View updated = null;
         if (metric == Metric.WEIGHT && today.equals(entry.date())) {
             var view = profiles.get(account);
-            var p = view.profile();
             if (entry.profileVersion() == null || view.version() != entry.profileVersion())
                 throw new ApiException(409, "PROFILE_CONFLICT", "Hồ sơ đã thay đổi. Hãy tải lại trang.");
-            if (amount.compareTo(p.weightKg()) != 0)
-                updated = profiles.save(account, new ProfileInput(view.version(), p.birthDate(), p.sexForFormula(),
-                    p.heightCm(), amount, p.activityLevel(), p.goal()));
+            if (amount.compareTo(view.profile().weightKg()) != 0)
+                updated = profiles.updateCurrentWeight(account, amount, view.version());
         }
         db.update("""
             INSERT INTO metric_diary(user_id,metric,day,amount) VALUES (?,?,?,?)
