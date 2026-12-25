@@ -110,19 +110,6 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
           <button className="primary" disabled={busy}>{calculator ? "Tính BMI & TDEE" : "Lưu hồ sơ và tính chỉ số"}<Icon name="arrow_forward" /></button>
         </div>
       </section>
-      {!calculator && <>
-        <section className="panel profile-preferences">
-          <div className="panel-heading"><h2><Icon name="auto_awesome" /> Tùy chỉnh cho Greenie</h2><span className="pill">Chưa hỗ trợ</span></div>
-          <dl><div><dt>Chế độ ăn ưu tiên</dt><dd>Chưa có tùy chọn được lưu</dd></div>
-            <div><dt>Thành phần cần tránh</dt><dd>Chưa có danh sách</dd></div>
-            <div><dt>Ghi chú cho trợ lý AI</dt><dd>Chưa có ghi chú</dd></div></dl>
-        </section>
-        <section className="panel profile-preferences">
-          <div className="panel-heading"><h2><Icon name="water_drop" /> Nhắc nhở lành mạnh</h2><span className="pill">Chưa hỗ trợ</span></div>
-          <dl><div><dt>Nhắc uống nước</dt><dd>Chưa có lịch nhắc</dd></div>
-            <div><dt>Gợi ý thực đơn buổi sáng</dt><dd>Chưa có lịch nhắc</dd></div></dl>
-        </section>
-      </>}
     </form></div>;
 }
 
