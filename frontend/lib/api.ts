@@ -62,3 +62,20 @@ export type GroceryList = {
   startDate: string; endDate: string; dayCount: number; daysCovered: number;
   totalItems: number; items: GroceryItem[];
 };
+export type ReportTarget = { kcal: number; proteinG: number; carbohydrateG: number; fatG: number; waterMl: number };
+export type MacroShare = { proteinPct: number; carbohydratePct: number; fatPct: number };
+export type ReportDayPoint = {
+  date: string; entryCount: number; kcal: number; proteinG: number; carbohydrateG: number; fatG: number;
+  status: "EMPTY" | "NO_TARGET" | "ON_TARGET" | "UNDER" | "OVER";
+};
+export type MetricPoint = { date: string; amount: number };
+export type NutritionReport = {
+  range: "day" | "week" | "month"; startDate: string; endDate: string; days: number; loggedDays: number;
+  target: ReportTarget | null; totalKcal: number; avgKcal: number;
+  avgProteinG: number; avgCarbG: number; avgFatG: number;
+  macroShare: MacroShare;
+  onTargetDays: number; underTargetDays: number; overTargetDays: number; complianceRatePct: number | null;
+  series: ReportDayPoint[];
+  weightTrend: MetricPoint[]; weightStart: number | null; weightEnd: number | null; weightDelta: number | null;
+  waterLoggedDays: number; avgWaterMl: number;
+};

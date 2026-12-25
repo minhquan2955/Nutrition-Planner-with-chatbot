@@ -329,3 +329,75 @@
   .grocery-row-label { flex-wrap:wrap }
   .grocery-weight { margin-left:32px }
 }
+
+/* Nutrition Reports */
+.report-screen { display:grid; gap:16px }
+.report-kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px }
+.report-chart-panel,.report-macro-panel,.report-body-panel { display:grid; gap:14px; padding:18px }
+.report-chart-panel h2,.report-macro-panel h2,.report-body-panel h2 { display:flex; align-items:center; gap:8px; font-size:1.15em; font-weight:800 }
+.report-legend { display:flex; flex-wrap:wrap; gap:12px; font-size:.82em; color:var(--muted) }
+.report-legend span { display:inline-flex; align-items:center; gap:6px }
+.legend-dot { display:inline-block; width:10px; height:10px; border-radius:50% }
+.legend-dot.on { background:var(--accent) }
+.legend-dot.under { background:#c6922c }
+.legend-dot.over { background:var(--error) }
+.legend-dot.macro-p,.macro-p { background:#2f6b3c }
+.legend-dot.macro-c,.macro-c { background:#c6922c }
+.legend-dot.macro-f,.macro-f { background:#b35c3d }
+.report-bars-wrap { position:relative; padding-top:20px }
+.report-target-line {
+  position:absolute; left:0; right:0; border-top:1.5px dashed var(--accent);
+  pointer-events:none; z-index:1;
+}
+.report-target-line span {
+  position:absolute; right:0; top:-18px; font-size:.74em; font-weight:700;
+  color:var(--accent); background:var(--surface); padding:0 6px; border-radius:6px;
+}
+.report-bars { display:grid; gap:6px; align-items:end }
+.report-bars-wrap.dense .report-bars { gap:2px }
+.report-bar-col {
+  display:grid; justify-items:center; gap:4px; padding:4px 2px;
+  border:1px solid transparent; border-radius:10px; background:transparent;
+}
+.report-bar-col.active { border-color:var(--accent); background:var(--surface-soft) }
+.report-bar-track {
+  width:min(28px,100%); height:130px; border-radius:8px; background:var(--input-surface);
+  border:1px solid var(--line); display:flex; align-items:flex-end; overflow:hidden;
+}
+.report-bar-fill { width:100%; background:var(--accent); border-radius:6px 6px 0 0 }
+.report-bar-col.status-under .report-bar-fill { background:#c6922c }
+.report-bar-col.status-over .report-bar-fill { background:var(--error) }
+.report-bar-label { font-size:.74em; color:var(--muted); min-height:1.2em }
+.report-selected-day {
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px;
+  padding:10px 14px; border-radius:12px; background:var(--surface-soft); font-size:.9em;
+}
+.report-two-col { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start }
+.macro-stacked-bar {
+  display:flex; height:16px; border-radius:999px; overflow:hidden;
+  background:var(--input-surface); border:1px solid var(--line);
+}
+.macro-breakdown-list,.weight-history-list { list-style:none; display:grid; gap:10px; padding:0; margin:0 }
+.macro-breakdown-list li {
+  display:grid; gap:2px; padding:10px 12px; border:1px solid var(--line);
+  border-radius:12px; background:var(--input-surface);
+}
+.macro-breakdown-list li span { display:inline-flex; align-items:center; gap:8px; font-weight:650 }
+.macro-breakdown-list li small,.report-water-row small { color:var(--muted); font-size:.82em }
+.report-water-row {
+  display:grid; gap:4px; padding:12px 14px; border:1px solid var(--line);
+  border-radius:12px; background:var(--surface-soft);
+}
+.report-water-row span { display:inline-flex; align-items:center; gap:6px; font-weight:650 }
+.report-water-row strong { font-size:1.2em; color:var(--accent) }
+.weight-history-list li {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:var(--input-surface);
+}
+@media(max-width:1020px) {
+  .report-kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .report-two-col { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:620px) {
+  .report-kpi-grid { grid-template-columns:minmax(0,1fr) }
+}
