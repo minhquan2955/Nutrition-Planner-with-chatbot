@@ -79,3 +79,7 @@ export type NutritionReport = {
   weightTrend: MetricPoint[]; weightStart: number | null; weightEnd: number | null; weightDelta: number | null;
   waterLoggedDays: number; avgWaterMl: number;
 };
+export type PublicCalculatorResult = {
+  adult: boolean; age: number; bmiCategory: string | null; metrics: Metrics | null;
+  ruleVersion: string; formulaName: string; sourceReference: string;
+};

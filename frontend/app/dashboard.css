@@ -401,3 +401,44 @@
 @media(max-width:620px) {
   .report-kpi-grid { grid-template-columns:minmax(0,1fr) }
 }
+
+/* Public Tools Shell (/foods, /calculator) */
+.public-page { min-height:100dvh; display:flex; flex-direction:column }
+.public-topbar {
+  position:sticky; top:0; z-index:20; background:var(--surface);
+  border-bottom:1px solid var(--line);
+}
+.public-topbar-inner {
+  max-width:1360px; margin:0 auto; padding:12px clamp(14px,2vw,28px);
+  display:flex; flex-wrap:wrap; align-items:center; gap:14px; justify-content:space-between;
+}
+.public-nav { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.public-nav-link {
+  padding:9px 14px; border-radius:12px; font-weight:650; color:var(--ink);
+  text-decoration:none; border:1px solid transparent;
+}
+.public-nav-link:hover { background:var(--surface-soft) }
+.public-nav-link.active { background:var(--surface-raised); border-color:var(--accent); color:var(--accent) }
+.public-main {
+  width:100%; max-width:1360px; margin:0 auto; padding:24px clamp(14px,2vw,28px) 36px;
+  display:grid; gap:18px;
+}
+.public-hero h1 { font-size:clamp(24px,2.8vw,34px); font-weight:800; letter-spacing:-.025em }
+.public-hero p { margin-top:4px }
+.calc-grid { display:grid; grid-template-columns:minmax(320px,5fr) minmax(0,7fr); gap:18px; align-items:start }
+.calc-form-panel,.calc-result-panel { display:grid; gap:14px; padding:20px }
+.calc-form-panel h2,.calc-result-panel h2 { display:flex; align-items:center; gap:8px; font-size:1.2em; font-weight:800 }
+.calc-result-body { display:grid; gap:14px }
+.calc-target-highlight {
+  display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px;
+  padding:16px 18px; border-radius:14px; background:var(--surface-raised); border:1px solid var(--accent);
+}
+.calc-target-highlight span { font-weight:650; color:var(--accent) }
+.calc-target-highlight strong { font-size:1.7em; font-weight:850; color:var(--accent) }
+.calc-cta-box {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+  padding:14px 16px; border-radius:14px; border:1px solid var(--line); background:var(--surface-soft);
+}
+@media(max-width:940px) {
+  .calc-grid { grid-template-columns:minmax(0,1fr) }
+}
