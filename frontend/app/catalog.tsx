@@ -62,8 +62,6 @@ export function Catalog({ initialQuery = "" }: { initialQuery?: string }) {
   }
 
   function resolveImage(food: Food): string | null {
-    const customUrl = `/foods/items/${encodeURIComponent(food.id)}.png`;
-    if (!brokenImages[customUrl]) return customUrl;
     if (food.imageUrl && !brokenImages[food.imageUrl]) return food.imageUrl;
     return null;
   }
