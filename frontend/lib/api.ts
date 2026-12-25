@@ -54,3 +54,11 @@ export type DiaryEntry = {
 export type DayDiary = { date: string; entryCount: number; totals: NutritionTotals; entries: DiaryEntry[] };
 export type DaySummary = { date: string; entryCount: number; totals: NutritionTotals };
 export type DiarySummary = { startDate: string; endDate: string; days: number; series: DaySummary[] };
+export type GroceryItem = {
+  ingredientId: string; name: string; preparationState: string;
+  totalGrams: number; recipeNames: string[];
+};
+export type GroceryList = {
+  startDate: string; endDate: string; dayCount: number; daysCovered: number;
+  totalItems: number; items: GroceryItem[];
+};

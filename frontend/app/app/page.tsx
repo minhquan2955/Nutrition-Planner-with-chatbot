@@ -9,13 +9,14 @@ import { ChecklistNotifications } from "../checklist-reminder";
 import { ChecklistReminderSettings } from "../checklist-settings";
 import { Dashboard } from "../dashboard";
 import { FoodDiaryScreen } from "../food-diary";
+import { GroceryListScreen } from "../grocery-list";
 import { MealPlanScreen, type Range } from "../meal-calendar";
 import { Catalog } from "../catalog";
 import { RagDocumentsScreen } from "../rag-documents";
 import "../dashboard.css";
 
 const navigation = [
-  ["dashboard", "home", "Tổng quan"], ["diary", "edit", "Nhật ký ăn"], ["catalog", "search", "Tra cứu"], ["chat", "smart_toy", "Greenie"],
+  ["dashboard", "home", "Tổng quan"], ["diary", "edit", "Nhật ký ăn"], ["grocery", "rice_bowl", "Đi chợ"], ["catalog", "search", "Tra cứu"], ["chat", "smart_toy", "Greenie"],
   ["meals", "restaurant_menu", "Thực đơn"], ["metrics", "monitoring", "Chỉ số"], ["documents", "picture_as_pdf", "Tài liệu RAG"],
 ] as const;
 const accountSections = [["profile", "person", "Hồ sơ"], ["account", "lock", "Tài khoản"]] as const;
@@ -25,6 +26,7 @@ type Screen = typeof navigation[number][0] | AccountSection;
 const headings: Record<Screen, [string, string]> = {
   dashboard: ["Tổng quan", "Kế hoạch dinh dưỡng của bạn"],
   diary: ["Nhật ký ăn uống", "Ghi nhận thực phẩm thực tế theo ngày và theo dõi lượng năng lượng đã nạp."],
+  grocery: ["Danh sách đi chợ", "Tự động gom khối lượng nguyên liệu từ thực đơn đã lưu theo ngày hoặc theo tuần."],
   catalog: ["Tra cứu dinh dưỡng", "Tìm thực phẩm và xem thành phần dinh dưỡng."],
   chat: ["Greenie · Trợ lý dinh dưỡng", "Hỏi đáp thành phần món ăn, tính khẩu phần và xem tài liệu tham khảo."],
   meals: ["Thực đơn", "Xem và tạo gợi ý bữa ăn theo ngày."],
@@ -193,6 +195,8 @@ export default function Page() {
           openDiary={() => navigate("diary")} openChat={openChat}
           openCatalog={query => { navigate("catalog"); setSearch(query); }} openMetrics={() => navigate("metrics")} />}
         {screen === "diary" && <FoodDiaryScreen profile={profile} />}
+        {screen === "grocery" && <GroceryListScreen accountId={account.id}
+          openMeals={(date, dayCount = 7) => navigate("meals", date ? { startDate: date, dayCount } : undefined)} />}
         {screen === "catalog" && <Catalog initialQuery={search} />}
         {screen === "metrics" &&
           <div className="metrics-layout">

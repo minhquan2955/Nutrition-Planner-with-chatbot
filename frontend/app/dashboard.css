@@ -284,3 +284,48 @@
   .diary-entry-row { flex-wrap:wrap }
   .diary-entry-right { width:100%; display:flex; justify-content:space-between; align-items:center }
 }
+
+/* Grocery List */
+.grocery-screen { display:grid; gap:16px }
+.grocery-mode-toggle,.grocery-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.grocery-summary { display:grid; gap:12px; padding:16px 18px }
+.grocery-summary-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px }
+.grocery-summary h2 { display:flex; align-items:center; gap:8px; font-size:1.2em; font-weight:800 }
+.grocery-progress-text { display:flex; align-items:baseline; gap:8px; color:var(--accent) }
+.grocery-progress-text strong { font-size:1.1em }
+.grocery-progress-bar {
+  height:10px; border-radius:999px; background:var(--surface-soft);
+  border:1px solid var(--line); overflow:hidden;
+}
+.grocery-progress-bar span { display:block; height:100%; background:var(--accent); transition:width .25s ease }
+.grocery-list-panel { display:grid; gap:14px; padding:18px }
+.grocery-filter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:12px }
+.grocery-search {
+  flex:1 1 240px; display:flex; align-items:center; gap:8px; padding:0 12px;
+  border:1px solid var(--line); border-radius:12px; background:var(--input-surface);
+}
+.grocery-search input { border:none; background:transparent; padding:10px 0; width:100%; outline:none }
+.grocery-hide-toggle { display:inline-flex; align-items:center; gap:8px; font-weight:600; cursor:pointer }
+.grocery-hide-toggle input { width:18px; height:18px; accent-color:var(--accent) }
+.grocery-items { list-style:none; display:grid; gap:8px; padding:0; margin:0 }
+.grocery-row {
+  border:1px solid var(--line); border-radius:14px; background:var(--input-surface);
+  transition:background-color .2s, border-color .2s;
+}
+.grocery-row.done { background:var(--surface-soft); border-color:var(--accent); opacity:.78 }
+.grocery-row.done strong { text-decoration:line-through; color:var(--muted) }
+.grocery-row-label {
+  display:flex; align-items:center; gap:12px; padding:12px 14px; cursor:pointer; min-height:54px;
+}
+.grocery-row-label input[type=checkbox] { width:20px; height:20px; flex:none; accent-color:var(--accent); cursor:pointer }
+.grocery-row-main { flex:1; min-width:0; display:grid; gap:2px }
+.grocery-row-main strong { overflow-wrap:anywhere }
+.grocery-row-main small { color:var(--muted); font-size:.82em; overflow-wrap:anywhere }
+.grocery-weight {
+  flex:none; padding:6px 12px; border-radius:10px; background:var(--surface-raised);
+  color:var(--accent); font-weight:800; font-size:.94em; white-space:nowrap;
+}
+@media(max-width:620px) {
+  .grocery-row-label { flex-wrap:wrap }
+  .grocery-weight { margin-left:32px }
+}
