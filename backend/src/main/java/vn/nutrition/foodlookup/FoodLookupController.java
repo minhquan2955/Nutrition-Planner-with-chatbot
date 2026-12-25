@@ -22,13 +22,14 @@ public class FoodLookupController {
         BigDecimal kcalPer100g,
         BigDecimal proteinPer100g,
         BigDecimal fatPer100g,
-        BigDecimal carbohydratePer100g
+        BigDecimal carbohydratePer100g,
+        String imageUrl
     ) {}
 
     @GetMapping("/api/v1/food-lookup")
     public List<Food> foods() {
         return db.query("""
-            SELECT id, name, preparation_state, kcal, protein_g, fat_g, carbohydrate_g
+            SELECT id, name, preparation_state, kcal, protein_g, fat_g, carbohydrate_g, image_url
             FROM food_lookup
             ORDER BY name, id
             """, (row, index) -> new Food(
@@ -38,7 +39,8 @@ public class FoodLookupController {
                 row.getBigDecimal("kcal"),
                 row.getBigDecimal("protein_g"),
                 row.getBigDecimal("fat_g"),
-                row.getBigDecimal("carbohydrate_g")
+                row.getBigDecimal("carbohydrate_g"),
+                row.getString("image_url")
             ));
     }
 }
