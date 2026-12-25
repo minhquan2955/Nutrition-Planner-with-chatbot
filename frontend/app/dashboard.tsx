@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type DayDiary, type DiarySummary, type ProfileView } from "../lib/api";
+import { recipeImageUrl } from "../lib/recipe-images";
 import { BotAvatar, Icon, Notice } from "./components";
 import { mealIcons, mealLabels, planDays, type Plan, type PlanDay } from "./meal-plan";
 import { calendarRange, shiftDate, vietnamDate } from "./meal-calendar";
@@ -12,6 +13,88 @@ import { MetricTracker } from "./metric-tracker";
 const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 const fullDate = (date: string) => date.split("-").reverse().join("/");
 const slots = Object.keys(mealLabels) as (keyof typeof mealLabels)[];
+
+function MealDishCard({
+  slot,
+  slotIndex,
+  items,
+  onOpen,
+}: {
+  slot: keyof typeof mealLabels;
+  slotIndex: number;
+  items: { recipeId: string; recipeName: string }[];
+  onOpen: () => void;
+}) {
+  const [step, setStep] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = items.length;
+  const activeIdx = count > 0 ? step % count : 0;
+
+  useEffect(() => {
+    if (count <= 1 || paused) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let intervalId: ReturnType<typeof setInterval> | undefined;
+    const delayId = setTimeout(() => {
+      setStep(s => (s + 1) % count);
+      intervalId = setInterval(() => setStep(s => (s + 1) % count), 3200);
+    }, 3200 + slotIndex * 900);
+    return () => {
+      clearTimeout(delayId);
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [count, paused, slotIndex]);
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <span className="dish-frame" aria-hidden="true">
+        {count === 0 ? (
+          <span className="dish-empty-state"><Icon name={mealIcons[slot]} /></span>
+        ) : (
+          <>
+            {items.map((item, idx) => {
+              const src = recipeImageUrl(item.recipeId);
+              const isCurrent = idx === activeIdx;
+              return src ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={item.recipeId}
+                  src={src}
+                  alt=""
+                  loading="lazy"
+                  className={isCurrent ? "dish-slide active" : "dish-slide"}
+                />
+              ) : (
+                <span key={item.recipeId} className={isCurrent ? "dish-slide dish-empty-state active" : "dish-slide dish-empty-state"}>
+                  <Icon name={mealIcons[slot]} />
+                </span>
+              );
+            })}
+            {count > 1 && (
+              <span className="dish-dots">
+                {items.map((item, idx) => (
+                  <i key={item.recipeId} data-active={idx === activeIdx} />
+                ))}
+              </span>
+            )}
+          </>
+        )}
+      </span>
+      <span className="slot-name"><Icon name={mealIcons[slot]} />{mealLabels[slot]}</span>
+      {items.map((item, idx) => (
+        <strong key={item.recipeId} className={count > 1 && idx === activeIdx ? "dish-name-active" : undefined}>
+          {item.recipeName}
+        </strong>
+      ))}
+    </button>
+  );
+}
 
 export function Dashboard({ view, edit, openMeals, openDiary, openChat, openCatalog, openMetrics, header, account, onSave }: {
   view: ProfileView | null;
@@ -169,13 +252,17 @@ export function Dashboard({ view, edit, openMeals, openDiary, openChat, openCata
           </div>
           {current?.error != null && <><Notice error={current.error}/><button className="text-button" onClick={() => { setCalendar(undefined); setAttempt(attempt+1); }}>Tải lại lịch</button></>}
           <div className="dish-grid" key={date}>
-            {slots.map(slot => {
+            {slots.map((slot, slotIndex) => {
               const meal = day?.meals.find(m => m.slot === slot);
-              return <button key={slot} onClick={() => openMeals(date,1)}>
-                <span className="dish-frame" aria-hidden="true"><span/></span>
-                <span className="slot-name"><Icon name={mealIcons[slot]}/>{mealLabels[slot]}</span>
-                {meal?.items.map(item => <strong key={item.recipeId}>{item.recipeName}</strong>)}
-              </button>;
+              return (
+                <MealDishCard
+                  key={`${date}-${slot}`}
+                  slot={slot}
+                  slotIndex={slotIndex}
+                  items={meal?.items ?? []}
+                  onOpen={() => openMeals(date, 1)}
+                />
+              );
             })}
           </div>
           <div role="status">{!current ? "Đang tải thực đơn…" : !day && !current.error ? "Chưa có thực đơn cho ngày này." : null}</div>
@@ -185,7 +272,7 @@ export function Dashboard({ view, edit, openMeals, openDiary, openChat, openCata
               <circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="4"/><path d="M11 13 22 2m-4 0v4h4"/>
             </svg>Mục tiêu <b>{number.format(target)} kcal</b></span>}
           </div>}
-          <p className="muted">Ảnh minh họa. Gợi ý mang tính tham khảo và không kiểm tra dị ứng, thực phẩm loại trừ hoặc ngân sách.</p>
+          <p className="muted">Gợi ý mang tính tham khảo và không kiểm tra dị ứng, thực phẩm loại trừ hoặc ngân sách.</p>
         </section>
         {view && <MetricTracker key={today} today={today} view={view} onSave={onSave}/>}
       </div>

@@ -40,12 +40,29 @@
 .week-strip [aria-pressed=true] i[data-saved=true] { background:var(--brand-ink) }
 .dish-grid { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start }
 .dish-grid button { display:grid; text-align:left; gap:6px; overflow-wrap:anywhere; font-weight:700 }
-.dish-frame { aspect-ratio:220/172; background:var(--surface-soft); border-radius:18px; overflow:hidden; width:100% }
-.dish-frame span { display:block; height:100%; background:url(/dashboard.png) 21% 36.9% / 698.18% auto no-repeat }
-.dish-grid button:nth-child(2) .dish-frame span { background-position-x:39.2% }
-.dish-grid button:nth-child(3) .dish-frame span { background-position-x:57.4% }
+.dish-frame { position:relative; aspect-ratio:220/172; background:var(--surface-soft); border-radius:18px; overflow:hidden; width:100%; border:1px solid var(--line) }
+.dish-slide {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  opacity:0; transform:scale(1.03);
+  transition:opacity .55s ease, transform .65s ease;
+  pointer-events:none;
+}
+.dish-slide.active { opacity:1; transform:scale(1) }
+.dish-empty-state {
+  position:absolute; inset:0; display:grid; place-items:center;
+  color:var(--muted); background:var(--surface-soft);
+}
+.dish-empty-state .stitch-icon { font-size:34px; opacity:.55 }
+.dish-dots {
+  position:absolute; left:50%; bottom:8px; transform:translateX(-50%);
+  display:inline-flex; gap:5px; padding:4px 8px; border-radius:999px;
+  background:rgba(20, 32, 17, 0.48); backdrop-filter:blur(4px);
+}
+.dish-dots i { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,0.48); transition:width .25s ease, background-color .25s ease }
+.dish-dots i[data-active=true] { width:14px; border-radius:999px; background:#fff }
 .slot-name { width:fit-content; background:var(--surface-soft); border-radius:8px; padding:3px 8px; font-size:.87em; font-weight:600; gap:6px }
-.dish-grid strong { font-size:1.08em }
+.dish-grid strong { font-size:1.05em; transition:color .25s ease }
+.dish-grid strong.dish-name-active { color:var(--accent) }
 .energy { display:flex; flex-wrap:wrap; justify-content:space-evenly; gap:10px; padding:14px 0 10px; border-top:1px solid var(--line); margin-top:12px }
 .energy span { flex-wrap:wrap; gap:6px }
 .energy b { font-size:1.17em; font-weight:800 }
@@ -151,7 +168,7 @@
   .home-screen button,.dish-frame span,.checklist-item { transition:transform .22s,translate .2s,scale .15s,background-color .22s,box-shadow .22s }
   .home-screen button:hover,.checklist-item:hover { translate:0 -2px }
   .home-screen button:active { scale:.97 }
-  .dish-grid button:hover .dish-frame span { transform:scale(1.04) }
+  .dish-grid button:hover .dish-slide.active { transform:scale(1.04) }
   .home-screen .trend-plot button:hover { translate:none; scale:1.15 }
 }
 @media(max-width:1120px) {
