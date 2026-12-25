@@ -161,7 +161,7 @@ export function MetricsDetails({ view, openMeals }: { view: ProfileView | null; 
     {metrics && <section className="source-panel"><span className="source-mark" aria-hidden="true">i</span>
       <div><h2>Nguồn và cách tính</h2><p>Năng lượng nghỉ ước tính theo công thức
         {" "}<a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noreferrer">Mifflin–St Jeor (1990) ↗</a>.
-        Hệ số vận động, kcal mục tiêu, macro và nước là tham số của đồ án.</p>
+        Hệ số vận động, kcal mục tiêu, phân bổ macro và lượng nước là mức ước tính tham khảo.</p>
         {view.ruleVersion && <small>Quy tắc {view.ruleVersion} · Hồ sơ v{view.version}</small>}
       </div>
     </section>}
@@ -232,7 +232,7 @@ export function PasswordForm({ onChanged }: { onChanged: () => void }) {
     </div></div>
     <Notice error={error} />
     <Field name="currentPassword" label="Mật khẩu hiện tại" errors={fields}><input id="currentPassword" name="currentPassword" type="password" required autoComplete="current-password" maxLength={72} /></Field>
-    <Field name="newPassword" label="Mật khẩu mới" errors={fields} hint="Ít nhất 12 ký tự, tối đa 72 byte UTF-8."><input id="newPassword" name="newPassword" type="password" required autoComplete="new-password" minLength={12} maxLength={72} /></Field>
+    <Field name="newPassword" label="Mật khẩu mới" errors={fields} hint="Mật khẩu cần tối thiểu 12 ký tự."><input id="newPassword" name="newPassword" type="password" required autoComplete="new-password" minLength={12} maxLength={72} /></Field>
     <Field name="confirm" label="Nhập lại mật khẩu mới"><input id="confirm" name="confirm" type="password" required autoComplete="new-password" minLength={12} maxLength={72} /></Field>
     <button className="primary" disabled={busy}>{busy ? "Đang đổi…" : "Đổi mật khẩu"}</button></form>;
 }

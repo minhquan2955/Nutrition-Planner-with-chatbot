@@ -111,7 +111,7 @@ export function AuthForm({ onLogin, notice, loadError, loading }: {
                 </div>
               </Field>
               <Field name="password" label="Mật khẩu" errors={fields}
-                hint={registering ? "Ít nhất 12 ký tự, tối đa 72 byte UTF-8." : undefined}>
+                hint={registering ? "Mật khẩu cần tối thiểu 12 ký tự." : undefined}>
                 <PasswordInput key={String(registering)} name="password" registering={registering}
                   invalid={invalid("password", registering ? "password-hint" : undefined)} />
               </Field>

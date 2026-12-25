@@ -229,7 +229,7 @@ export default function Page() {
           <PasswordForm onChanged={() => signedOut("Đã đổi mật khẩu và đăng xuất tất cả phiên. Vui lòng đăng nhập lại.")} />
           <ChecklistReminderSettings />
         </div>}
-        <footer className="content-footer">NutriPlan · Thông tin tham khảo cho đồ án, không thay thế tư vấn chuyên môn.</footer>
+        <footer className="content-footer">NutriPlan · Thông tin dinh dưỡng mang tính tham khảo, không thay thế tư vấn y tế chuyên môn.</footer>
       </main>
     </div></div>;
 }

@@ -21,7 +21,7 @@ public class NutritionCalculator {
             .add(p.heightCm().multiply(value(rule,"heightCoefficient")))
             .subtract(BigDecimal.valueOf(age).multiply(value(rule,"ageCoefficient")))
             .add(value(rule.required("sex"),p.sexForFormula()));
-        if(ree.signum()<=0) throw ApiException.field("weightKg","Số đo không phù hợp miền tính toán. Vui lòng kiểm tra chiều cao và cân nặng.");
+        if(ree.signum()<=0) throw ApiException.field("weightKg","Số đo chiều cao và cân nặng chưa hợp lệ. Vui lòng kiểm tra lại.");
         BigDecimal tdee=ree.multiply(value(rule.required("activity"),p.activityLevel()));
         BigDecimal kcal=tdee.multiply(value(rule.required("goal"),p.goal()));
         boolean muscle=p.goal().equals("MUSCLE");
