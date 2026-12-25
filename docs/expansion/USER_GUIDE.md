@@ -1,0 +1,93 @@
+# NutriPlan — Hướng dẫn Sử dụng & Vận hành
+
+Tài liệu hướng dẫn từng bước cách khởi chạy, cấu hình AI (OpenAI hoặc Gemini), sử dụng toàn bộ chức năng cho **Khách**, **Người dùng** và **Quản trị viên**.
+
+---
+
+## 1. Khởi chạy nhanh bằng Docker
+
+Cần **Docker Desktop** (Linux containers). Tại thư mục gốc dự án:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+docker compose up -d --build
+docker compose ps
+```
+
+- Mở ứng dụng tại **http://localhost:3000**.
+- **Lưu ý khi rebuild `frontend` hoặc `backend`:** luôn chạy kèm `docker compose restart gateway` để Nginx cập nhật IP mới (tránh lỗi `502 Bad Gateway`):
+  ```powershell
+  docker compose up -d --build frontend
+  docker compose restart gateway
+  ```
+- **Dừng hệ thống (giữ nguyên dữ liệu DB & PDF):** `docker compose stop`.
+
+### Cấu hình AI trong `.env` (tách biệt theo máy từng thành viên, không đẩy lên Git)
+
+- **Nếu dùng OpenAI (mặc định):**
+  ```env
+  OPENAI_BASE_URL=
+  OPENAI_API_KEY=sk-...
+  OPENAI_MODEL=gpt-4o-mini
+  OPENAI_FALLBACK_MODELS=
+  OPENAI_EMBEDDING_MODEL=text-embedding-3-small
+  ```
+- **Nếu dùng Gemini API (tương thích OpenAI + tự động dự phòng khi chạm `429`):**
+  ```env
+  OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+  OPENAI_API_KEY=AIza...
+  OPENAI_MODEL=gemini-3.5-flash-lite
+  OPENAI_FALLBACK_MODELS=gemini-3.1-flash-lite,gemini-3.8-flash
+  OPENAI_EMBEDDING_MODEL=gemini-embedding-001
+  ```
+
+*(Khi chưa cấu hình AI, toàn bộ tính năng Hồ sơ, Chỉ số, Cân nặng mục tiêu, Tra cứu, Nhật ký ăn, Đi chợ, Báo cáo, Chỉnh thực đơn thủ công và Quản trị vẫn hoạt động bình thường.)*
+
+---
+
+## 2. Tài khoản mẫu khi bật `DEMO_ENABLED=true`
+
+| Vai trò | Email | Mật khẩu mặc định (trong `.env`) |
+| :--- | :--- | :--- |
+| **Người dùng mẫu** | `user@example.test` | `DemoUser123!` |
+| **Quản trị viên mẫu** | `admin@example.test` | `DemoAdmin123!` |
+
+---
+
+## 3. Luồng sử dụng cho Khách vãng lai (không cần đăng nhập)
+
+1. **Trang chủ (`/`):** Xem tổng quan 6 tính năng chính qua 3 khung trượt ảnh giao diện thật, Giới thiệu, Hướng dẫn 4 bước và Câu hỏi thường gặp.
+2. **Tra cứu thực phẩm (`/foods`):** Tìm kiếm thực phẩm Việt Nam có dấu hoặc không dấu (ví dụ `pho bo`, `uc ga`), xem ảnh món ăn thật và dinh dưỡng trên **100 g phần ăn được**.
+3. **Máy tính BMI & TDEE (`/calculator`):** Nhập ngày sinh, giới tính, chiều cao, cân nặng, mức vận động, mục tiêu và **Cân nặng mục tiêu (kg)** → xem ngay BMI, BMR, TDEE, kcal mục tiêu, Macro, nước và **ước tính số tuần đạt mục tiêu**. Bấm **Tạo tài khoản miễn phí** để mở thẳng màn hình Đăng ký (`/app?mode=register`).
+
+---
+
+## 4. Luồng sử dụng cho Người dùng (`ROLE_USER`)
+
+1. **Đăng ký / Đăng nhập (`/app`):** Mật khẩu yêu cầu tối thiểu 12 ký tự. Lần đầu đăng nhập sẽ chuyển sang **Hồ sơ cá nhân** để nhập thông số cơ thể và **Cân nặng mục tiêu (kg)**:
+   - Chọn *Duy trì cân nặng*: tự khớp cân nặng hiện tại.
+   - Chọn *Giảm cân* / *Tăng cân* / *Tăng cơ*: bắt buộc nhập cân nặng mục tiêu hợp lệ theo hướng mục tiêu; có cảnh báo an toàn tức thì nếu BMI tại mốc mục tiêu `< 18,5`.
+2. **Tổng quan (`/app`):**
+   - Mặc định luôn mở đúng **ngày hôm nay** (giờ Việt Nam `Asia/Ho_Chi_Minh`).
+   - **Hướng dẫn tương tác (Product Tour):** Tài khoản mới thấy gợi ý nhẹ dưới nút **`Hướng dẫn`** cạnh ô chọn ngày; bấm **`Hướng dẫn`** bất cứ lúc nào để chạy trình chiếu Spotlight 6 bước (hỗ trợ phím `←`, `→`, `Esc`).
+   - **Thực nạp trong ngày:** Hiển thị tổng calo & Protein/Carb/Fat thực tế đã ăn + biểu đồ 7 ngày cố định theo tuần T2–CN.
+   - **Thực đơn dự kiến:** Trình chiếu ảnh thật luân phiên của các món trong từng bữa (Sáng / Trưa / Tối).
+   - **Theo dõi sức khỏe:** Chuyển nhanh 2 tab **Cân nặng** (hiển thị tiến độ tới cân nặng mục tiêu) và **Lượng nước uống** (có nút cộng nhanh `+250 ml`, `+500 ml`), kèm 3 nút chọn ngày nhanh (`Ngày trước`, `Hôm nay`, `Ngày sau`).
+   - **Checklist hôm nay:** Tích hoàn thành thói quen hằng ngày, theo dõi chuỗi ngày liên tiếp và cài đặt giờ nhắc.
+3. **Nhật ký ăn (`/app?tab=diary`):** Thêm món đã ăn theo 4 bữa (Sáng, Trưa, Tối, Phụ), chỉnh khẩu phần theo gam, sửa/xóa bản ghi hoặc bấm **Ghi nhanh từ thực đơn đã lưu**.
+4. **Thực đơn (`/app?tab=meals`):** Xem lịch 1 ngày hoặc 7 ngày, bấm **Tạo thực đơn với AI** hoặc **Chỉnh thực đơn** thủ công. Ngày đã có thực đơn cũ sẽ giữ bản so sánh để người dùng quyết định áp dụng hay giữ lại.
+5. **Đi chợ (`/app?tab=grocery`):** Tự động gom khối lượng nguyên liệu (`g`/`kg`) từ thực đơn 1 ngày hoặc 7 ngày, đánh dấu đã mua, lọc theo tên và sao chép danh sách.
+6. **Báo cáo (`/app?tab=reports`):** Xem thống kê thực nạp theo **1 ngày / 7 ngày / 30 ngày**, tỷ lệ tuân thủ mục tiêu (±10%), biểu đồ phân bổ Protein–Carb–Fat, tiến độ cân nặng mục tiêu và lượng nước trung bình.
+7. **Tra cứu (`/app?tab=catalog`) & Chỉ số (`/app?tab=metrics`):** Tra cứu 180 thực phẩm và cập nhật lại thông số/mục tiêu để tính lại lộ trình.
+8. **Greenie (`/app?tab=chat`):** Đặt câu hỏi dinh dưỡng tiếng Việt, mở trực tiếp đúng trang PDF trích dẫn hoặc yêu cầu tạo thực đơn 1/7 ngày trong hội thoại.
+9. **Điều hướng trình duyệt:** Tất cả tab đều đồng bộ URL `?tab=...`, hỗ trợ đầy đủ nút **Trở về (`<`)**, **Tiến tới (`>`)** và **F5 tải lại trang**.
+
+---
+
+## 5. Luồng sử dụng cho Quản trị viên (`ROLE_ADMIN`)
+
+1. **Quản trị (`/app?tab=admin`):**
+   - **Tổng quan hệ thống:** Xem số liệu tài khoản, hồ sơ, thực đơn, nhật ký, thực phẩm và tài liệu RAG.
+   - **Tài khoản:** Tìm kiếm người dùng, chuyển trạng thái `ACTIVE` ↔ `LOCKED` (khi khóa sẽ thu hồi toàn bộ phiên đăng nhập ngay lập tức; hệ thống chặn tự khóa chính mình hoặc khóa Admin cuối cùng).
+   - **Thực phẩm:** Thêm, sửa, xóa thực phẩm trong danh mục `food_lookup` (ảnh chỉ chấp nhận đường dẫn `/foods/...` hoặc `https://...`).
+2. **Tài liệu RAG (`/app?tab=documents`):** Nạp tệp PDF (≤ 20 MB), dán bản chép đối chiếu nếu cần, kiểm tra từng đoạn trích với trang PDF gốc rồi **Kích hoạt** cho Greenie sử dụng hoặc **Thu hồi** khi cần ngừng nguồn cũ.

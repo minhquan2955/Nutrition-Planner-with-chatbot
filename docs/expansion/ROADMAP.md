@@ -26,6 +26,10 @@
 ---
 
 ## Tổng kết nghiệm thu nhánh `v2`
-- **Backend (`.\mvnw.cmd verify`):** 106/106 PASS trên PostgreSQL 17 thật (`FoodDiaryApiTest`, `GroceryApiTest`, `ReportApiTest`, `PublicToolsApiTest`, `AdminOpsApiTest` cùng toàn bộ test Phase 1–3).
+- **Các nâng cấp hoàn thiện bổ sung sau 5 tính năng chính:**
+  - **Cân nặng mục tiêu (`V32__profile_target_weight.sql`):** Bắt buộc theo mục tiêu (`LOSE`/`GAIN`/`MUSCLE`), lộ trình & ước tính số tuần đồng bộ trên Chỉ số, Hồ sơ, Tổng quan, Báo cáo và `/calculator`.
+  - **Trải nghiệm người dùng:** Product Tour Spotlight 6 bước (`Hướng dẫn`), slideshow ảnh món ăn thật trên Tổng quan, Theo dõi sức khỏe 2 tab (`Cân nặng` & `Lượng nước uống` + `+250/+500 ml`), Trang chủ 3 khung 6 ảnh giao diện thật trượt ngang 4,5s, mặc định mở đúng ngày hôm nay, đồng bộ nút Trở về/Tiến tới (`?tab=`), chuẩn hóa tên món `Bánh chưng` (`V31`).
+  - **Vận hành AI:** Hỗ trợ `OPENAI_FALLBACK_MODELS` tự chuyển model khi chạm `429 Rate Limit` (tương thích 100% OpenAI & Gemini).
+- **Backend (`.\mvnw.cmd verify`):** **109/109 PASS** trên PostgreSQL 17 thật (1 skipped là bài eval gọi OpenAI thật).
 - **Frontend (`typecheck`, `lint`, `build`):** 0 lỗi, 0 cảnh báo.
-- **Playwright E2E (`auth`, `landing`, `v2-expansion`) & 12 bước kiểm thử trực tiếp trên Chromium:** 100% PASS, 0 `pageerror`, 0 lỗi HTTP `5xx`, ảnh thật tải đủ (`naturalWidth > 0`), không tràn ngang ở 360 / 768 / 1440 px.
+- **Playwright E2E (`npx playwright test`):** **23/23 PASS** (`auth`, `landing`, `phase1`, `phase2`, `phase3`, `v2-expansion`, `checklist`), 0 `pageerror`, 0 lỗi HTTP `5xx`, ảnh thật tải đủ (`naturalWidth > 0`), không tràn ngang ở 360 / 768 / 1440 px.

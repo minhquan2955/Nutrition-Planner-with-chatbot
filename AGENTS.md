@@ -17,15 +17,15 @@ Bắt đầu ở [trang đăng nhập và không gian người dùng](frontend/a
 | Khi sửa | Giao diện | Package và lớp xử lý chính | Test bắt đầu |
 | --- | --- | --- | --- |
 | Tài khoản và phiên | auth-form.tsx | auth · SecurityConfig, SessionJwt, SessionService, AuthService | Phase1ApiTest |
-| Hồ sơ và chỉ số | components.tsx, dashboard.tsx | profile · ProfileInput, ProfileService và calculation · NutritionCalculator | NutritionCalculatorTest, Phase1ApiTest |
-| Nhật ký và checklist | metric-tracker.tsx, checklist.tsx, checklist-reminder.tsx | profile · DashboardController, ChecklistController | Phase1ApiTest |
+| Hồ sơ và chỉ số | components.tsx, dashboard.tsx, product-tour.tsx | profile · ProfileInput, ProfileService và calculation · NutritionCalculator | NutritionCalculatorTest, Phase1ApiTest |
+| Nhật ký sức khỏe và checklist | metric-tracker.tsx, checklist.tsx, checklist-reminder.tsx | profile · DashboardController, ChecklistController | Phase1ApiTest |
 | Tra cứu thực phẩm | catalog.tsx | foodlookup · FoodLookupController | MealPlanApiTest |
 | Nhật ký ăn uống thực tế | food-diary.tsx, dashboard.tsx | fooddiary · FoodDiaryController, FoodDiaryService | FoodDiaryApiTest |
 | Danh sách đi chợ tự động | grocery-list.tsx | grocery · GroceryController, GroceryService | GroceryApiTest |
 | Báo cáo dinh dưỡng | reports.tsx | report · ReportController, ReportService | ReportApiTest |
 | Công cụ công khai | foods/page.tsx, calculator/page.tsx, public-shell.tsx | pub · PublicToolsController, PublicToolsService | PublicToolsApiTest |
 | Quản trị vận hành | admin-ops.tsx | admin · AdminOpsController, AdminOpsService | AdminOpsApiTest |
-| Tạo và sửa thực đơn | meal-plan.tsx, meal-calendar.tsx, manual-meal-editor.tsx | mealplan · MealPlanController, MealPlans, MealPlanWorker, MealSuggestion, MealCatalog | MealSuggestionTest, OpenAiMealPlannerTest, MealPlanApiTest |
+| Tạo và sửa thực đơn | meal-plan.tsx, meal-calendar.tsx, manual-meal-editor.tsx, lib/recipe-images.ts | mealplan · MealPlanController, MealPlans, MealPlanWorker, MealSuggestion, MealCatalog | MealSuggestionTest, OpenAiMealPlannerTest, MealPlanApiTest |
 | Hội thoại và tạo thực đơn từ chat | chat.tsx | rag · ChatConversations, ChatIntentResolver, RagRetriever, RagAi | ChatIntentResolverTest, ChatApiTest, RagAiTest |
 | Quản trị nguồn PDF | rag-documents.tsx | rag · RagDocuments, RagDocumentWorker, RagPdf | RagPdfTest, RagDocumentApiTest |
 
@@ -41,6 +41,9 @@ Bắt đầu ở [trang đăng nhập và không gian người dùng](frontend/a
 ### Hồ sơ và nhật ký
 
 - Mỗi tài khoản có tối đa một hồ sơ hiện tại. Kiểm tra `expectedVersion` khi sửa, tạo phiên bản mới và lưu kết quả cùng phiên bản quy tắc. Xóa hồ sơ bỏ dấu hiện tại, giữ lịch sử.
+- **Cân nặng mục tiêu (`target_weight_kg`, `V32`):** Bắt buộc nhập với `LOSE` (`< weightKg`), `GAIN` (`> weightKg`), `MUSCLE` (`>= weightKg`); tự động gán bằng `weightKg` với `MAINTAIN`. Khi ghi cân nặng hằng ngày qua `DashboardController`, gọi `ProfileService.updateCurrentWeight` để giữ nguyên `targetWeightKg` kể cả khi người dùng đã chạm/vượt mốc mục tiêu.
+- **Tổng quan & Điều hướng:** Mặc định mở đúng **ngày hôm nay** (`Asia/Ho_Chi_Minh`). Nút **`Hướng dẫn`** mở Product Tour Spotlight 6 bước (`product-tour.tsx`, Kiểu B cho user mới). Mọi tab trong `/app` đồng bộ URL `?tab=...` qua `history.pushState`/`popstate` để hỗ trợ nút Trở về/Tiến tới và F5. Thẻ **Theo dõi sức khỏe** (`metric-tracker.tsx`) hiển thị trực tiếp 2 tab **Cân nặng** và **Lượng nước uống** (`+250/+500 ml`); backend giữ enum cũ để tương thích ngược.
+- **AI Fallback:** Hỗ trợ `OPENAI_FALLBACK_MODELS` (mặc định rỗng để giữ nguyên hành vi OpenAI) trong `OpenAiEndpoint`, `RagAi`, `OpenAiMealPlanner` để tự động chuyển model khi gặp `429 Rate Limit` / `5xx`.
 - Tính tuổi theo ngày sinh. Người dưới 18 tuổi vẫn lưu được hồ sơ hợp lệ với `metrics = null`. Kiểm tra cả hai phía mốc sinh nhật 18 tuổi. Các hệ số vận động, mục tiêu và phân bổ dinh dưỡng là tham số ước tính của dự án.
 - Dùng ngày theo `Asia/Ho_Chi_Minh` cho nhật ký, checklist và lịch ăn. Đổi cân nặng hôm nay cập nhật hồ sơ hiện có và tính lại chỉ số. Ghi bù chỉ đổi nhật ký. Thực đơn đã lưu giữ mục tiêu lúc tạo.
 - Mỗi mẫu checklist có chuỗi hoàn thành riêng. Sửa danh sách bắt đầu lại chuỗi của mẫu đó. Nhắc việc phụ thuộc quyền thông báo và tab đang đăng nhập.
@@ -71,4 +74,5 @@ Chọn kiểm thử theo phần thay đổi. Xem [README](README.md#phát-triể
 - **Backend** — chạy `docker compose up -d db` tại gốc. Trong `backend/`, chạy lớp liên quan, ví dụ `.\mvnw.cmd test "-Dtest=MealPlanApiTest"`, rồi `.\mvnw.cmd verify` để kiểm tra tích hợp với PostgreSQL thật. Test tự động dùng AI giả lập. Kiểm tra cả đầu ra sai, timeout và dữ liệu ghi dở khi sửa worker.
 - **Frontend** — trong `frontend/`, dùng `npm ci` khi cần cài phụ thuộc. Chạy `npm run typecheck`, `npm run lint` và `npm run build`. Với thay đổi luồng người dùng, chạy `npm run test:e2e` trên môi trường demo vì [Playwright](frontend/e2e) ghi dữ liệu. Kiểm tra bàn phím, tải/rỗng/lỗi và độ rộng 360, 768, 1440 px.
 - **Dữ liệu mẫu** — chạy `python scripts/verify-fixtures.py` từ gốc với `pypdf`. Khi đánh giá tìm kiếm, dùng [50 câu có gán nhãn](docs/fixtures/rag-evidence-50.tsv). Hit@5 đo khả năng tìm thấy bằng chứng, độ đúng của câu trả lời cần đánh giá riêng.
+- **Đồng bộ tài liệu bắt buộc (Docs-as-Code):** Mỗi lần thêm/sửa tính năng, đổi API, thêm migration hoặc thêm biến môi trường trong `.env.example`, **bắt buộc cập nhật đồng thời** [README.md](README.md), [AGENTS.md](AGENTS.md), [SYSTEM_OVERVIEW.md](docs/expansion/SYSTEM_OVERVIEW.md) và [USER_GUIDE.md](docs/expansion/USER_GUIDE.md) (nếu thay đổi luồng thao tác người dùng) ngay trong cùng đợt thay đổi để tài liệu luôn khớp 100% với mã nguồn. Giữ nguyên các tài liệu đặc tả gốc (`PLAN (1).md`, `Danh_sach_30_bang_CSDL.md`, `Ke_hoach_TTCS_6_phase_va_User_Story.md`, `Bao_cao_TTCS_FINAL.docx`).
 - **Báo cáo** — ghi lệnh đã chạy, kết quả và phần chưa kiểm chứng. Khi nghiệm thu, gắn bằng chứng với mã US/FR/NFR/TC tương ứng. Tách kết quả giả lập khỏi số đo với OpenAI thật.
