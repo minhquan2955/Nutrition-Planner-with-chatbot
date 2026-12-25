@@ -18,8 +18,9 @@ export function LandingHeader() {
       <Link className={styles.textLink} href="/foods">Tra cứu thực phẩm</Link>
       <Link className={styles.textLink} href="/calculator">Tính BMI &amp; TDEE</Link>
       <a className={styles.textLink} href="#tinh-nang">Tính năng</a>
+      <a className={styles.textLink} href="#gioi-thieu">Giới thiệu</a>
       <a className={styles.textLink} href="#huong-dan">Hướng dẫn</a>
-      <a className={styles.textLink} href="#cau-hoi-thuong-gap">Hỏi đáp</a>
+      <a className={styles.textLink} href="#cau-hoi-thuong-gap">Câu hỏi thường gặp</a>
     </nav>
     <Link className={`${styles.cut} ${styles.light} ${styles.enter} ${styles.loginLink}`} href="/app">Đăng nhập</Link>
   </header>;
