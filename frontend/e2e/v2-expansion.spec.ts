@@ -191,6 +191,20 @@ test.describe("NutriPlan v2 — Kiểm thử toàn diện 5 tính năng mở r�
     await page.getByRole("button", { name: /Mở lịch thực đơn/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Thực đơn" })).toBeVisible();
 
+    // Browser Back/Forward history across in-app tabs (Tra cứu -> Greenie -> Back -> Tra cứu -> Forward -> Greenie)
+    await page.getByRole("button", { name: "Tra cứu", exact: true }).click();
+    await expect(page).toHaveURL(/\/app\?tab=catalog$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Tra cứu dinh dưỡng" })).toBeVisible();
+    await page.getByRole("button", { name: "Greenie", exact: true }).click();
+    await expect(page).toHaveURL(/\/app\?tab=chat$/);
+    await expect(page.getByRole("heading", { level: 1, name: /Greenie/ })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/app\?tab=catalog$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Tra cứu dinh dưỡng" })).toBeVisible();
+    await page.goForward();
+    await expect(page).toHaveURL(/\/app\?tab=chat$/);
+    await expect(page.getByRole("heading", { level: 1, name: /Greenie/ })).toBeVisible();
+
     // Log out
     await page.getByRole("button", { name: "Đăng xuất" }).click();
     await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();

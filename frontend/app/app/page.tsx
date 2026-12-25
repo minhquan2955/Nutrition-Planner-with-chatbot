@@ -26,6 +26,19 @@ const navigation = [
 const accountSections = [["profile", "person", "Hồ sơ"], ["account", "lock", "Tài khoản"]] as const;
 type AccountSection = typeof accountSections[number][0];
 type Screen = typeof navigation[number][0] | AccountSection;
+const validScreens = new Set<string>([...navigation.map(([id]) => id), ...accountSections.map(([id]) => id)]);
+
+function screenFromUrl(role: Account["role"]): Screen | null {
+  if (typeof window === "undefined") return null;
+  const tab = new URLSearchParams(window.location.search).get("tab");
+  if (!tab || !validScreens.has(tab)) return null;
+  if ((tab === "admin" || tab === "documents") && role !== "ADMIN") return "dashboard";
+  return tab as Screen;
+}
+
+function screenUrl(next: Screen): string {
+  return next === "dashboard" ? "/app" : `/app?tab=${next}`;
+}
 
 const headings: Record<Screen, [string, string]> = {
   dashboard: ["Tổng quan", "Kế hoạch dinh dưỡng của bạn"],
@@ -120,12 +133,31 @@ export default function Page() {
         if (!active) return;
         setAccount(user);
         const p = await fetchProfile();
-        if (active) { setProfile(p); setScreen(p || window.location.hash === "#checklist" ? "dashboard" : "profile"); }
+        if (active) {
+          const initial = screenFromUrl(user.role) ?? (p || window.location.hash === "#checklist" ? "dashboard" : "profile");
+          setProfile(p);
+          setScreen(initial);
+          const targetUrl = window.location.hash === "#checklist" && initial === "dashboard" ? "/app#checklist" : screenUrl(initial);
+          window.history.replaceState({ nutriScreen: initial }, "", targetUrl);
+        }
       } catch (e) { if (active && !(e instanceof ApiError && e.status === 401)) setError(e); }
       finally { if (active) setLoading(false); }
     }
     void load(); return () => { active = false; };
   }, []);
+  useEffect(() => {
+    if (!account) return;
+    const onPopState = () => {
+      const fromUrl = screenFromUrl(account.role) ?? "dashboard";
+      setScreen(fromUrl);
+      setError(null);
+      setNotice("");
+      setMenuOpen(false);
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [account]);
   async function loadProfile() {
     const p = await fetchProfile();
     setProfile(p); return p;
@@ -136,9 +168,17 @@ export default function Page() {
   }
   async function login(user: Account) {
     const p = await loadProfile();
-    setAccount(user); setScreen(p ? "dashboard" : "profile"); setError(null); setNotice("");
+    const initial = p ? "dashboard" : "profile";
+    setAccount(user);
+    setScreen(initial);
+    window.history.replaceState({ nutriScreen: initial }, "", screenUrl(initial));
+    setError(null);
+    setNotice("");
   }
-  function signedOut(message = "") { setMenuOpen(false); setAccount(null); setProfile(null); setError(null); setNotice(message); }
+  function signedOut(message = "") {
+    window.history.replaceState(null, "", "/app");
+    setMenuOpen(false); setAccount(null); setProfile(null); setError(null); setNotice(message);
+  }
   async function logout() {
     try { await api("/auth/logout", "POST"); signedOut("Bạn đã đăng xuất."); }
     catch (e) { if (e instanceof ApiError && e.status === 401) signedOut("Phiên đã hết hạn. Vui lòng đăng nhập lại."); else setError(e); }
@@ -147,6 +187,9 @@ export default function Page() {
     setSearch("");
     if (next === "chat") setChatDraft("");
     if (next === "meals") setMealRange(range);
+    if (next !== screen) {
+      window.history.pushState({ nutriScreen: next }, "", screenUrl(next));
+    }
     setScreen(next);
     setError(null);
     setNotice("");
