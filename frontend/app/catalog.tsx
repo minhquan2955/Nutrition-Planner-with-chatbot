@@ -15,6 +15,7 @@ type Food = {
   proteinPer100g: number | null;
   fatPer100g: number | null;
   carbohydratePer100g: number | null;
+  imageUrl: string | null;
 };
 
 const nutrients = [
@@ -24,12 +25,25 @@ const nutrients = [
   { key: "carbohydratePer100g", label: "Carbohydrate", unit: "g" },
 ] as const;
 
+function FoodThumb({ src, onError }: { src: string | null; onError: () => void }) {
+  if (!src) {
+    return <span className="icon-well"><Icon name="eco" /></span>;
+  }
+  return (
+    <span className="catalog-thumb">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" loading="lazy" onError={onError} />
+    </span>
+  );
+}
+
 export function Catalog({ initialQuery = "" }: { initialQuery?: string }) {
   const [foods, setFoods] = useState<Food[]>();
   const [error, setError] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState(initialQuery);
   const [selectedId, setSelectedId] = useState("");
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const search = searchKey(query);
   const matches = foods?.filter(food => searchKey(food.name).includes(search)) ?? [];
   const selected = matches.find(food => food.id === selectedId) ?? matches[0];
@@ -41,6 +55,16 @@ export function Catalog({ initialQuery = "" }: { initialQuery?: string }) {
       .catch(failure => { if (active) setError(failure); });
     return () => { active = false; };
   }, [attempt]);
+
+  function markBroken(url: string | null) {
+    if (!url) return;
+    setBrokenImages(prev => (prev[url] ? prev : { ...prev, [url]: true }));
+  }
+
+  function resolveImage(food: Food): string | null {
+    if (food.imageUrl && !brokenImages[food.imageUrl]) return food.imageUrl;
+    return null;
+  }
 
   return <>
     <section className="panel catalog-tools" aria-label="Tìm kiếm thực phẩm">
@@ -61,18 +85,37 @@ export function Catalog({ initialQuery = "" }: { initialQuery?: string }) {
           {foods.length ? "Không tìm thấy thực phẩm phù hợp." : "Danh mục chưa có dữ liệu."}
         </p>}
         {matches.length > 0 && <ul className="catalog-results">
-          {matches.map(food => <li key={food.id}>
-            <button type="button" className="catalog-result" aria-pressed={selected?.id === food.id}
-              onClick={() => setSelectedId(food.id)}>
-              <span className="icon-well"><Icon name="eco" /></span>
-              <span className="catalog-card-copy"><strong>{food.name}</strong>
-                {food.preparationState && <small>{food.preparationState}</small>}
-              </span>
-            </button>
-          </li>)}
+          {matches.map(food => {
+            const imgSrc = resolveImage(food);
+            return <li key={food.id}>
+              <button type="button" className="catalog-result" aria-pressed={selected?.id === food.id}
+                onClick={() => setSelectedId(food.id)}>
+                <FoodThumb
+                  src={imgSrc}
+                  onError={() => markBroken(imgSrc)}
+                />
+                <span className="catalog-card-copy"><strong>{food.name}</strong>
+                  {food.preparationState && <small>{food.preparationState}</small>}
+                </span>
+              </button>
+            </li>;
+          })}
         </ul>}
       </section>
       {selected && <section className="panel catalog-detail" aria-label="Chi tiết thực phẩm">
+        {(() => {
+          const detailSrc = resolveImage(selected);
+          return detailSrc ? (
+            <div className="catalog-detail-image">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={detailSrc}
+                alt={selected.name}
+                onError={() => markBroken(detailSrc)}
+              />
+            </div>
+          ) : null;
+        })()}
         <div className="catalog-detail-hero">
           <h2>{selected.name}</h2>
           {selected.preparationState && <p>{selected.preparationState}</p>}

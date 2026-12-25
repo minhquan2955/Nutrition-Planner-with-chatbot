@@ -133,7 +133,7 @@ class MealPlanApiTest {
             .containsExactly("lookup-test-a", "lookup-test-b");
         assertThat(fixtures.getFirst().properties()).extracting(Map.Entry::getKey)
             .containsExactlyInAnyOrder("id", "name", "preparationState", "kcalPer100g", "proteinPer100g",
-                "fatPer100g", "carbohydratePer100g");
+                "fatPer100g", "carbohydratePer100g", "imageUrl");
         assertThat(fixtures.getFirst().path("name").asText()).isEqualTo("A Test food");
         assertThat(fixtures.getFirst().path("preparationState").asText()).isEqualTo("Raw");
         assertThat(fixtures.getFirst().path("kcalPer100g").decimalValue()).isEqualByComparingTo("12.5");
