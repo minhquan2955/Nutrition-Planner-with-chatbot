@@ -75,7 +75,6 @@ test("Tag và menu cuộn đến các mục trên cùng một landing page", asy
   const navigation = page.getByRole("navigation", { name: "Điều hướng chính" });
   const documentStart = await page.evaluate(() => performance.timeOrigin);
   for (const { id, label, title } of [
-    { id: "gioi-thieu", label: "Giới thiệu", title: "Giới thiệu NutriPlan" },
     { id: "huong-dan", label: "Hướng dẫn", title: "Hướng dẫn sử dụng" },
     { id: "cau-hoi-thuong-gap", label: "Câu hỏi thường gặp", title: "Câu hỏi thường gặp" },
   ]) {
@@ -95,7 +94,10 @@ test("Tag và menu cuộn đến các mục trên cùng một landing page", asy
 });
 
 test("Các URL giới thiệu cũ chuyển đến đúng mục trên landing page", async ({ page }) => {
-  for (const id of ["gioi-thieu", "huong-dan", "cau-hoi-thuong-gap"]) {
+  await page.goto("/gioi-thieu");
+  await expect(page).toHaveURL(/#tinh-nang$/);
+  await expect(page.locator("#tinh-nang + #huong-dan")).toHaveCount(1);
+  for (const id of ["huong-dan", "cau-hoi-thuong-gap"]) {
     await page.goto(`/${id}`);
     await expect(page).toHaveURL(new RegExp(`/#${id}$`));
     await expect(page.locator(`#${id} > h2`)).toBeInViewport();

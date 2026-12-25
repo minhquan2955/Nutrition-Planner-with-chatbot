@@ -5,7 +5,7 @@ const config: NextConfig = {
   async redirects() {
     return ["gioi-thieu", "huong-dan", "cau-hoi-thuong-gap"].map(section => ({
       source: `/${section}`,
-      destination: `/#${section}`,
+      destination: section === "gioi-thieu" ? "/#tinh-nang" : `/#${section}`,
       permanent: true,
     }));
   },

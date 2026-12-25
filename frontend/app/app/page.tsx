@@ -5,6 +5,7 @@ import { AuthForm } from "../auth-form";
 import { AccountDetailsForm, Icon, MetricsDetails, Notice, PasswordForm, ProfileForm } from "../components";
 import { LandingBrand } from "../landing-chrome";
 import { AdminOpsScreen } from "../admin-ops";
+import { LandingMotion } from "../landing-motion";
 import { ChatScreen } from "../chat";
 import { ChecklistNotifications } from "../checklist-reminder";
 import { ChecklistReminderSettings } from "../checklist-settings";
@@ -200,10 +201,14 @@ export default function Page() {
     navigate("chat");
     setChatDraft(draft);
   }
-  if (loading || !account) return <AuthForm onLogin={login} notice={notice} loadError={error} loading={loading} />;
+  if (loading || !account) return <div className="workspace auth-screen">
+    <LandingMotion workspace />
+    <AuthForm onLogin={login} notice={notice} loadError={error} loading={loading} />
+  </div>;
 
   const [title, description] = headings[screen];
-  return <div className={`app-theme app-layout${screen === "dashboard" ? " home-screen" : ""}`}>
+  return <div className={`workspace app-theme app-layout${screen === "dashboard" ? " home-screen" : ""}`}>
+    <LandingMotion workspace />
     <ChecklistNotifications accountId={account.id} />
     <a className="skip-link" href="#content">Đến nội dung chính</a>
     <aside className="sidebar" onKeyDown={event => {

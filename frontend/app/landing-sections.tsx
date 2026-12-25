@@ -1,28 +1,11 @@
+import Link from "next/link";
 import styles from "./landing.module.css";
 
 export function LandingSections() {
   const panelClass = `${styles.glassPanel} ${styles.infoSection}`;
 
   return <>
-    <section className={panelClass} id="gioi-thieu" aria-labelledby="about-title" tabIndex={-1}>
-      <h2 id="about-title">Giới thiệu <span>NutriPlan</span></h2>
-      <div className={styles.infoContent}>
-        <section>
-          <h3>Nền tảng dinh dưỡng tiếng Việt</h3>
-          <p>NutriPlan kết nối tính chỉ số cơ thể, thực đơn AI 7 ngày, nhật ký ăn uống thực tế, danh sách đi chợ, báo cáo tiến độ và tra cứu tài liệu trong cùng một nơi.</p>
-        </section>
-        <section>
-          <h3>Thực đơn và theo dõi sát thực tế</h3>
-          <p>Hệ thống ước tính nhu cầu năng lượng từ hồ sơ cá nhân, gợi ý thực đơn 1–7 ngày, tự động gom nguyên liệu đi chợ và tách bạch rõ giữa thực đơn dự kiến với lượng ăn thực tế mỗi ngày.</p>
-        </section>
-        <section>
-          <h3>Đối chiếu nguồn gốc cùng Greenie</h3>
-          <p>Khi câu trả lời của trợ lý Greenie có trích dẫn, bạn có thể mở trực tiếp đúng trang PDF gốc để đọc và kiểm chứng thông tin dinh dưỡng.</p>
-        </section>
-      </div>
-    </section>
-
-    <section className={panelClass} id="huong-dan" aria-labelledby="guide-title" tabIndex={-1}>
+    <section className={`${panelClass} ${styles.guide}`} id="huong-dan" aria-labelledby="guide-title" tabIndex={-1}>
       <h2 id="guide-title">Hướng dẫn <span>sử dụng</span></h2>
       <ol className={`${styles.infoContent} ${styles.guideSteps}`}>
         <li>
@@ -42,27 +25,28 @@ export function LandingSections() {
           <p>Mở mục Greenie để hỏi đáp dinh dưỡng. Khi câu trả lời kèm trích dẫn, chọn nguồn để mở đúng trang trong tài liệu PDF gốc.</p>
         </li>
       </ol>
+      <Link className={styles.start} href="/app">Mở ứng dụng →</Link>
     </section>
 
     <section className={panelClass} id="cau-hoi-thuong-gap" aria-labelledby="faq-title" tabIndex={-1}>
       <h2 id="faq-title">Câu hỏi <span>thường gặp</span></h2>
       <div className={styles.infoContent}>
-        <section>
-          <h3>Tôi có cần tài khoản để dùng NutriPlan không?</h3>
+        <details>
+          <summary>Tôi có cần tài khoản để dùng NutriPlan không?</summary>
           <p>Không bắt buộc. Bạn có thể dùng miễn phí công cụ Tra cứu thực phẩm và Máy tính BMI &amp; TDEE ngay mà không cần đăng nhập. Khi đăng ký tài khoản, bạn sẽ lưu được hồ sơ, tạo thực đơn 7 ngày, ghi nhật ký ăn uống, xem báo cáo và trò chuyện với Greenie.</p>
-        </section>
-        <section>
-          <h3>Ai có thể xem chỉ số dinh dưỡng ước tính?</h3>
+        </details>
+        <details>
+          <summary>Ai có thể xem chỉ số dinh dưỡng ước tính?</summary>
           <p>NutriPlan tính chỉ số ước tính (BMI, BMR, TDEE, tỷ lệ Macro và lượng nước khuyến nghị) cho người từ 18 tuổi trở lên.</p>
-        </section>
-        <section>
-          <h3>Gợi ý thực đơn có xét dị ứng và ngân sách không?</h3>
+        </details>
+        <details>
+          <summary>Gợi ý thực đơn có xét dị ứng và ngân sách không?</summary>
           <p>Gợi ý dựa trên mức năng lượng mục tiêu và danh mục công thức sẵn có. Bạn có thể chỉnh sửa trực tiếp từng bữa ăn và nên tự kiểm tra dị ứng, thực phẩm cần tránh hoặc ngân sách phù hợp.</p>
-        </section>
-        <section>
-          <h3>Greenie làm gì khi thiếu nguồn phù hợp?</h3>
+        </details>
+        <details>
+          <summary>Greenie làm gì khi thiếu nguồn phù hợp?</summary>
           <p>Greenie sẽ thông báo chưa đủ căn cứ từ kho tài liệu PDF đã duyệt thay vì tự suy đoán. Bạn có thể hỏi cụ thể hơn về loại thực phẩm, cách chế biến hoặc đơn vị cần tra cứu.</p>
-        </section>
+        </details>
       </div>
     </section>
   </>;
