@@ -57,7 +57,7 @@ export default function PublicCalculatorPage() {
                 <input type="date" value={birthDate} onChange={e => setBirthDate(e.target.value)} required />
               </label>
               <label className="field">
-                <span>Giới tính (cho công thức)</span>
+                <span>Giới tính</span>
                 <select value={sexForFormula} onChange={e => setSexForFormula(e.target.value as "MALE" | "FEMALE")}>
                   <option value="MALE">Nam</option>
                   <option value="FEMALE">Nữ</option>

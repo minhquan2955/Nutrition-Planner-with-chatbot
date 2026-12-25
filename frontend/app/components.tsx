@@ -93,16 +93,16 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
         <div className="form-grid">
           <Field name="birthDate" label="Ngày sinh" errors={errors}><input {...invalid("birthDate")} id="birthDate" name="birthDate" type="date" defaultValue={birthDate ?? undefined} required /></Field>
           <fieldset className="field formula-field" aria-describedby="formula-hint">
-            <legend>Nhóm dùng cho công thức</legend>
+            <legend>Giới tính</legend>
             <div className="formula-options">
-              <label><input type="radio" name="sexForFormula" value="MALE" defaultChecked={(p?.sexForFormula ?? "MALE") === "MALE"} /><span>Nam (+5)</span></label>
-              <label><input type="radio" name="sexForFormula" value="FEMALE" defaultChecked={p?.sexForFormula === "FEMALE"} /><span>Nữ (−161)</span></label>
+              <label><input type="radio" name="sexForFormula" value="MALE" defaultChecked={(p?.sexForFormula ?? "MALE") === "MALE"} /><span>Nam</span></label>
+              <label><input type="radio" name="sexForFormula" value="FEMALE" defaultChecked={p?.sexForFormula === "FEMALE"} /><span>Nữ</span></label>
             </div>
-            <small id="formula-hint">Hệ số của công thức Mifflin–St Jeor.</small>
+            <small id="formula-hint">Dùng để ước tính nhu cầu năng lượng cơ bản (BMR).</small>
           </fieldset>
           <Field name="heightCm" label="Chiều cao (cm)" errors={errors}><input {...invalid("heightCm")} id="heightCm" name="heightCm" type="number" min="0.001" max="300" step="0.001" required defaultValue={p?.heightCm} placeholder="Ví dụ: 175" /></Field>
           <Field name="weightKg" label="Cân nặng (kg)" errors={errors}><input {...invalid("weightKg")} id="weightKg" name="weightKg" type="number" min="0.001" max="500" step="0.001" required defaultValue={p?.weightKg} placeholder="Ví dụ: 70" /></Field>
-          <Field name="activityLevel" label="Mức độ vận động" errors={errors}><select id="activityLevel" name="activityLevel" defaultValue={p?.activityLevel || "SEDENTARY"}><option value="SEDENTARY">Ít vận động · 1,2</option><option value="LIGHT">Nhẹ, 1–3 buổi/tuần · 1,375</option><option value="MODERATE">Vừa, 3–5 buổi/tuần · 1,55</option><option value="ACTIVE">Nhiều, 6–7 buổi/tuần · 1,725</option><option value="VERY_ACTIVE">Rất nhiều, lao động nặng · 1,9</option></select></Field>
+          <Field name="activityLevel" label="Mức độ vận động" errors={errors}><select id="activityLevel" name="activityLevel" defaultValue={p?.activityLevel || "SEDENTARY"}><option value="SEDENTARY">Ít vận động (chủ yếu ngồi văn phòng)</option><option value="LIGHT">Nhẹ (tập 1–3 buổi/tuần)</option><option value="MODERATE">Vừa (tập 3–5 buổi/tuần)</option><option value="ACTIVE">Nhiều (tập 6–7 buổi/tuần)</option><option value="VERY_ACTIVE">Rất nhiều (lao động nặng / tập 2 buổi/ngày)</option></select></Field>
           <Field name="goal" label="Mục tiêu" errors={errors}><select id="goal" name="goal" defaultValue={p?.goal || "MAINTAIN"}><option value="MAINTAIN">Duy trì cân nặng</option><option value="LOSE">Giảm cân</option><option value="GAIN">Tăng cân</option><option value="MUSCLE">Tăng cơ</option></select></Field>
         </div>
         <div className="form-actions">
