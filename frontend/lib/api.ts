@@ -83,3 +83,18 @@ export type PublicCalculatorResult = {
   adult: boolean; age: number; bmiCategory: string | null; metrics: Metrics | null;
   ruleVersion: string; formulaName: string; sourceReference: string;
 };
+export type AdminOverview = {
+  totalUsers: number; activeUsers: number; lockedUsers: number; adminUsers: number;
+  totalFoods: number; totalRagDocuments: number; activeRagDocuments: number;
+  totalMealPlanJobs: number; succeededMealPlanJobs: number; failedMealPlanJobs: number;
+  totalDiaryEntries: number;
+};
+export type AdminUser = {
+  id: string; email: string; displayName: string; role: "USER" | "ADMIN";
+  status: "ACTIVE" | "LOCKED"; createdAt: string;
+};
+export type AdminFood = {
+  id: string; name: string; preparationState: string | null;
+  kcalPer100g: number; proteinPer100g: number; fatPer100g: number; carbohydratePer100g: number;
+  sourceTitle: string; sourceLocator: string; imageUrl: string | null;
+};

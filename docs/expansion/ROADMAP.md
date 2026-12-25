@@ -13,7 +13,7 @@
 | **02** | **Danh sách đi chợ tự động (Grocery List)** | Tự động gom nguyên liệu theo gam từ Thực đơn đã lưu 1 ngày hoặc 7 ngày, có đánh dấu đã mua | Không cần | `Hoàn thành` |
 | **03** | **Báo cáo dinh dưỡng (Reports)** | Tổng hợp Calories thực nạp vs Mục tiêu theo Ngày / Tuần / Tháng, tỷ lệ % Protein–Carb–Fat, mức độ tuân thủ (±10%) & xu hướng cân nặng | Không cần | `Hoàn thành` |
 | **04** | **Công cụ dùng thử công khai** | Mở trang công khai chưa cần đăng nhập: `/foods` (tra cứu 180 món có ảnh) & `/calculator` (tính nhanh BMI/BMR/TDEE dùng lại `NutritionCalculator`) | Không cần | `Hoàn thành` |
-| **05** | **Quản trị tối thiểu (Admin Ops)** | Mở rộng không gian Admin: thống kê tổng quan, quản lý tài khoản (`ACTIVE`/`LOCKED`), và thêm/sửa/xóa món trong `food_lookup` | Không cần | `Chưa bắt đầu` |
+| **05** | **Quản trị tối thiểu (Admin Ops)** | Mở rộng không gian Admin: thống kê tổng quan, quản lý tài khoản (`ACTIVE`/`LOCKED`), và thêm/sửa/xóa món trong `food_lookup` | Không cần | `Hoàn thành` |
 
 ---
 

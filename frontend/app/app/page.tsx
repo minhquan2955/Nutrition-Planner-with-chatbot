@@ -4,6 +4,7 @@ import { api, ApiError, type Account, type ProfileView } from "../../lib/api";
 import { AuthForm } from "../auth-form";
 import { AccountDetailsForm, Icon, MetricsDetails, Notice, PasswordForm, ProfileForm } from "../components";
 import { LandingBrand } from "../landing-chrome";
+import { AdminOpsScreen } from "../admin-ops";
 import { ChatScreen } from "../chat";
 import { ChecklistNotifications } from "../checklist-reminder";
 import { ChecklistReminderSettings } from "../checklist-settings";
@@ -19,7 +20,8 @@ import "../dashboard.css";
 const navigation = [
   ["dashboard", "home", "Tổng quan"], ["diary", "edit", "Nhật ký ăn"], ["grocery", "rice_bowl", "Đi chợ"],
   ["reports", "monitoring", "Báo cáo"], ["catalog", "search", "Tra cứu"], ["chat", "smart_toy", "Greenie"],
-  ["meals", "restaurant_menu", "Thực đơn"], ["metrics", "monitor_weight", "Chỉ số"], ["documents", "picture_as_pdf", "Tài liệu RAG"],
+  ["meals", "restaurant_menu", "Thực đơn"], ["metrics", "monitor_weight", "Chỉ số"],
+  ["admin", "lock", "Quản trị"], ["documents", "picture_as_pdf", "Tài liệu RAG"],
 ] as const;
 const accountSections = [["profile", "person", "Hồ sơ"], ["account", "lock", "Tài khoản"]] as const;
 type AccountSection = typeof accountSections[number][0];
@@ -36,6 +38,7 @@ const headings: Record<Screen, [string, string]> = {
   metrics: ["BMI & TDEE", "Cập nhật thông số cơ thể để tính mức năng lượng và dinh dưỡng theo mục tiêu."],
   profile: ["Tài khoản", "Quản lý thông tin cá nhân và bảo mật tài khoản."],
   account: ["Tài khoản", "Quản lý thông tin cá nhân và bảo mật tài khoản."],
+  admin: ["Quản trị hệ thống", "Thống kê vận hành, quản lý tài khoản và danh mục thực phẩm tra cứu."],
   documents: ["Quản lý tài liệu RAG", "Nạp PDF, đối chiếu đoạn trích với bản gốc, rồi kích hoạt tài liệu cho Greenie."],
 };
 
@@ -172,7 +175,7 @@ export default function Page() {
           aria-controls="main-navigation" onClick={() => setMenuOpen(open => !open)}><Icon name={menuOpen ? "close" : "menu"} /></button>
       </div>
       <nav id="main-navigation" className={menuOpen ? "menu-open" : ""} aria-label="Điều hướng chính">
-        {navigation.filter(([id]) => id !== "documents" || account.role === "ADMIN")
+        {navigation.filter(([id]) => (id !== "documents" && id !== "admin") || account.role === "ADMIN")
           .map(([id, icon, label]) => <button key={id} className={screen === id ? "nav-item active" : "nav-item"}
             aria-current={screen === id ? "page" : undefined} onClick={() => navigate(id)}>
             <Icon name={icon} />{label}
@@ -217,6 +220,7 @@ export default function Page() {
         {screen === "meals" && <MealPlanScreen initialRange={mealRange} targetKcal={profile?.metrics?.targetKcal}
           hasProfile={!!profile} editProfile={() => navigate("profile")} openChat={openChat} />}
         {screen === "chat" && <ChatScreen initialDraft={chatDraft} openProfile={() => navigate("profile")} />}
+        {screen === "admin" && account.role === "ADMIN" && <AdminOpsScreen currentUserId={account.id} openDocuments={() => navigate("documents")} />}
         {screen === "documents" && account.role === "ADMIN" && <RagDocumentsScreen />}
         {screen === "account" && <div className="account-settings">
           <AccountDetailsForm key={JSON.stringify([account.displayName, account.birthDate, profile?.version])} account={account} profile={profile}

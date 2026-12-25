@@ -442,3 +442,39 @@
 @media(max-width:940px) {
   .calc-grid { grid-template-columns:minmax(0,1fr) }
 }
+
+/* Admin Ops */
+.admin-screen { display:grid; gap:16px }
+.admin-tabs { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:14px 18px }
+.admin-tabs .text-button { margin-left:auto; display:inline-flex; align-items:center; gap:6px }
+.admin-overview-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
+.admin-section { display:grid; gap:14px; padding:18px }
+.admin-list { list-style:none; display:grid; gap:8px; padding:0; margin:0 }
+.admin-row {
+  display:flex; align-items:center; gap:12px; padding:12px 14px;
+  border:1px solid var(--line); border-radius:14px; background:var(--input-surface);
+}
+.admin-row-main { flex:1; min-width:0; display:grid; gap:3px }
+.admin-row-main small { color:var(--muted); font-size:.82em; overflow-wrap:anywhere }
+.admin-row-title { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.admin-badge {
+  display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px;
+  font-size:.75em; font-weight:700; background:var(--surface-soft); border:1px solid var(--line);
+}
+.admin-badge.role-admin { background:var(--surface-raised); color:var(--accent); border-color:var(--accent) }
+.admin-badge.status-active { color:var(--accent) }
+.admin-badge.status-locked { color:var(--error); border-color:var(--error) }
+.admin-food-form {
+  display:grid; gap:12px; padding:16px; border:1px solid var(--accent);
+  border-radius:14px; background:var(--surface-soft);
+}
+.admin-food-form h3 { font-size:1.05em; font-weight:800 }
+.admin-macro-inputs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
+@media(max-width:960px) {
+  .admin-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .admin-macro-inputs { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:620px) {
+  .admin-overview-grid { grid-template-columns:minmax(0,1fr) }
+  .admin-row { flex-wrap:wrap }
+}
