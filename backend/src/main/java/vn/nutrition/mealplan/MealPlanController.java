@@ -49,6 +49,7 @@ public class MealPlanController {
 
     record CalendarRequest(LocalDate startDate, int dayCount) {}
     record CalendarDecision(UUID candidateId, Boolean overwrite, UUID expectedSavedId) {}
+    record ChatDecisionRequest(Boolean accept, UUID expectedSavedId) {}
     record ManualDay(UUID expectedSavedId, List<MealSuggestion.ManualMeal> meals) {}
 
     @GetMapping("/meal-plans/calendar")
@@ -84,6 +85,13 @@ public class MealPlanController {
         var job = plans.job(account.id(), id);
         if (job == null) throw new ApiException(404, "MEAL_JOB_NOT_FOUND", "Không tìm thấy tác vụ tạo gợi ý.");
         return job;
+    }
+
+    @PutMapping("/meal-plan-jobs/{id}/chat-decision")
+    public MealPlans.ChatDecision decideChatMeal(@AuthenticationPrincipal Account account, @PathVariable UUID id,
+                                                @RequestBody ChatDecisionRequest request) {
+        if (request.accept() == null) throw ApiException.field("accept", "Hãy chấp nhận hoặc từ chối đề xuất.");
+        return plans.decideChatMeal(account.id(), id, request.accept(), request.expectedSavedId());
     }
 
     @GetMapping("/meal-plans/latest")

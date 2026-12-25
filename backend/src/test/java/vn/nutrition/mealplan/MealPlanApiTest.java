@@ -11,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 import vn.nutrition.rag.RagAi;
 
@@ -250,6 +251,57 @@ class MealPlanApiTest {
         assertThat(db.queryForObject("SELECT count(*) FROM meal_plan_jobs", Integer.class)).isEqualTo(2);
         assertThat(db.queryForObject("SELECT attempt_count FROM meal_plan_jobs WHERE id=?", Integer.class,
             UUID.fromString(retryJob))).isEqualTo(2);
+    }
+
+    @Test void chatDayRequiresTheOwnersDecisionAndProtectsConcurrentCalendarEdits() throws Exception {
+        Session user = login("chat-decision@example.com");
+        Session other = login("chat-decision-other@example.com");
+        saveProfile(user, 30);
+        when(ai.generate(any())).thenReturn(new OpenAiMealPlanner.Answer(VALID, 1, 1));
+        when(rag.route(any(), any(), any(), any())).thenReturn(json.createObjectNode()
+            .put("action", "PLAN").put("question", "").put("days", 1)
+            .put("startDate", "").putNull("targetKcal"));
+        String conversation = json.readTree(mvc.perform(post("/api/v1/conversations").cookie(user.cookie())
+            .header("X-Session-Context", user.context()).with(csrf()).contentType("application/json")
+            .content("{\"title\":\"Gợi ý một ngày\"}")).andExpect(status().isCreated()).andReturn().getResponse()
+            .getContentAsString()).path("id").asText();
+        String messages = "/api/v1/conversations/" + conversation + "/messages";
+        String question = "Tạo thực đơn hôm nay";
+
+        var first = postChat(user, messages, Map.of("content", question, "requestId", UUID.randomUUID().toString()));
+        String rejected = first.at("/messages/1/mealAction/jobId").asText();
+        assertThat(finished(user, rejected).path("chatDecision").asText()).isEqualTo("PENDING");
+        mvc.perform(get(PLANS + "/latest").cookie(user.cookie())).andExpect(status().isNoContent());
+        mvc.perform(chatDecision(other, rejected, "{\"accept\":false}")).andExpect(status().isNotFound());
+        mvc.perform(chatDecision(user, rejected, "{\"accept\":false}")).andExpect(status().isOk());
+        mvc.perform(chatDecision(user, rejected, "{\"accept\":true}")).andExpect(status().isConflict());
+        mvc.perform(get(PLANS + "/latest").cookie(user.cookie())).andExpect(status().isNoContent());
+        mvc.perform(get(JOBS + "/" + rejected).cookie(user.cookie())).andExpect(jsonPath("$.chatDecision").value("REJECTED"));
+
+        var second = postChat(user, messages, Map.of("content", question, "requestId", UUID.randomUUID().toString()));
+        String accepted = second.at("/messages/3/mealAction/jobId").asText();
+        var completed = finished(user, accepted);
+        for (int retry = 0; retry < 2; retry++) {
+            mvc.perform(chatDecision(user, accepted, "{\"accept\":true}")).andExpect(status().isOk());
+        }
+        mvc.perform(get(PLANS + "/latest").cookie(user.cookie())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(completed.path("mealPlanId").asText()));
+
+        var third = postChat(user, messages, Map.of("content", question, "requestId", UUID.randomUUID().toString()));
+        String replacement = third.at("/messages/5/mealAction/jobId").asText();
+        var replacementJob = finished(user, replacement);
+        mvc.perform(chatDecision(user, replacement, "{\"accept\":true}")).andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("MEAL_PLAN_EDIT_CONFLICT"));
+        String savedDay = db.queryForObject("SELECT saved_day_id::text FROM meal_plan_calendar", String.class);
+        mvc.perform(chatDecision(user, replacement, json.writeValueAsString(Map.of("accept", true, "expectedSavedId", savedDay))))
+            .andExpect(status().isOk());
+        mvc.perform(get(PLANS + "/latest").cookie(user.cookie())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(replacementJob.path("mealPlanId").asText()));
+    }
+
+    private MockHttpServletRequestBuilder chatDecision(Session user, String job, String body) {
+        return put(JOBS + "/" + job + "/chat-decision").cookie(user.cookie())
+            .header("X-Session-Context", user.context()).with(csrf()).contentType("application/json").content(body);
     }
 
     private JsonNode postChat(Session user, String path, Map<String, String> body) throws Exception {
