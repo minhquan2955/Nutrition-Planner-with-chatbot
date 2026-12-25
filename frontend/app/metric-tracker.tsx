@@ -126,7 +126,6 @@ export function MetricTracker({ today, view, onSave }: {
           <path d="M4 12l5 5L20 6" />
         </svg> : <BellIcon />}
         {recorded ? "Đã ghi " + label.toLowerCase() + " hôm nay." : "Bạn chưa ghi " + label.toLowerCase() + " hôm nay."}
-        {date !== today && <button type="button" onClick={() => choose(today)}>Hôm nay</button>}
       </div>
       {points.length > 1 ? <Chart key={metric + days + points.length} points={points} unit={unit} select={choose}/> :
         <p className="track-empty">{latest ? "Ghi thêm một ngày để xem xu hướng." : "Nhập số liệu của ít nhất hai ngày để xem biểu đồ."}</p>}
@@ -138,6 +137,24 @@ export function MetricTracker({ today, view, onSave }: {
             required value={draft ?? current?.amount ?? ""} onChange={e => setDraft(e.target.value)}/><span>{unit}</span></label>
           <button className="primary" disabled={!!current && draft === undefined}>{pending ? "Đang lưu…" : current ? "Cập nhật" : "Ghi lại"}</button>
         </fieldset>
+        <div className="track-date-nav" role="group" aria-label="Chọn nhanh ngày ghi chỉ số">
+          <button type="button" disabled={pending || date <= start} onClick={() => choose(shiftDate(date, -1))}>
+            <span className="icon-flip"><Icon name="chevron_right" /></span>Ngày trước
+          </button>
+          <button type="button" aria-pressed={date === shiftDate(today, -1)}
+            disabled={pending || shiftDate(today, -1) < start}
+            onClick={() => choose(shiftDate(today, -1))}>
+            Hôm qua
+          </button>
+          <button type="button" aria-pressed={date === today}
+            disabled={pending || date === today}
+            onClick={() => choose(today)}>
+            Hôm nay
+          </button>
+          <button type="button" disabled={pending || date >= today} onClick={() => choose(shiftDate(date, 1))}>
+            Ngày sau<Icon name="chevron_right" />
+          </button>
+        </div>
         {metric === "WEIGHT" && date === today && <small>Ghi cân nặng hôm nay cũng cập nhật hồ sơ và chỉ số ước tính.</small>}
       </form>
     </>}

@@ -147,7 +147,7 @@ export function ReportsScreen({
               <small>Báo cáo chỉ tổng hợp từ dữ liệu ăn uống thực tế, không dùng số liệu dự kiến hay số liệu giả.</small>
               <div style={{ marginTop: 12 }}>
                 <button type="button" className="primary-btn" onClick={openDiary}>
-                  <Icon name="edit" />Ghi nhật ký ăn ngay
+                  <Icon name="add" />Ghi nhật ký ăn ngay
                 </button>
               </div>
             </section>

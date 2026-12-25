@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 const VALID_ICONS = new Set([
   "home", "search", "smart_toy", "restaurant", "restaurant_menu", "monitoring", "picture_as_pdf",
   "person", "lock", "logout", "menu", "close", "chevron_right", "arrow_forward",
-  "auto_awesome", "calendar_today", "chat_bubble", "edit", "add", "send", "mail",
+  "auto_awesome", "calendar_today", "chat_bubble", "add", "send", "mail",
   "visibility", "visibility_off", "local_fire_department", "monitor_weight",
   "water_drop", "rice_bowl", "light_mode", "dark_mode", "eco",
 ]);
