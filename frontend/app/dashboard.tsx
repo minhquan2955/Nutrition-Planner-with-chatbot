@@ -143,7 +143,7 @@ export function Dashboard({ accountId, view, edit, openMeals, openDiary, openCha
     setTourOpen(true);
   }
   const metrics = view?.metrics;
-  const date = selected || latest?.[0]?.date || today;
+  const date = selected || today;
   const start = calendarRange(date, 7).startDate;
   const weekEnd = shiftDate(start, 6);
   const week = Array.from({length:7}, (_,i) => shiftDate(start,i));
