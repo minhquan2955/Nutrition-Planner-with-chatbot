@@ -141,11 +141,6 @@ export function MetricTracker({ today, view, onSave }: {
           <button type="button" disabled={pending || date <= start} onClick={() => choose(shiftDate(date, -1))}>
             <span className="icon-flip"><Icon name="chevron_right" /></span>Ngày trước
           </button>
-          <button type="button" aria-pressed={date === shiftDate(today, -1)}
-            disabled={pending || shiftDate(today, -1) < start}
-            onClick={() => choose(shiftDate(today, -1))}>
-            Hôm qua
-          </button>
           <button type="button" aria-pressed={date === today}
             disabled={pending || date === today}
             onClick={() => choose(today)}>
