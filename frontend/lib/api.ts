@@ -38,3 +38,19 @@ export type Profile = {
 };
 export type Metrics = { bmi: number; estimatedBmr: number; tdee: number; targetKcal: number; proteinG: number; carbohydrateG: number; fatG: number; waterMl: number };
 export type ProfileView = { id: string; version: number; profile: Profile; adult: boolean; metrics: Metrics | null; ruleVersion: string | null; formulaName: string | null; sourceReference: string | null; calculatedAt: string | null };
+export type FoodLookupItem = {
+  id: string; name: string; preparationState: string;
+  kcalPer100g: number; proteinPer100g: number; fatPer100g: number; carbohydratePer100g: number;
+  imageUrl?: string | null;
+};
+export type DiaryMealSlot = "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK";
+export type NutritionTotals = { kcal: number; proteinG: number; carbohydrateG: number; fatG: number };
+export type DiaryEntry = {
+  id: string; entryDate: string; mealSlot: DiaryMealSlot; sourceType: "FOOD_LOOKUP" | "MEAL_PLAN";
+  foodLookupId: string | null; recipeId: string | null; itemName: string; imageUrl: string | null;
+  unit: "GRAM" | "SERVING"; quantityValue: number;
+  kcal: number; proteinG: number; carbohydrateG: number; fatG: number; note: string | null;
+};
+export type DayDiary = { date: string; entryCount: number; totals: NutritionTotals; entries: DiaryEntry[] };
+export type DaySummary = { date: string; entryCount: number; totals: NutritionTotals };
+export type DiarySummary = { startDate: string; endDate: string; days: number; series: DaySummary[] };

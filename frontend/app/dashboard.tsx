@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { api, type ProfileView } from "../lib/api";
+import { api, type DayDiary, type DiarySummary, type ProfileView } from "../lib/api";
 import { BotAvatar, Icon, Notice } from "./components";
 import { mealIcons, mealLabels, planDays, type Plan, type PlanDay } from "./meal-plan";
 import { calendarRange, shiftDate, vietnamDate } from "./meal-calendar";
@@ -13,10 +13,11 @@ const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 const fullDate = (date: string) => date.split("-").reverse().join("/");
 const slots = Object.keys(mealLabels) as (keyof typeof mealLabels)[];
 
-export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMetrics, header, account, onSave }: {
+export function Dashboard({ view, edit, openMeals, openDiary, openChat, openCatalog, openMetrics, header, account, onSave }: {
   view: ProfileView | null;
   edit: () => void;
   openMeals: (date?: string, dayCount?: 1 | 7) => void;
+  openDiary: () => void;
   openChat: (draft: string) => void;
   openCatalog: (query: string) => void;
   openMetrics: () => void;
@@ -28,10 +29,13 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
   const [selected, setSelected] = useState("");
   const [latest, setLatest] = useState<PlanDay[]>();
   const [calendar, setCalendar] = useState<{start:string; days:PlanDay[]; error?:unknown}>();
+  const [diary, setDiary] = useState<DayDiary | null>(null);
+  const [diarySummary, setDiarySummary] = useState<DiarySummary | null>(null);
   const [attempt, setAttempt] = useState(0);
   const metrics = view?.metrics;
   const date = selected || latest?.[0]?.date || today;
   const start = calendarRange(date, 7).startDate;
+  const weekEnd = shiftDate(start, 6);
   const week = Array.from({length:7}, (_,i) => shiftDate(start,i));
   const current = calendar?.start === start ? calendar : undefined;
   const days = current?.days ?? [];
@@ -62,6 +66,26 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
       });
     return () => { active = false; };
   }, [start, latest, attempt]);
+  useEffect(() => {
+    let active = true;
+    api<DayDiary>(`/me/food-diary?date=${date}`)
+      .then(result => { if (active) setDiary(result); })
+      .catch(() => { if (active) setDiary(null); });
+    return () => { active = false; };
+  }, [date]);
+  useEffect(() => {
+    let active = true;
+    api<DiarySummary>(`/me/food-diary/summary?endDate=${weekEnd}&days=7`)
+      .then(result => { if (active) setDiarySummary(result); })
+      .catch(() => { if (active) setDiarySummary(null); });
+    return () => { active = false; };
+  }, [weekEnd]);
+
+  const actualTotals = diary?.date === date ? diary.totals : null;
+  const actualKcal = actualTotals ? actualTotals.kcal : 0;
+  const remainingKcal = target != null ? target - actualKcal : null;
+  const chartSeries = diarySummary?.endDate === weekEnd ? diarySummary.series : [];
+  const chartMax = Math.max(target ?? 0, ...chartSeries.map(item => item.totals.kcal), 1);
 
   return <>
     <header className="page-heading">
@@ -75,9 +99,63 @@ export function Dashboard({ view, edit, openMeals, openChat, openCatalog, openMe
     </header>
     <div className="overview">
       <div className="dashboard-column">
+        <section className="panel overview-intake" aria-label="Thực nạp trong ngày">
+          <div className="panel-heading">
+            <h2><Icon name="local_fire_department"/>Thực nạp trong ngày</h2>
+            <button className="text-button" onClick={openDiary}>Ghi nhật ký ăn →</button>
+          </div>
+          <div className="intake-kpi-grid">
+            <div className="intake-kpi">
+              <span>Đã nạp (Nhật ký)</span>
+              <strong>{number.format(actualKcal)} <small>kcal</small></strong>
+            </div>
+            <div className="intake-kpi">
+              <span>Mục tiêu ngày</span>
+              <strong>{target != null ? number.format(target) : "—"} <small>kcal</small></strong>
+            </div>
+            <div className="intake-kpi" data-over={remainingKcal != null && remainingKcal < 0}>
+              <span>{remainingKcal != null && remainingKcal < 0 ? "Vượt mục tiêu" : "Còn lại"}</span>
+              <strong>{remainingKcal != null ? number.format(Math.abs(remainingKcal)) : "—"} <small>kcal</small></strong>
+            </div>
+          </div>
+          <div className="intake-macros">
+            <span>Protein: <b>{number.format(actualTotals?.proteinG ?? 0)} g</b>{metrics ? ` / ${number.format(metrics.proteinG)} g` : ""}</span>
+            <span>Carb: <b>{number.format(actualTotals?.carbohydrateG ?? 0)} g</b>{metrics ? ` / ${number.format(metrics.carbohydrateG)} g` : ""}</span>
+            <span>Fat: <b>{number.format(actualTotals?.fatG ?? 0)} g</b>{metrics ? ` / ${number.format(metrics.fatG)} g` : ""}</span>
+          </div>
+          {diary?.date === date && diary.entryCount === 0 && (
+            <p className="muted">Chưa có bản ghi thực phẩm cho ngày {fullDate(date)}. Số liệu trên tách biệt hoàn toàn với thực đơn dự kiến.</p>
+          )}
+          {chartSeries.length > 0 && (
+            <div className="intake-chart">
+              <div className="intake-chart-head">
+                <small>Thực nạp tuần {fullDate(start).slice(0, 5)} – {fullDate(weekEnd).slice(0, 5)} (kcal)</small>
+                {target != null && <small>Mục tiêu: {number.format(target)} kcal</small>}
+              </div>
+              <div className="intake-bars" role="group" aria-label="Biểu đồ thực nạp theo tuần">
+                {chartSeries.map(item => {
+                  const pct = Math.min(100, Math.round((item.totals.kcal / chartMax) * 100));
+                  const activeDay = item.date === date;
+                  return (
+                    <button key={item.date} type="button" className="intake-bar-col"
+                      aria-pressed={activeDay}
+                      aria-label={`${fullDate(item.date)}: ${number.format(item.totals.kcal)} kcal`}
+                      onClick={() => setSelected(item.date)}>
+                      <span className="intake-bar-val">{Math.round(item.totals.kcal)}</span>
+                      <span className="intake-bar-track">
+                        <span className="intake-bar-fill" style={{ height: `${pct}%` }} />
+                      </span>
+                      <span className="intake-bar-day">{item.date.slice(8, 10)}/{item.date.slice(5, 7)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
         <section className="panel overview-meals">
           <div className="panel-heading">
-            <h2 aria-label={"Thực đơn ngày " + fullDate(date)}><Icon name="restaurant_menu"/>Thực đơn trong ngày</h2>
+            <h2 aria-label={"Thực đơn dự kiến ngày " + fullDate(date)}><Icon name="restaurant_menu"/>Thực đơn dự kiến</h2>
             <button className="text-button" onClick={() => openMeals(date,7)}>Mở lịch{days.length === 7 && " · 7 ngày đã lưu"} →</button>
           </div>
           <div className="week-strip" role="group" aria-label="Ngày trong tuần">
