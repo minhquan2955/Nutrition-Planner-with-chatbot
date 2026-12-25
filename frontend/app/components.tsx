@@ -41,6 +41,7 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
   const p = current?.profile;
   const birthDate = p?.birthDate ?? account.birthDate;
   const [goal, setGoal] = useState(p?.goal || "MAINTAIN");
+  const [heightDraft, setHeightDraft] = useState(p?.heightCm != null ? String(p.heightCm) : "");
   const [weightDraft, setWeightDraft] = useState(p?.weightKg != null ? String(p.weightKg) : "");
   const [targetWeightDraft, setTargetWeightDraft] = useState(p?.targetWeightKg != null ? String(p.targetWeightKg) : "");
   const [busy, setBusy] = useState(false);
@@ -49,7 +50,7 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
   const invalid = (name: string) => ({ "aria-invalid": !!errors[name], "aria-describedby": errors[name] ? `${name}-error` : undefined });
   const isMaintain = goal === "MAINTAIN";
   const parsedTarget = Number(isMaintain ? weightDraft : targetWeightDraft);
-  const parsedHeight = p?.heightCm ?? 0;
+  const parsedHeight = Number(heightDraft);
   const targetBmiPreview = parsedTarget > 0 && parsedHeight > 0 ? parsedTarget / ((parsedHeight / 100) ** 2) : null;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(null);
@@ -111,7 +112,7 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
             </div>
             <small id="formula-hint">Dùng để ước tính nhu cầu năng lượng cơ bản (BMR).</small>
           </fieldset>
-          <Field name="heightCm" label="Chiều cao (cm)" errors={errors}><input {...invalid("heightCm")} id="heightCm" name="heightCm" type="number" min="0.001" max="300" step="0.001" required defaultValue={p?.heightCm} placeholder="Ví dụ: 175" /></Field>
+          <Field name="heightCm" label="Chiều cao (cm)" errors={errors}><input {...invalid("heightCm")} id="heightCm" name="heightCm" type="number" min="0.001" max="300" step="0.001" required value={heightDraft} onChange={e => setHeightDraft(e.target.value)} placeholder="Ví dụ: 175" /></Field>
           <Field name="weightKg" label="Cân nặng (kg)" errors={errors}><input {...invalid("weightKg")} id="weightKg" name="weightKg" type="number" min="0.001" max="500" step="0.001" required value={weightDraft} onChange={e => setWeightDraft(e.target.value)} placeholder="Ví dụ: 70" /></Field>
           <Field name="activityLevel" label="Mức độ vận động" errors={errors}><select id="activityLevel" name="activityLevel" defaultValue={p?.activityLevel || "SEDENTARY"}><option value="SEDENTARY">Ít vận động (chủ yếu ngồi văn phòng)</option><option value="LIGHT">Nhẹ (tập 1–3 buổi/tuần)</option><option value="MODERATE">Vừa (tập 3–5 buổi/tuần)</option><option value="ACTIVE">Nhiều (tập 6–7 buổi/tuần)</option><option value="VERY_ACTIVE">Rất nhiều (lao động nặng / tập 2 buổi/ngày)</option></select></Field>
           <Field name="goal" label="Mục tiêu" errors={errors}><select id="goal" name="goal" value={goal} onChange={e => {
