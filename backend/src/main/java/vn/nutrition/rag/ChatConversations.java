@@ -404,7 +404,7 @@ class ChatConversations {
                 if (outcome.mealRequest().startDate().isBefore(LocalDate.now(ZONE))) {
                     notice = "SCHEDULE";
                 } else {
-                    var started = plans.start(account, outcome.mealRequest());
+                    var started = plans.startFromChat(account, outcome.mealRequest());
                     notice = started.status().name();
                     if (started.job() != null) mealAction = new MealAction(notice, started.job().jobId());
                 }

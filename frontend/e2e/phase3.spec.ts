@@ -8,7 +8,7 @@ async function mockApi(page: Page, role: "USER" | "ADMIN", handle: (route: Route
     }
     if (path === "/auth/csrf") return route.fulfill({ json: { headerName: "X-CSRF-TOKEN", token: "csrf" } });
     if (path === "/me/profile") return route.fulfill({ status: 404, json: { code: "NOT_FOUND", message: "Chưa có hồ sơ." } });
-    if (route.request().method() === "POST") {
+    if (["POST", "PUT"].includes(route.request().method())) {
       expect(route.request().headers()).toMatchObject({ "x-csrf-token": "csrf", "x-session-context": "session" });
     }
     return handle(route, path);
@@ -131,6 +131,65 @@ test("US07 shows a cited answer alongside its seven-day plan and restores both",
   await expect(page.getByRole("button", { name: /Mở lịch · 7 ngày đã lưu/ })).toBeVisible();
   await expect(page.getByText("Phở bò", { exact: true })).toBeVisible();
 });
+
+for (const accept of [true, false]) {
+  test(`decides a one-day meal proposal in its chat reply (accept=${accept})`, async ({ page }) => {
+    const summary = { id: "meal-chat", title: "Gợi ý một ngày", createdAt: "2026-12-25T09:00:00Z" };
+    const messages = [{ id: "answer", role: "ASSISTANT", content: "Đã gửi yêu cầu tạo gợi ý thực đơn.",
+      createdAt: summary.createdAt, sources: [], mealAction: { kind: "CREATED", jobId: "job" } }];
+    const day = { date: "2026-12-25", totalKcal: 400, targetKcal: 1900,
+      meals: [{ slot: "BREAKFAST", items: [{ recipeId: "recipe", recipeName: "Phở bò", servings: 1, kcal: 400 }] }] };
+    let chatDecision = "PENDING";
+    let savedId = "saved";
+    await mockApi(page, "USER", async (route, path) => {
+      if (path === "/conversations") return route.fulfill({ json: [summary] });
+      if (path === "/conversations/meal-chat") return route.fulfill({ json: { ...summary, messages } });
+      if (path === "/meal-plan-jobs/job") return route.fulfill({ json: {
+        jobId: "job", status: "SUCCEEDED", mealPlanId: "proposal", dayCount: 1, startDate: day.date, chatDecision,
+      } });
+      if (path === "/meal-plans/proposal") {
+        return route.fulfill({ json: { ...day, id: "proposal", explanation: "Gợi ý từ Greenie" } });
+      }
+      if (path === "/meal-plans/calendar") {
+        return route.fulfill({ json: [{ date: day.date, saved: { id: savedId, day, explanation: "" }, candidate: null }] });
+      }
+      if (path === "/meal-plan-jobs/job/chat-decision") {
+        expect(route.request().method()).toBe("PUT");
+        expect(route.request().postDataJSON()).toEqual({ accept, expectedSavedId: savedId });
+        if (accept && savedId === "saved") {
+          savedId = "updated";
+          return route.fulfill({ status: 409, json: { code: "MEAL_PLAN_EDIT_CONFLICT", message: "Thực đơn đã thay đổi." } });
+        }
+        chatDecision = accept ? "ACCEPTED" : "REJECTED";
+        return route.fulfill({ json: chatDecision });
+      }
+      return route.fulfill({ status: 404 });
+    });
+
+    await page.setViewportSize({ width: accept ? 1440 : 360, height: 850 });
+    async function openChat() {
+      await page.goto("/app");
+      if (!accept) await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
+      await page.getByRole("button", { name: "Greenie", exact: true }).click();
+      await page.getByRole("button", { name: /Gợi ý một ngày/ }).click();
+    }
+    await openChat();
+    const reply = page.getByRole("log").locator("article").filter({ hasText: "Gợi ý từ Greenie" });
+    await expect(reply.getByText("Xem thực đơn đang lưu")).toBeVisible();
+    const choose = reply.getByRole("button", { name: accept ? "Chấp nhận" : "Từ chối", exact: true });
+    await choose.press("Enter");
+    if (accept) {
+      await expect(reply.getByRole("alert")).toContainText("Thực đơn đã thay đổi.");
+      await choose.click();
+    }
+    const result = accept ? "Đã chấp nhận và lưu vào lịch thực đơn." : "Đã từ chối đề xuất.";
+    await expect(reply.getByText(result, { exact: true })).toBeVisible();
+    await openChat();
+    await expect(reply.getByText(result, { exact: true })).toBeVisible();
+    await expect(choose).toHaveCount(0);
+    expect(await page.locator("body").evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(accept ? 1440 : 360);
+  });
+}
 
 test("confirms a meal overwrite in chat using the displayed review message", async ({ page }) => {
   const summary = { id: "meal-review", title: "Thực đơn hôm nay", createdAt: "2026-12-18T09:00:00Z" };

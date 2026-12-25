@@ -74,11 +74,12 @@ flowchart LR
 
 ---
 
-## 6. Các Migration mở rộng (`V28`–`V32`)
+## 6. Các Migration mở rộng (`V28`–`V33`)
 
 | Phiên bản | Tệp migration | Thay đổi chính |
 | :--- | :--- | :--- |
 | **V28–V29** | `V28__food_lookup_images.sql`, `V29__food_lookup_item_images.sql` | Bổ sung cột `image_url` và gắn ảnh thật cho toàn bộ 180 món tra cứu. |
-| **V30** | `V30__food_diary.sql` | Tạo bảng `food_diary_entries` lưu nhật ký ăn uống thực tế tách bạch với thực đơn dự kiến. |
+| **V30** | `V30__chat_meal_decisions.sql` | Thêm cột `chat_decision` (`PENDING`/`ACCEPTED`/`REJECTED`) vào `meal_plan_jobs` để xác nhận trước khi lưu thực đơn 1 ngày từ chat. |
 | **V31** | `V31__polish_recipe_names.sql` | Chuẩn hóa tên món `"Bánh chưng mẫu"` → `"Bánh chưng"` trong `recipes` và `meal_plan_items`. |
 | **V32** | `V32__profile_target_weight.sql` | Thêm cột `target_weight_kg` vào `nutrition_profiles` (tự gán bằng `weight_kg` cho hồ sơ `MAINTAIN`). |
+| **V33** | `V33__food_diary.sql` | Tạo bảng `food_diary_entries` lưu nhật ký ăn uống thực tế tách bạch với thực đơn dự kiến. |

@@ -83,11 +83,24 @@ class ChatMealChanges {
         if (day != null && day.suggestedId().equals(day.savedId())) {
             return reply("Gợi ý này đã được lưu vào lịch ngày " + label + ".");
         }
+        if (day != null && job.chatDecision() == MealPlans.ChatDecision.PENDING) {
+            if (day.savedId() != null) return review(date, day);
+            try {
+                plans.decideChatMeal(owner, job.jobId(), true, null);
+                return reply("Đã lưu gợi ý vào lịch ngày " + label + ".");
+            } catch (ApiException e) {
+                return decisionConflict(e);
+            }
+        }
         if (day == null || day.savedId() == null || !day.suggestedId().equals(day.candidateId())) {
             return reply("Gợi ý này không còn chờ áp dụng cho ngày " + label + ". Hãy xem lại mục Thực đơn.");
         }
-        return new Result("Ngày " + label + " đã có thực đơn. Bạn có muốn thay thực đơn đang lưu bằng gợi ý vừa tạo không?",
-            new Review(date, day.savedId(), day.candidateId()));
+        return review(date, day);
+    }
+
+    private static Result review(LocalDate date, Day day) {
+        return new Result("Ngày " + date.format(DATE) + " đã có thực đơn. Bạn có muốn thay thực đơn đang lưu bằng gợi ý vừa tạo không?",
+            new Review(date, day.savedId(), day.suggestedId()));
     }
 
     private Result confirm(UUID owner, UUID conversation, Command command, LocalDate today) {
@@ -105,14 +118,29 @@ class ChatMealChanges {
         if (review == null || review.date().isBefore(today)) {
             return reply("Xác nhận này đã hết hiệu lực. Hãy yêu cầu áp dụng lại gợi ý cho ngày bạn muốn.");
         }
-        if (command.kind() == Kind.KEEP) return reply("Mình sẽ giữ thực đơn hiện tại. Gợi ý vẫn nằm trong lịch để bạn xem lại.");
+        UUID chatJob = db.query("""
+            SELECT j.id FROM meal_plan_days d JOIN meal_plans p ON p.id=d.meal_plan_id
+            JOIN meal_plan_jobs j ON j.id=p.generation_job_id
+            WHERE d.id=? AND j.user_id=? AND j.chat_decision IS NOT NULL
+            """, (rs, row) -> rs.getObject("id", UUID.class), review.candidateId(), owner).stream().findFirst().orElse(null);
+        if (command.kind() == Kind.KEEP) return reply(chatJob == null
+            ? "Mình sẽ giữ thực đơn hiện tại. Gợi ý vẫn nằm trong lịch để bạn xem lại."
+            : "Mình sẽ giữ thực đơn hiện tại. Bạn vẫn có thể quyết định ở gợi ý trong hội thoại.");
         try {
-            plans.resolve(owner, review.date(), review.candidateId(), true, review.savedId());
+            if (chatJob == null) plans.resolve(owner, review.date(), review.candidateId(), true, review.savedId());
+            else plans.decideChatMeal(owner, chatJob, true, review.savedId());
         } catch (ApiException e) {
-            if (!"MEAL_PLAN_REVIEW_CHANGED".equals(e.code)) throw e;
-            return reply("Thực đơn hoặc gợi ý đã thay đổi. Hãy xem lại lịch hoặc yêu cầu ghi đè một lần nữa.");
+            return decisionConflict(e);
         }
         return reply("Đã ghi đè thực đơn ngày " + review.date().format(DATE) + " bằng gợi ý vừa tạo.");
+    }
+
+    private static Result decisionConflict(ApiException e) {
+        return switch (e.code) {
+            case "MEAL_PLAN_REVIEW_CHANGED", "MEAL_PLAN_EDIT_CONFLICT", "CHAT_MEAL_ALREADY_DECIDED" ->
+                reply("Thực đơn hoặc gợi ý đã thay đổi. Hãy xem lại lịch hoặc yêu cầu ghi đè một lần nữa.");
+            default -> throw e;
+        };
     }
 
     private static Result reply(String text) { return new Result(text, null); }

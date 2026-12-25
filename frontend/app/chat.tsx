@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { api } from "../lib/api";
+import { api, ApiError } from "../lib/api";
 import { createUuid } from "../lib/uuid";
 import { searchKey } from "../lib/vietnamese-search";
 import { BotAvatar, Icon, Notice } from "./components";
-import { isPending, PlanDays, planDays, type Job, type Plan } from "./meal-plan";
+import { isPending, MealCards, PlanDays, planDays, type ChatMealDecision, type Job, type Plan } from "./meal-plan";
+import type { CalendarDay, CalendarPlan } from "./manual-meal-editor";
 
 type Conversation = { id: string; title: string; createdAt: string };
 type Source = { id: string; title: string; version: string; pageStart: number; pageEnd: number; quotedText: string; available: boolean };
@@ -188,7 +189,9 @@ export function ChatScreen({ initialDraft = "", openProfile, openMeals }: {
                 question.current?.focus();
               }}>Dùng gợi ý thông thường</button>}
             {message.mealAction && <ChatMeal key={message.mealAction.jobId} action={message.mealAction}
-              busy={!!busy} retry={() => void retryMeal(message.id)} openMeals={openMeals} />}
+              busy={!!busy} threadVersion={thread.messages.length}
+              showDecision={message.id === thread.messages.findLast(item => item.mealAction?.jobId === message.mealAction?.jobId)?.id}
+              retry={() => void retryMeal(message.id)} openMeals={openMeals} />}
             {message.id === thread.messages.at(-1)?.id && message.mealReviewDate &&
               <div className="rag-actions">
                 <button type="button" className="primary" disabled={!!busy || historyLoading}
@@ -244,31 +247,42 @@ export function ChatScreen({ initialDraft = "", openProfile, openMeals }: {
     </div>;
 }
 
-function ChatMeal({ action, busy, retry, openMeals }: {
+function ChatMeal({ action, busy, retry, threadVersion, showDecision, openMeals }: {
   action: MealAction;
   busy: boolean;
   retry: () => void;
+  threadVersion: number;
+  showDecision: boolean;
   openMeals?: (date?: string, dayCount?: 1 | 7) => void;
 }) {
   const [job, setJob] = useState<Job>();
   const [plan, setPlan] = useState<Plan>();
+  const [saved, setSaved] = useState<CalendarPlan | null>();
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [decisionError, setDecisionError] = useState<unknown>(null);
   const [reload, setReload] = useState(0);
   const { jobId } = action;
+  const jobPath = `/meal-plan-jobs/${encodeURIComponent(jobId)}`;
 
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     async function load() {
       try {
-        const current = await api<Job>(`/meal-plan-jobs/${encodeURIComponent(jobId)}`);
+        const current = await api<Job>(jobPath);
         if (!active) return;
         setJob(current);
         if (isPending(current)) {
           timer = setTimeout(load, 1000);
         } else if (current.mealPlanId) {
-          const saved = await api<Plan>(`/meal-plans/${encodeURIComponent(current.mealPlanId)}`);
-          if (active) setPlan(saved);
+          const proposal = await api<Plan>(`/meal-plans/${encodeURIComponent(current.mealPlanId)}`);
+          if (!active) return;
+          setPlan(proposal);
+          if (showDecision && current.chatDecision === "PENDING") {
+            const [entry] = await api<CalendarDay[]>(`/meal-plans/calendar?startDate=${current.startDate}&dayCount=1`);
+            if (active) setSaved(entry?.saved ?? null);
+          }
         }
       } catch (cause) {
         if (active) setError(cause);
@@ -276,7 +290,27 @@ function ChatMeal({ action, busy, retry, openMeals }: {
     }
     void load();
     return () => { active = false; clearTimeout(timer); };
-  }, [jobId, reload]);
+  }, [jobPath, reload, showDecision, threadVersion]);
+
+  async function decide(accept: boolean) {
+    if (busy || saving || saved === undefined) return;
+    setSaving(true);
+    setDecisionError(null);
+    try {
+      const chatDecision = await api<ChatMealDecision>(`${jobPath}/chat-decision`, "PUT", {
+        accept, expectedSavedId: saved?.id ?? null,
+      });
+      setJob(current => current && { ...current, chatDecision });
+    } catch (cause) {
+      setDecisionError(cause);
+      if (cause instanceof ApiError && cause.status === 409) {
+        setSaved(undefined);
+        setReload(value => value + 1);
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return <div className="chat-meal">
     {!error && (!job || isPending(job)) && <p role="status">{job?.status === "RUNNING" ? "Đang tạo gợi ý…" : "Đang chờ tạo gợi ý…"}</p>}
@@ -287,28 +321,45 @@ function ChatMeal({ action, busy, retry, openMeals }: {
     </>}
     <Notice error={error} />
     {!!error && <button className="secondary" onClick={() => { setError(null); setReload(value => value + 1); }}>Tải lại thực đơn</button>}
-    {plan && (
-      <>
-        <p>{plan.explanation}</p>
-        <PlanDays plan={plan} />
-        <div className="chat-meal-footer">
+    {plan && <><p>{plan.explanation}</p><PlanDays plan={plan} /></>}
+    {showDecision && plan && job?.chatDecision && <>
+      {job.chatDecision === "PENDING" ? <>
+        {!error && saved === undefined && <p role="status">Đang kiểm tra lịch thực đơn…</p>}
+        {saved && <details>
+          <summary>Xem thực đơn đang lưu</summary>
+          <MealCards meals={saved.day.meals} compact />
+        </details>}
+        {saved !== undefined && <p>{saved ? "Chấp nhận sẽ thay thế thực đơn đang lưu cho ngày này." : "Chấp nhận để lưu gợi ý vào lịch thực đơn."}</p>}
+        <div className="rag-actions">
+          <button type="button" className="primary" disabled={busy || saving || !!error || saved === undefined}
+            onClick={() => void decide(true)}>Chấp nhận</button>
+          <button type="button" className="secondary" disabled={busy || saving || !!error || saved === undefined}
+            onClick={() => void decide(false)}>Từ chối</button>
+        </div>
+        {saving && <p role="status">Đang lưu lựa chọn…</p>}
+      </> : <p role="status">{job.chatDecision === "ACCEPTED" ? "Đã chấp nhận và lưu vào lịch thực đơn." : "Đã từ chối đề xuất."}</p>}
+      <Notice error={decisionError} />
+    </>}
+    {plan && (!job?.chatDecision || job.chatDecision === "ACCEPTED") && (
+      <div className="chat-meal-footer">
+        {!job?.chatDecision && (
           <small className="muted">
             Ngày trống đã tự động lưu vào lịch; ngày đã có thực đơn cũ được giữ nguyên để bạn so sánh.
           </small>
-          {openMeals && (
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => {
-                const days = planDays(plan);
-                openMeals(days[0]?.date ?? plan.date, days.length === 7 ? 7 : 1);
-              }}
-            >
-              Mở lịch Thực đơn →
-            </button>
-          )}
-        </div>
-      </>
+        )}
+        {openMeals && (
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              const days = planDays(plan);
+              openMeals(days[0]?.date ?? plan.date, days.length === 7 ? 7 : 1);
+            }}
+          >
+            Mở lịch Thực đơn →
+          </button>
+        )}
+      </div>
     )}
   </div>;
 }

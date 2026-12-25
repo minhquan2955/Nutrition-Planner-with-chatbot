@@ -39,7 +39,9 @@ public class MealPlans {
         """;
 
     record Context(UUID id, LocalDate date, int dayCount, BigDecimal targetKcal, String goal, String modelName) {}
-    public record Job(UUID jobId, String status, UUID mealPlanId, String errorCode, LocalDate startDate, int dayCount) {}
+    public enum ChatDecision { PENDING, ACCEPTED, REJECTED }
+    public record Job(UUID jobId, String status, UUID mealPlanId, String errorCode, LocalDate startDate, int dayCount,
+                      ChatDecision chatDecision) {}
     record PlanHeader(UUID id, String explanation) {}
     record Item(UUID recipeId, String recipeName, BigDecimal servings, BigDecimal kcal) {}
     record Meal(String slot, List<Item> items) {}
@@ -70,7 +72,7 @@ public class MealPlans {
 
     @Transactional
     public Job create(Account account, StartRequest request) {
-        var result = start(account, request == null ? new StartRequest(LocalDate.now(ZONE), 1, null) : request);
+        var result = start(account, request == null ? new StartRequest(LocalDate.now(ZONE), 1, null) : request, null);
         return switch (result.status()) {
             case CREATED, ALREADY_ACTIVE -> result.job();
             case PROFILE_REQUIRED -> throw new ApiException(409, "PROFILE_REQUIRED", "Hãy lưu hồ sơ dinh dưỡng trước khi tạo gợi ý.");
@@ -80,7 +82,11 @@ public class MealPlans {
     }
 
     @Transactional
-    public StartResult start(Account account, StartRequest request) {
+    public StartResult startFromChat(Account account, StartRequest request) {
+        return start(account, request, request.dayCount() == 1 ? ChatDecision.PENDING : null);
+    }
+
+    private StartResult start(Account account, StartRequest request, ChatDecision decision) {
         validateRange(request.startDate(), request.dayCount());
         if (request.startDate().isBefore(LocalDate.now(ZONE))) {
             throw ApiException.field("startDate", "Chọn ngày bắt đầu hợp lệ cho thực đơn một hoặc bảy ngày.");
@@ -103,11 +109,12 @@ public class MealPlans {
         UUID id = UUID.randomUUID();
         db.update("""
             INSERT INTO meal_plan_jobs (id, user_id, profile_id, calculation_id, start_date, day_count, status,
-                                        deadline_at, model_name, prompt_version)
-            VALUES (?, ?, ?, ?, ?, ?, 'QUEUED', clock_timestamp() + interval '180 seconds', ?, ?)
+                                        deadline_at, model_name, prompt_version, chat_decision)
+            VALUES (?, ?, ?, ?, ?, ?, 'QUEUED', clock_timestamp() + interval '180 seconds', ?, ?, ?)
             """, id, userId, profile.profileId(), profile.calculationId(), request.startDate(), request.dayCount(), model,
-            request.dayCount() == 7 ? OpenAiMealPlanner.WEEK_PROMPT_VERSION : OpenAiMealPlanner.PROMPT_VERSION);
-        return new StartResult(StartStatus.CREATED, new Job(id, "QUEUED", null, null, request.startDate(), request.dayCount()));
+            request.dayCount() == 7 ? OpenAiMealPlanner.WEEK_PROMPT_VERSION : OpenAiMealPlanner.PROMPT_VERSION,
+            decision == null ? null : decision.name());
+        return new StartResult(StartStatus.CREATED, new Job(id, "QUEUED", null, null, request.startDate(), request.dayCount(), decision));
     }
 
     private ProfileReference currentProfile(UUID userId) {
@@ -128,13 +135,37 @@ public class MealPlans {
         String filter = pendingOnly ? " AND j.status IN ('QUEUED', 'RUNNING')" : jobId == null ? "" : " AND j.id=?";
         Object[] args = jobId == null ? new Object[]{userId} : new Object[]{userId, jobId};
         return db.query("""
-            SELECT j.id, j.status, j.error_code, p.id AS plan_id, j.start_date, j.day_count FROM meal_plan_jobs j
+            SELECT j.id, j.status, j.error_code, p.id AS plan_id, j.start_date, j.day_count, j.chat_decision FROM meal_plan_jobs j
             LEFT JOIN meal_plans p ON p.generation_job_id=j.id AND j.status='SUCCEEDED'
             WHERE j.user_id=?
             """ + filter + " ORDER BY j.requested_at DESC, j.id DESC LIMIT 1",
             (rs, row) -> new Job(rs.getObject("id", UUID.class), rs.getString("status"),
                 rs.getObject("plan_id", UUID.class), rs.getString("error_code"),
-                rs.getObject("start_date", LocalDate.class), rs.getInt("day_count")), args).stream().findFirst().orElse(null);
+                rs.getObject("start_date", LocalDate.class), rs.getInt("day_count"),
+                rs.getString("chat_decision") == null ? null : ChatDecision.valueOf(rs.getString("chat_decision"))),
+            args).stream().findFirst().orElse(null);
+    }
+
+    @Transactional(noRollbackFor = ApiException.class)
+    public ChatDecision decideChatMeal(UUID userId, UUID jobId, boolean accept, UUID expectedSavedId) {
+        record Proposal(LocalDate date, UUID dayId, ChatDecision decision) {}
+        var proposal = db.query("""
+            SELECT d.date, d.id, j.chat_decision
+            FROM meal_plan_jobs j JOIN meal_plans p ON p.generation_job_id=j.id
+            JOIN meal_plan_days d ON d.meal_plan_id=p.id
+            WHERE j.user_id=? AND j.id=? AND j.status='SUCCEEDED' AND j.chat_decision IS NOT NULL
+            FOR UPDATE OF j
+            """, (rs, row) -> new Proposal(rs.getObject("date", LocalDate.class), rs.getObject("id", UUID.class),
+            ChatDecision.valueOf(rs.getString("chat_decision"))), userId, jobId).stream().findFirst()
+            .orElseThrow(() -> new ApiException(404, "CHAT_MEAL_NOT_FOUND", "Không tìm thấy đề xuất thực đơn."));
+        ChatDecision decision = accept ? ChatDecision.ACCEPTED : ChatDecision.REJECTED;
+        if (proposal.decision() == decision) return decision;
+        if (proposal.decision() != ChatDecision.PENDING) {
+            throw new ApiException(409, "CHAT_MEAL_ALREADY_DECIDED", "Đề xuất này đã được xử lý.");
+        }
+        if (accept) saveCalendarDay(userId, proposal.date(), proposal.dayId(), expectedSavedId);
+        db.update("UPDATE meal_plan_jobs SET chat_decision=? WHERE id=?", decision.name(), jobId);
+        return decision;
     }
 
     private static void validateRange(LocalDate startDate, int dayCount) {
@@ -202,6 +233,11 @@ public class MealPlans {
         db.update("INSERT INTO meal_plans (id, manual_user_id, explanation) VALUES (?, ?, ?)",
             planId, userId, plan.explanation());
         UUID dayId = saveDay(planId, date, profile == null ? null : profile.targetKcal(), plan, byId);
+        saveCalendarDay(userId, date, dayId, expectedSavedId);
+        return calendar(userId, date, 1).getFirst();
+    }
+
+    private void saveCalendarDay(UUID userId, LocalDate date, UUID dayId, UUID expectedSavedId) {
         int changed = expectedSavedId == null ? db.update("""
             INSERT INTO meal_plan_calendar (user_id, date, saved_day_id) VALUES (?, ?, ?)
             ON CONFLICT (user_id, date) DO NOTHING
@@ -211,7 +247,6 @@ public class MealPlans {
         if (changed == 0) {
             throw new ApiException(409, "MEAL_PLAN_EDIT_CONFLICT", "Thực đơn đã thay đổi ở phiên khác. Hãy tải lại ngày này trước khi lưu.");
         }
-        return calendar(userId, date, 1).getFirst();
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -341,7 +376,7 @@ public class MealPlans {
                 INSERT INTO meal_plan_calendar (user_id, date, saved_day_id)
                 SELECT j.user_id, d.date, d.id FROM meal_plan_days d
                 JOIN meal_plans p ON p.id=d.meal_plan_id JOIN meal_plan_jobs j ON j.id=p.generation_job_id
-                WHERE p.id=? ORDER BY d.date
+                WHERE p.id=? AND j.chat_decision IS NULL ORDER BY d.date
                 ON CONFLICT (user_id, date) DO UPDATE SET candidate_day_id=EXCLUDED.saved_day_id
                 """, planId);
             if (db.update("""

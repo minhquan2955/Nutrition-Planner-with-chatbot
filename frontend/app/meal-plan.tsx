@@ -2,6 +2,8 @@
 
 import { FoodPlaceholder, Icon } from "./components";
 
+export type ChatMealDecision = "PENDING" | "ACCEPTED" | "REJECTED";
+
 export type Job = {
   jobId: string;
   status: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "TIMED_OUT";
@@ -9,6 +11,7 @@ export type Job = {
   errorCode: string | null;
   startDate: string;
   dayCount: 1 | 7;
+  chatDecision?: ChatMealDecision | null;
 };
 
 export const mealLabels = { BREAKFAST: "Bữa sáng", LUNCH: "Bữa trưa", DINNER: "Bữa tối" };
