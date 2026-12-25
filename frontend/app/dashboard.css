@@ -127,6 +127,18 @@
 .quick-chat button { display:grid; place-items:center; flex:none; width:78px; height:78px; border-radius:50%; padding:7px; background:var(--surface-raised); box-shadow:var(--lift) }
 .overview input,.overview fieldset { min-width:0 }
 .tracker select { width:auto; max-width:100%; padding:8px; font-weight:600; min-height:44px }
+.track-tabs {
+  display:inline-flex; flex-wrap:wrap; gap:4px; padding:4px;
+  border-radius:14px; background:var(--surface-soft); border:1px solid var(--line);
+}
+.track-tabs button {
+  display:inline-flex; align-items:center; gap:6px; min-height:38px; padding:6px 14px;
+  border-radius:10px; font-size:.9em; font-weight:650; color:var(--muted);
+}
+.track-tabs button .stitch-icon { font-size:19px }
+.track-tabs button[aria-pressed=true] {
+  background:var(--accent); color:var(--brand-ink); box-shadow:0 2px 6px rgba(34, 52, 27, .14);
+}
 .tracker fieldset { display:grid; grid-template-columns:minmax(150px,1fr) minmax(90px,1fr) auto; gap:8px }
 .track-date-nav { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px }
 .track-date-nav button {
@@ -137,6 +149,8 @@
 .track-date-nav button .stitch-icon { font-size:18px }
 .track-date-nav button[aria-pressed=true] { border-color:var(--accent); background:var(--surface-raised); color:var(--accent) }
 .track-date-nav button:disabled { opacity:.48; cursor:not-allowed }
+.track-quick-add { display:inline-flex; align-items:center; gap:6px; margin-left:auto }
+.track-quick-add button { border-color:var(--accent); color:var(--accent); background:var(--surface-soft) }
 .tracker small { display:block; margin-top:6px }
 .track-empty { margin:16px 0; padding:16px; border-radius:12px; background:var(--input-surface); text-align:center; color:var(--muted) }
 .reminder { padding:8px 0; color:var(--accent); font-weight:600; font-size:.9em }
