@@ -50,27 +50,16 @@ public class PublicToolsService {
 
     private final JdbcTemplate db;
     private final ObjectMapper json;
+    private final FoodLookupController foodLookup;
 
-    public PublicToolsService(JdbcTemplate db, ObjectMapper json) {
+    public PublicToolsService(JdbcTemplate db, ObjectMapper json, FoodLookupController foodLookup) {
         this.db = db;
         this.json = json;
+        this.foodLookup = foodLookup;
     }
 
     public List<FoodLookupController.Food> foods() {
-        return db.query("""
-            SELECT id, name, preparation_state, kcal, protein_g, fat_g, carbohydrate_g, image_url
-            FROM food_lookup
-            ORDER BY name, id
-            """, (row, index) -> new FoodLookupController.Food(
-            row.getString("id"),
-            row.getString("name"),
-            row.getString("preparation_state"),
-            row.getBigDecimal("kcal"),
-            row.getBigDecimal("protein_g"),
-            row.getBigDecimal("fat_g"),
-            row.getBigDecimal("carbohydrate_g"),
-            row.getString("image_url")
-        ));
+        return foodLookup.foods();
     }
 
     public CalculatorResult calculate(CalculatorInput input) {

@@ -22,3 +22,10 @@
 2. Backend tách rõ Controller & Service, kiểm tra quyền sở hữu theo `account.id()`, có integration test chạy pass trên PostgreSQL 17 thật.
 3. Frontend đạt `npm run typecheck`, `npm run lint`, `npm run build` (0 lỗi), chỉ dùng các icon có sẵn trong font `material-symbols.woff2`.
 4. Kiểm thử thực tế trên `http://localhost:3000` qua Docker Compose trước khi chuyển sang tính năng kế tiếp.
+
+---
+
+## Tổng kết nghiệm thu nhánh `v2`
+- **Backend (`.\mvnw.cmd verify`):** 106/106 PASS trên PostgreSQL 17 thật (`FoodDiaryApiTest`, `GroceryApiTest`, `ReportApiTest`, `PublicToolsApiTest`, `AdminOpsApiTest` cùng toàn bộ test Phase 1–3).
+- **Frontend (`typecheck`, `lint`, `build`):** 0 lỗi, 0 cảnh báo.
+- **Playwright E2E (`auth`, `landing`, `v2-expansion`) & 12 bước kiểm thử trực tiếp trên Chromium:** 100% PASS, 0 `pageerror`, 0 lỗi HTTP `5xx`, ảnh thật tải đủ (`naturalWidth > 0`), không tràn ngang ở 360 / 768 / 1440 px.

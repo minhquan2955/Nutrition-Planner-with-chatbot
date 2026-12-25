@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, type GroceryItem, type GroceryList } from "../lib/api";
 import { Icon, Notice } from "./components";
 import { calendarRange, shiftDate, vietnamDate } from "./meal-calendar";
+import { searchKey } from "../lib/vietnamese-search";
 
 const num = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 const fullDate = (date: string) => date.split("-").reverse().join("/");
@@ -13,10 +14,6 @@ function formatWeight(grams: number) {
     return `${num.format(grams / 1000)} kg (${num.format(grams)} g)`;
   }
   return `${num.format(grams)} g`;
-}
-
-function normalizeText(value: string) {
-  return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
 }
 
 function storageKey(accountId: string, startDate: string, dayCount: number) {
@@ -86,12 +83,12 @@ export function GroceryListScreen({
   const progressPct = items.length > 0 ? Math.round((boughtCount / items.length) * 100) : 0;
 
   const visibleItems = useMemo(() => {
-    const q = normalizeText(filter.trim());
+    const q = searchKey(filter);
     return items.filter(item => {
       if (hideChecked && checked[item.ingredientId]) return false;
       if (!q) return true;
-      return normalizeText(item.name).includes(q)
-        || item.recipeNames.some(r => normalizeText(r).includes(q));
+      return searchKey(item.name).includes(q)
+        || item.recipeNames.some(r => searchKey(r).includes(q));
     });
   }, [items, filter, hideChecked, checked]);
 

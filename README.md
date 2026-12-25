@@ -4,12 +4,16 @@ NutriPlan là ứng dụng web tiếng Việt do nhóm 9 xây dựng cho đồ �
 
 ## Chức năng
 
-- **Tổng quan và nhật ký.** Trong `/app`, chọn cân nặng, lượng nước uống, năng lượng nạp vào, thời gian ngủ hoặc số bước. Nhập một giá trị mỗi ngày, sửa bằng cách chọn ngày hoặc điểm trên biểu đồ. Trang nhắc khi chưa ghi chỉ số đang chọn hôm nay theo giờ Việt Nam. Biểu đồ dùng dữ liệu tự nhập trong 7, 14 hoặc 28 ngày. Ghi cân nặng hôm nay cũng cập nhật hồ sơ và tính lại chỉ số khi cân nặng thay đổi. Ghi bù ngày trước chỉ thay đổi nhật ký.
+- **Tổng quan và nhật ký chỉ số.** Trong `/app`, tách bạch rõ **Thực nạp trong ngày** (từ Nhật ký ăn uống + biểu đồ tuần T2–CN cố định) với **Thực đơn dự kiến**. Khung **Theo dõi chỉ số** hỗ trợ cân nặng, lượng nước uống, năng lượng nạp vào, thời gian ngủ và số bước trong 7, 14 hoặc 28 ngày kèm 3 nút chọn nhanh ngày (`Ngày trước`, `Hôm nay`, `Ngày sau`). Ghi cân nặng hôm nay cũng cập nhật hồ sơ và tính lại chỉ số khi cân nặng thay đổi; ghi bù ngày trước chỉ thay đổi nhật ký.
+- **Nhật ký ăn uống thực tế (Food Diary).** Ghi món đã tiêu thụ theo 4 bữa (Sáng, Trưa, Tối, Phụ) từ danh mục 180 thực phẩm có ảnh thật, tính chính xác kcal và Protein/Carb/Fat theo gam thực tế, sửa/xóa bản ghi hoặc **Ghi nhanh từ thực đơn đã lưu** (độc lập với thực đơn gốc).
+- **Danh sách đi chợ tự động.** Tự động gom và cộng dồn khối lượng nguyên liệu (`g` / `kg`) từ thực đơn đã lưu theo 1 ngày hoặc 7 ngày (T2–CN), có đánh dấu đã mua, thanh tiến độ, bộ lọc và nút **Sao chép danh sách**.
+- **Báo cáo dinh dưỡng.** Tổng hợp dữ liệu ăn uống thực tế theo **1 ngày / 7 ngày / 30 ngày**: trung bình kcal thực nạp vs mục tiêu, mức độ tuân thủ mục tiêu (±10%), tỷ lệ % năng lượng Protein–Carb–Fat, xu hướng cân nặng và lượng nước uống.
 - **Checklist hôm nay.** Chọn danh sách trong **Quản lý checklist** và đánh dấu từng việc. Mỗi checklist có chuỗi riêng và hiển thị lời chúc mừng khi hoàn thành hôm nay. Sửa danh sách sẽ bắt đầu lại chuỗi của checklist đó. Chuông và mục **Tài khoản → Nhắc checklist** cho phép đổi giờ nhắc hoặc tắt nhắc. Giờ mặc định là 20:00 theo giờ Việt Nam. Thông báo cần quyền của trình duyệt và một tab NutriPlan đang đăng nhập.
 - **Hồ sơ và chỉ số dinh dưỡng.** Lưu hồ sơ và tính BMI, nhu cầu năng lượng ước tính cùng mục tiêu kcal cho người từ 18 tuổi. Backend lưu phiên bản hồ sơ và quy tắc tính để truy vết kết quả.
-- **Tra cứu thực phẩm.** Tìm tên thực phẩm bằng tiếng Việt có dấu hoặc không dấu. Kết quả hiển thị năng lượng, đạm, béo và carbohydrate trên 100 g phần ăn được, kèm trạng thái chế biến nếu có.
-- **Gợi ý thực đơn.** Tạo thực đơn 1 hoặc 7 ngày theo hồ sơ. Mỗi ngày có ba bữa, khẩu phần và tổng kcal ước tính để so sánh với mục tiêu. Gợi ý mang tính tham khảo và chưa kiểm tra dị ứng, thực phẩm loại trừ hay ngân sách.
-- **Chatbot dinh dưỡng.** Hỏi bằng tiếng Việt và mở trang PDF được trích dẫn. Chatbot báo thiếu căn cứ khi tài liệu hiện có chưa đủ để trả lời. Người dùng cũng có thể yêu cầu tạo thực đơn trong hội thoại.
+- **Tra cứu thực phẩm & Công cụ công khai.** Tìm trong **180 thực phẩm kèm ảnh thật** bằng tiếng Việt có dấu hoặc không dấu theo 100 g phần ăn được. Khách chưa đăng nhập có thể dùng trực tiếp trang tra cứu `/foods` và máy tính BMI/BMR/TDEE `/calculator`.
+- **Gợi ý thực đơn.** Tạo thực đơn 1 hoặc 7 ngày theo hồ sơ hoặc tự lập/chỉnh sửa thủ công. Mỗi ngày có ba bữa, khẩu phần và tổng kcal ước tính để so sánh với mục tiêu. Gợi ý mang tính tham khảo và chưa kiểm tra dị ứng, thực phẩm loại trừ hay ngân sách.
+- **Chatbot dinh dưỡng (Greenie).** Hỏi bằng tiếng Việt và mở trang PDF được trích dẫn. Chatbot báo thiếu căn cứ khi tài liệu hiện có chưa đủ để trả lời. Người dùng cũng có thể yêu cầu tạo thực đơn trong hội thoại.
+- **Quản trị hệ thống (ROLE_ADMIN).** Thống kê tổng quan vận hành, quản lý tài khoản (`ACTIVE`/`LOCKED` kèm thu hồi phiên tức thì), thêm/sửa/xóa thực phẩm trong `food_lookup` và quản lý kho tài liệu PDF RAG. Quản trị viên không truy cập hồ sơ sức khỏe hay hội thoại cá nhân của người dùng.
 
 ## Kiến trúc
 
@@ -51,9 +55,9 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Mở **http://localhost:3000** để xem trang giới thiệu. Chọn **Bắt đầu với NutriPlan** để đến màn hình đăng nhập và đăng ký tại `/app`. Nếu cổng đã được dùng, đổi `APP_PORT` hoặc `DB_PORT` trong `.env` theo dịch vụ cần đổi. Dùng `docker compose stop` để dừng và giữ dữ liệu.
+Mở **http://localhost:3000** để xem trang giới thiệu, hoặc truy cập trực tiếp công cụ công khai `/foods` (tra cứu 180 thực phẩm) và `/calculator` (tính BMI & TDEE) mà chưa cần đăng nhập. Chọn **Bắt đầu với NutriPlan** để đến màn hình đăng nhập và đăng ký tại `/app`. Nếu cổng đã được dùng, đổi `APP_PORT` hoặc `DB_PORT` trong `.env` theo dịch vụ cần đổi. Dùng `docker compose stop` để dừng và giữ dữ liệu.
 
-Muốn dùng thực đơn và chatbot, điền `OPENAI_API_KEY` và `OPENAI_MODEL` trong `.env`. Model chat cần hỗ trợ đầu ra có cấu trúc bằng JSON Schema. `OPENAI_EMBEDDING_MODEL` mặc định là `text-embedding-3-small`. Chatbot cần kho PDF đã được quản trị viên nạp, kiểm tra và kích hoạt. Hồ sơ, chỉ số và tra cứu vẫn dùng được khi chưa cấu hình OpenAI.
+Muốn dùng thực đơn AI và chatbot, điền `OPENAI_API_KEY` và `OPENAI_MODEL` trong `.env` (hỗ trợ cả OpenAI mặc định khi để trống `OPENAI_BASE_URL` lẫn Gemini tương thích OpenAI khi đặt `OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`). Model chat cần hỗ trợ đầu ra có cấu trúc bằng JSON Schema. `OPENAI_EMBEDDING_MODEL` mặc định là `text-embedding-3-small` (hoặc `gemini-embedding-001` khi dùng Gemini). Chatbot cần kho PDF đã được quản trị viên nạp, kiểm tra và kích hoạt. Hồ sơ, chỉ số, tra cứu, nhật ký ăn, đi chợ, báo cáo và chỉnh thực đơn thủ công vẫn hoạt động đầy đủ khi chưa cấu hình AI.
 
 Chế độ tài khoản mẫu dùng `DEMO_ENABLED` cùng các biến mật khẩu trong [.env.example](.env.example). Khi triển khai qua HTTPS, đặt `COOKIE_SECURE=true` và cấu hình `JWT_SECRET` bằng một khóa ngẫu nhiên ổn định, có ít nhất 32 byte trước khi mã hóa Base64.
 
@@ -96,7 +100,7 @@ npm run dev
 Mở ứng dụng tại **http://localhost:3000**. Dừng gateway Docker trước nếu gateway đang giữ cổng này. Trên Linux và macOS, dùng `./mvnw` thay cho `.\mvnw.cmd`.
 
 - **Backend.** Chạy `.\mvnw.cmd verify` trong `backend/`. Bộ test dùng PostgreSQL thật trong các schema riêng và phản hồi AI giả lập. Cổng mặc định là `5433`, có thể đổi qua `TEST_DB_PORT`.
-- **Frontend.** Chạy `npm run typecheck`, `npm run lint` và `npm run build` trong `frontend/`. Dùng `npx playwright install chromium` rồi chạy `npm run test:e2e` khi ứng dụng demo đang hoạt động. Playwright tạo dữ liệu kiểm thử trên môi trường đang chạy. Có thể đặt `E2E_BASE_URL` để chọn địa chỉ demo.
+- **Frontend.** Chạy `npm run typecheck`, `npm run lint` và `npm run build` trong `frontend/`. Dùng `npx playwright install chromium` rồi chạy `npm run test:e2e` (gồm cả `e2e/v2-expansion.spec.ts` cho 5 tính năng mở rộng) khi ứng dụng demo đang hoạt động. Playwright tạo dữ liệu kiểm thử trên môi trường đang chạy. Có thể đặt `E2E_BASE_URL` để chọn địa chỉ demo.
 - **Dữ liệu mẫu.** Chạy `python scripts/verify-fixtures.py` từ thư mục gốc với thư viện `pypdf`.
 
 ## Sao lưu và khôi phục

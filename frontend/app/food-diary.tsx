@@ -11,6 +11,7 @@ import {
 } from "../lib/api";
 import { Icon, Notice } from "./components";
 import { shiftDate, vietnamDate } from "./meal-calendar";
+import { searchKey } from "../lib/vietnamese-search";
 
 const num = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 const fullDate = (date: string) => date.split("-").reverse().join("/");
@@ -22,10 +23,6 @@ const slotMeta: Record<DiaryMealSlot, { label: string; icon: string }> = {
   SNACK: { label: "Bữa phụ", icon: "eco" },
 };
 const slotOrder: DiaryMealSlot[] = ["BREAKFAST", "LUNCH", "DINNER", "SNACK"];
-
-function normalizeText(value: string) {
-  return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
-}
 
 function FoodThumb({ url, alt }: { url?: string | null; alt: string }) {
   const [failed, setFailed] = useState(false);
@@ -79,9 +76,9 @@ export function FoodDiaryScreen({ profile }: { profile: ProfileView | null }) {
   const loading = diary?.date !== date && !error;
 
   const filteredFoods = useMemo(() => {
-    const q = normalizeText(query.trim());
+    const q = searchKey(query);
     if (!q) return foods.slice(0, 12);
-    return foods.filter(f => normalizeText(f.name).includes(q)).slice(0, 12);
+    return foods.filter(f => searchKey(f.name).includes(q)).slice(0, 12);
   }, [foods, query]);
 
   const selectedFood = useMemo(

@@ -20,6 +20,11 @@ Bắt đầu ở [trang đăng nhập và không gian người dùng](frontend/a
 | Hồ sơ và chỉ số | components.tsx, dashboard.tsx | profile · ProfileInput, ProfileService và calculation · NutritionCalculator | NutritionCalculatorTest, Phase1ApiTest |
 | Nhật ký và checklist | metric-tracker.tsx, checklist.tsx, checklist-reminder.tsx | profile · DashboardController, ChecklistController | Phase1ApiTest |
 | Tra cứu thực phẩm | catalog.tsx | foodlookup · FoodLookupController | MealPlanApiTest |
+| Nhật ký ăn uống thực tế | food-diary.tsx, dashboard.tsx | fooddiary · FoodDiaryController, FoodDiaryService | FoodDiaryApiTest |
+| Danh sách đi chợ tự động | grocery-list.tsx | grocery · GroceryController, GroceryService | GroceryApiTest |
+| Báo cáo dinh dưỡng | reports.tsx | report · ReportController, ReportService | ReportApiTest |
+| Công cụ công khai | foods/page.tsx, calculator/page.tsx, public-shell.tsx | pub · PublicToolsController, PublicToolsService | PublicToolsApiTest |
+| Quản trị vận hành | admin-ops.tsx | admin · AdminOpsController, AdminOpsService | AdminOpsApiTest |
 | Tạo và sửa thực đơn | meal-plan.tsx, meal-calendar.tsx, manual-meal-editor.tsx | mealplan · MealPlanController, MealPlans, MealPlanWorker, MealSuggestion, MealCatalog | MealSuggestionTest, OpenAiMealPlannerTest, MealPlanApiTest |
 | Hội thoại và tạo thực đơn từ chat | chat.tsx | rag · ChatConversations, ChatIntentResolver, RagRetriever, RagAi | ChatIntentResolverTest, ChatApiTest, RagAiTest |
 | Quản trị nguồn PDF | rag-documents.tsx | rag · RagDocuments, RagDocumentWorker, RagPdf | RagPdfTest, RagDocumentApiTest |
@@ -28,7 +33,7 @@ Bắt đầu ở [trang đăng nhập và không gian người dùng](frontend/a
 
 1. Theo lời gọi qua [api.ts](frontend/lib/api.ts) đến controller dưới `/api/v1`. Cập nhật cả kiểu TypeScript, xử lý trạng thái rỗng (`204` thành `undefined`) và lỗi từ `common/ApiErrors` gồm `code`, `message`, `fieldErrors`, `traceId`.
 2. Lấy chủ sở hữu từ `Account` đã xác thực. Backend kiểm tra JWT trong cookie HttpOnly, phiên phía server, vai trò và quyền trên từng bản ghi, kể cả tải PDF. Admin quản lý nguồn RAG, không được tự do xem hồ sơ hoặc hội thoại. Thử truy cập chéo bằng hai tài khoản.
-3. Dùng hàm `api()` cho yêu cầu ghi để lấy CSRF và gửi `X-Session-Context` khi có. Header này giúp phát hiện form cũ sau khi đổi tài khoản ở tab khác. Giữ xử lý `SESSION_CHANGED`. Chỉ gửi tín hiệu đổi phiên qua localStorage.
+3. Dùng hàm `api()` cho yêu cầu ghi để lấy CSRF và gửi `X-Session-Context` khi có. Header này giúp phát hiện form cũ sau khi đổi tài khoản ở tab khác. Giữ xử lý `SESSION_CHANGED`. Chỉ gửi tín hiệu đổi phiên qua localStorage. Riêng `/api/v1/public/**` là thao tác tra cứu/tính toán không ghi dữ liệu nên được miễn kiểm tra `X-Session-Context`.
 4. Nếu đổi schema hoặc dữ liệu khởi tạo, thêm tệp Flyway `V<version>__mo_ta.sql` trong [migration](backend/src/main/resources/db/migration). Giữ nguyên migration đã áp dụng. Kiểm tra cả dữ liệu cũ và bản cài mới. Giữ phiên bản được tham chiếu để truy vết lịch sử.
 
 ## Quy tắc nghiệp vụ dễ bị ảnh hưởng
@@ -39,6 +44,9 @@ Bắt đầu ở [trang đăng nhập và không gian người dùng](frontend/a
 - Tính tuổi theo ngày sinh. Người dưới 18 tuổi vẫn lưu được hồ sơ hợp lệ với `metrics = null`. Kiểm tra cả hai phía mốc sinh nhật 18 tuổi. Các hệ số vận động, mục tiêu và phân bổ dinh dưỡng là tham số ước tính của dự án.
 - Dùng ngày theo `Asia/Ho_Chi_Minh` cho nhật ký, checklist và lịch ăn. Đổi cân nặng hôm nay cập nhật hồ sơ hiện có và tính lại chỉ số. Ghi bù chỉ đổi nhật ký. Thực đơn đã lưu giữ mục tiêu lúc tạo.
 - Mỗi mẫu checklist có chuỗi hoàn thành riêng. Sửa danh sách bắt đầu lại chuỗi của mẫu đó. Nhắc việc phụ thuộc quyền thông báo và tab đang đăng nhập.
+- Tách bạch **Thực nạp thực tế (`food_diary_entries`)** với **Thực đơn dự kiến (`meal_plan_days`)**: không lấy số liệu thực đơn dự kiến thay cho nhật ký ăn uống và không hiển thị số liệu giả khi chưa ghi. Ghi nhanh từ thực đơn sao chép bản ghi độc lập sang `food_diary_entries`.
+- Biểu đồ thực nạp 7 ngày trên Tổng quan khóa cố định theo tuần T2–CN đang xem. Bộ font `material-symbols.woff2` là bản rút gọn — chỉ dùng các tên icon đã có sẵn trong font (không dùng `edit`, `chevron_left`, `grocery`...).
+- Trong Quản trị vận hành (`/api/v1/admin/**`), không cho phép tự khóa tài khoản đang đăng nhập hoặc khóa quản trị viên hoạt động cuối cùng; khi chuyển sang `LOCKED`, thu hồi toàn bộ phiên ngay lập tức. Khi Admin thêm/sửa `food_lookup`, kiểm tra `imageUrl` chỉ chấp nhận `/foods/...` hoặc `https://...`.
 
 ### Tra cứu và thực đơn
 
