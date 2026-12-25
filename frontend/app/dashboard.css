@@ -241,6 +241,11 @@
 .weight-goal-head strong { color:var(--accent); font-size:1.05em }
 .weight-goal-banner p { margin:0; color:var(--ink) }
 .weight-goal-banner small { color:var(--warning); font-weight:600 }
+.chat-meal-footer {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+  margin-top:12px; padding-top:10px; border-top:1px solid var(--line);
+}
+.chat-meal-footer small { flex:1 1 220px; line-height:1.45 }
 .tracker small { display:block; margin-top:6px }
 .track-empty { margin:16px 0; padding:16px; border-radius:12px; background:var(--input-surface); text-align:center; color:var(--muted) }
 .reminder { padding:8px 0; color:var(--accent); font-weight:600; font-size:.9em }

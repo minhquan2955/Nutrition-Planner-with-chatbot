@@ -262,7 +262,8 @@ export default function Page() {
           onReload={async () => { await loadProfile(); }} />}
         {screen === "meals" && <MealPlanScreen initialRange={mealRange} targetKcal={profile?.metrics?.targetKcal}
           hasProfile={!!profile} editProfile={() => navigate("profile")} openChat={openChat} />}
-        {screen === "chat" && <ChatScreen initialDraft={chatDraft} openProfile={() => navigate("profile")} />}
+        {screen === "chat" && <ChatScreen initialDraft={chatDraft} openProfile={() => navigate("profile")}
+          openMeals={(date, dayCount = 1) => navigate("meals", date ? { startDate: date, dayCount } : undefined)} />}
         {screen === "admin" && account.role === "ADMIN" && <AdminOpsScreen currentUserId={account.id} openDocuments={() => navigate("documents")} />}
         {screen === "documents" && account.role === "ADMIN" && <RagDocumentsScreen />}
         {screen === "account" && <div className="account-settings">

@@ -5,7 +5,7 @@ import { api } from "../lib/api";
 import { createUuid } from "../lib/uuid";
 import { searchKey } from "../lib/vietnamese-search";
 import { BotAvatar, Icon, Notice } from "./components";
-import { isPending, PlanDays, type Job, type Plan } from "./meal-plan";
+import { isPending, PlanDays, planDays, type Job, type Plan } from "./meal-plan";
 
 type Conversation = { id: string; title: string; createdAt: string };
 type Source = { id: string; title: string; version: string; pageStart: number; pageEnd: number; quotedText: string; available: boolean };
@@ -20,7 +20,11 @@ const keepCurrent = "Giữ thực đơn hiện tại";
 const threadPath = (id: string) => `${conversationsPath}/${encodeURIComponent(id)}`;
 const date = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 
-export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: string; openProfile?: () => void }) {
+export function ChatScreen({ initialDraft = "", openProfile, openMeals }: {
+  initialDraft?: string;
+  openProfile?: () => void;
+  openMeals?: (date?: string, dayCount?: 1 | 7) => void;
+}) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [historyError, setHistoryError] = useState<unknown>(null);
   const [historyVersion, setHistoryVersion] = useState(0);
@@ -184,7 +188,7 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
                 question.current?.focus();
               }}>Dùng gợi ý thông thường</button>}
             {message.mealAction && <ChatMeal key={message.mealAction.jobId} action={message.mealAction}
-              busy={!!busy} retry={() => void retryMeal(message.id)} />}
+              busy={!!busy} retry={() => void retryMeal(message.id)} openMeals={openMeals} />}
             {message.id === thread.messages.at(-1)?.id && message.mealReviewDate &&
               <div className="rag-actions">
                 <button type="button" className="primary" disabled={!!busy || historyLoading}
@@ -240,7 +244,12 @@ export function ChatScreen({ initialDraft = "", openProfile }: { initialDraft?: 
     </div>;
 }
 
-function ChatMeal({ action, busy, retry }: { action: MealAction; busy: boolean; retry: () => void }) {
+function ChatMeal({ action, busy, retry, openMeals }: {
+  action: MealAction;
+  busy: boolean;
+  retry: () => void;
+  openMeals?: (date?: string, dayCount?: 1 | 7) => void;
+}) {
   const [job, setJob] = useState<Job>();
   const [plan, setPlan] = useState<Plan>();
   const [error, setError] = useState<unknown>(null);
@@ -278,6 +287,28 @@ function ChatMeal({ action, busy, retry }: { action: MealAction; busy: boolean; 
     </>}
     <Notice error={error} />
     {!!error && <button className="secondary" onClick={() => { setError(null); setReload(value => value + 1); }}>Tải lại thực đơn</button>}
-    {plan && <><p>{plan.explanation}</p><PlanDays plan={plan} /></>}
+    {plan && (
+      <>
+        <p>{plan.explanation}</p>
+        <PlanDays plan={plan} />
+        <div className="chat-meal-footer">
+          <small className="muted">
+            Ngày trống đã tự động lưu vào lịch; ngày đã có thực đơn cũ được giữ nguyên để bạn so sánh.
+          </small>
+          {openMeals && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                const days = planDays(plan);
+                openMeals(days[0]?.date ?? plan.date, days.length === 7 ? 7 : 1);
+              }}
+            >
+              Mở lịch Thực đơn →
+            </button>
+          )}
+        </div>
+      </>
+    )}
   </div>;
 }

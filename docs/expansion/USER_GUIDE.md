@@ -79,7 +79,7 @@ docker compose ps
 5. **Đi chợ (`/app?tab=grocery`):** Tự động gom khối lượng nguyên liệu (`g`/`kg`) từ thực đơn 1 ngày hoặc 7 ngày, đánh dấu đã mua, lọc theo tên và sao chép danh sách.
 6. **Báo cáo (`/app?tab=reports`):** Xem thống kê thực nạp theo **1 ngày / 7 ngày / 30 ngày**, tỷ lệ tuân thủ mục tiêu (±10%), biểu đồ phân bổ Protein–Carb–Fat, tiến độ cân nặng mục tiêu và lượng nước trung bình.
 7. **Tra cứu (`/app?tab=catalog`) & Chỉ số (`/app?tab=metrics`):** Tra cứu 180 thực phẩm và cập nhật lại thông số/mục tiêu để tính lại lộ trình.
-8. **Greenie (`/app?tab=chat`):** Đặt câu hỏi dinh dưỡng tiếng Việt, mở trực tiếp đúng trang PDF trích dẫn hoặc yêu cầu tạo thực đơn 1/7 ngày trong hội thoại.
+8. **Greenie (`/app?tab=chat`):** Đặt câu hỏi dinh dưỡng tiếng Việt, mở trực tiếp đúng trang PDF trích dẫn hoặc yêu cầu tạo thực đơn 1/7 ngày trong hội thoại (hội thoại tự động đặt tên theo câu hỏi đầu tiên; thực đơn tạo từ chat tự lưu cho ngày trống, giữ bản so sánh cho ngày đã có thực đơn và có nút **Mở lịch Thực đơn →**).
 9. **Điều hướng trình duyệt:** Tất cả tab đều đồng bộ URL `?tab=...`, hỗ trợ đầy đủ nút **Trở về (`<`)**, **Tiến tới (`>`)** và **F5 tải lại trang**.
 
 ---
