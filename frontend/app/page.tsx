@@ -84,39 +84,37 @@ export default function LandingPage() {
     <a className={styles.skip} href="#landing-content">Đến nội dung chính</a>
     <main className={styles.main} id="landing-content" tabIndex={-1}>
       <section className={styles.frame} id="trang-chu" aria-labelledby="landing-title" tabIndex={-1} data-enter>
-        <div className={styles.scrim} aria-hidden="true" />
-
         <LandingHeader />
 
         <div className={styles.hero}>
           <div className={styles.message}>
-            <p className={`${styles.eyebrow} ${styles.enter}`}>Ứng dụng dinh dưỡng cá nhân</p>
             <h1 className={`${styles.title} ${styles.enter}`} id="landing-title">
               Dinh dưỡng <span>theo cách của bạn.</span>
             </h1>
-            <nav className={`${styles.tags} ${styles.enter}`} aria-label="Đi nhanh đến tính năng">
-              {featureSlots.map(slot =>
-                <a className={`${styles.cut} ${styles.glass}`} key={slot.id} href={`#${slot.id}`}>{slot.tag}</a>
-              )}
-            </nav>
+            <p className={`${styles.intro} ${styles.enter}`}>Lên thực đơn theo nhu cầu năng lượng của bạn. Hỏi Greenie và xem tài liệu được trích dẫn.</p>
+            <Link href="/app" className={`${styles.cut} ${styles.light} ${styles.cta} ${styles.enter}`}>
+              <span>Bắt đầu với NutriPlan</span>
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 12h15m-6-6 6 6-6 6" />
+              </svg>
+            </Link>
           </div>
 
           <div className={styles.bottom}>
-            <div className={`${styles.action} ${styles.enter}`}>
-              <Link href="/app" className={`${styles.cut} ${styles.light} ${styles.cta}`}>
-                <span>Bắt đầu với NutriPlan</span>
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M4 12h15m-6-6 6 6-6 6" />
+            <a className={`${styles.scrollLink} ${styles.enter}`} href="#tinh-nang">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                <path d="M12 4v15m-5-5 5 5 5-5" />
+              </svg>
+              Xem tính năng
+            </a>
+            <nav className={`${styles.tags} ${styles.enter}`} aria-label="Đi nhanh đến tính năng">
+              {featureSlots.map(feature => <a key={feature.id} href={`#${feature.id}`}>
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={feature.items[0].icon} />
                 </svg>
-              </Link>
-              <a className={styles.scrollLink} href="#tinh-nang">
-                Xem tính năng
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 4v15m-5-5 5 5 5-5" />
-                </svg>
-              </a>
-            </div>
-            <p className={`${styles.credit} ${styles.enter}`}>Đồ án thực tập cơ sở <span>Nhóm 9</span></p>
+                {feature.tag}
+              </a>)}
+            </nav>
           </div>
         </div>
         <LandingMotion />

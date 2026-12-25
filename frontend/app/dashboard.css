@@ -1,9 +1,8 @@
 .home-screen {
-  font-size:clamp(14px,1.08vw,17px);
+  font-size:clamp(14px,1vw,16px);
 }
 .home-screen .content { max-width:1410px; padding:20px clamp(14px,1.8vw,32px) }
 .home-screen .page-heading { align-items:center; gap:18px; margin-bottom:24px }
-.home-screen .page-heading p { color:var(--muted); }
 .home-screen .account { padding:0 }
 .home-screen .account strong,.home-screen .account>.stitch-icon { display:none }
 .home-screen .avatar { width:46px; height:46px; font-size:1.2em }
@@ -102,8 +101,8 @@
 .overview h2,.overview dt,.slot-name,.energy span,.reminder,.create-meal {
   display:flex; align-items:center; gap:10px
 }
-.overview h2 { font-size:1.24em; font-weight:800; letter-spacing:-.028em }
-.overview-meals h2,.tracker h2 { font-size:1.4em }
+.overview h2 { font-size:1.2em; font-weight:700; letter-spacing:-.025em }
+.overview-meals h2,.tracker h2 { font-size:1.32em }
 .home-screen .stitch-icon { font-size:23px; }
 .overview :is(h2,.overview-metrics,.create-meal,.quick-search) .stitch-icon { color:var(--accent); }
 .overview h2 .stitch-icon { background:var(--surface-raised); padding:7px; width:39px; height:39px; border-radius:11px; font-size:25px }
@@ -187,8 +186,7 @@
 .checklist-library-row small { display:block; color:var(--muted) }
 .checklist-library-row button { padding-inline:9px }
 .checklist-library-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px }
-.checklist-select { --corner:6px; min-height:44px }
-.checklist-select::after { --corner:5px }
+.checklist-select { min-height:44px }
 .checklist-delete { color:var(--error) }
 .quick-search form { position:relative; margin-top:10px }
 .quick-search form input { background:var(--input-surface); padding-right:48px }
@@ -198,8 +196,13 @@
 .overview-metrics dd,.track-choice strong { background:var(--surface-raised); border-radius:12px; color:var(--accent); font-size:1.1em; font-weight:800; padding:5px 12px; margin-left:auto }
 .overview-metrics dd { min-width:42%; text-align:right }
 .overview-metrics small { color:var(--muted); font-size:.82em; font-weight:500 }
-.create-meal { padding:17px 20px; border-radius:18px; background:var(--surface-raised); font-weight:800; font-size:1.12em }
-.create-meal:hover { background:var(--surface-soft); }
+.create-meal {
+  padding:17px 20px; border-radius:20px; font-weight:700; font-size:1.08em;
+  background:linear-gradient(110deg,#144f50,#14634de0); color:white;
+  border:1px solid #ffffff70; box-shadow:var(--glass-edge);
+}
+.overview .create-meal .stitch-icon { color:#e0ffbe; }
+.create-meal:hover { background-color:var(--accent-hover); }
 .create-meal span:last-child { margin-left:auto }
 .quick-chat { margin:0 }
 .quick-chat button { display:grid; place-items:center; flex:none; width:78px; height:78px; border-radius:50%; padding:7px; background:var(--surface-raised); box-shadow:var(--lift) }
@@ -543,8 +546,8 @@
 /* Public Tools Shell (/foods, /calculator) */
 .public-page { min-height:100dvh; display:flex; flex-direction:column }
 .public-topbar {
-  position:sticky; top:0; z-index:20; background:var(--surface);
-  border-bottom:1px solid var(--line);
+  position:sticky; top:0; z-index:20; background:var(--glass-light);
+  border-bottom:1px solid #ffffffa6; backdrop-filter:blur(20px); box-shadow:var(--glass-edge);
 }
 .public-topbar-inner {
   max-width:1360px; margin:0 auto; padding:12px clamp(14px,2vw,28px);
@@ -561,8 +564,10 @@
   width:100%; max-width:1360px; margin:0 auto; padding:24px clamp(14px,2vw,28px) 36px;
   display:grid; gap:18px;
 }
-.public-hero h1 { font-size:clamp(24px,2.8vw,34px); font-weight:800; letter-spacing:-.025em }
-.public-hero p { margin-top:4px }
+.public-hero h1 { font-size:clamp(24px,2.4vw,36px); font-weight:650; letter-spacing:-.035em; color:white }
+.public-hero p { margin-top:4px; color:white }
+.public-page .scene-control { inset:auto max(12px,2vw) 16px auto; z-index:21 }
+.public-page .content-footer { margin-inline:auto; max-width:calc(100% - 84px) }
 .calc-grid { display:grid; grid-template-columns:minmax(320px,5fr) minmax(0,7fr); gap:18px; align-items:start }
 .calc-form-panel,.calc-result-panel { display:grid; gap:14px; padding:20px }
 .calc-form-panel h2,.calc-result-panel h2 { display:flex; align-items:center; gap:8px; font-size:1.2em; font-weight:800 }

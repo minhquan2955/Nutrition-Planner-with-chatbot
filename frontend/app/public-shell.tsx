@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LandingBrand } from "./landing-chrome";
+import { LandingMotion } from "./landing-motion";
 import "./dashboard.css";
 
 export function PublicShell({
@@ -15,7 +16,8 @@ export function PublicShell({
   children: ReactNode;
 }) {
   return (
-    <div className="app-theme public-page">
+    <div className="workspace app-theme public-page">
+      <LandingMotion workspace />
       <a className="skip-link" href="#public-content">Đến nội dung chính</a>
       <header className="public-topbar">
         <div className="public-topbar-inner">

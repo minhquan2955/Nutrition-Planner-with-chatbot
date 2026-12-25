@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError, type Account } from "../lib/api";
 import { Field, Icon, Notice } from "./components";
 import { LandingBrand } from "./landing-chrome";
-import landing from "./landing.module.css";
 import styles from "./auth.module.css";
 
 function PasswordInput({ name, registering, invalid }: {
@@ -80,12 +79,10 @@ export function AuthForm({ onLogin, notice, loadError, loading }: {
     } catch (e) { setError(e); } finally { setBusy(false); }
   }
 
-  return <div className={landing.theme}>
-    <div className={landing.frame}>
-      <div className={landing.scrim} aria-hidden="true" />
+  return <div className={styles.shell}>
       <header className={styles.header}>
         <LandingBrand href="/" />
-        <Link href="/" className={`${landing.cut} ${landing.glass} ${styles.back}`}>
+        <Link href="/" className={styles.back}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M20 12H5m6-6-6 6 6 6" />
           </svg>
@@ -94,8 +91,7 @@ export function AuthForm({ onLogin, notice, loadError, loading }: {
       </header>
       <main className={styles.content}>
         <div className={styles.intro}>
-          <p className={landing.eyebrow}>Ứng dụng dinh dưỡng cá nhân</p>
-          <p className={`${landing.title} ${styles.tagline}`}>Dinh dưỡng <span>theo cách của bạn.</span></p>
+          <p className={styles.tagline}>Dinh dưỡng <span>theo cách của bạn.</span></p>
           <p className={styles.introCopy}>Xem chỉ số dinh dưỡng, lên thực đơn theo mục tiêu và hỏi Greenie để nhận câu trả lời có dẫn nguồn PDF.</p>
         </div>
         <section className={`app-theme ${styles.card}`} aria-labelledby={loading ? undefined : "auth-title"} aria-busy={busy}>
@@ -146,6 +142,5 @@ export function AuthForm({ onLogin, notice, loadError, loading }: {
           </>}
         </section>
       </main>
-    </div>
   </div>;
 }
