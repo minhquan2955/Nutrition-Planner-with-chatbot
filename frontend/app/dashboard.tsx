@@ -9,6 +9,7 @@ import { calendarRange, shiftDate, vietnamDate } from "./meal-calendar";
 import type { CalendarDay } from "./manual-meal-editor";
 import { Checklist } from "./checklist";
 import { MetricTracker } from "./metric-tracker";
+import { ProductTour } from "./product-tour";
 
 const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 const fullDate = (date: string) => date.split("-").reverse().join("/");
@@ -96,7 +97,20 @@ function MealDishCard({
   );
 }
 
-export function Dashboard({ view, edit, openMeals, openDiary, openChat, openCatalog, openMetrics, header, account, onSave }: {
+function tourSeenKey(accountId: string) {
+  return `nutriplan-tour-seen:${accountId}`;
+}
+
+function readTourSeen(accountId: string): boolean {
+  try {
+    return typeof window !== "undefined" && localStorage.getItem(tourSeenKey(accountId)) === "1";
+  } catch {
+    return true;
+  }
+}
+
+export function Dashboard({ accountId, view, edit, openMeals, openDiary, openChat, openCatalog, openMetrics, header, account, onSave }: {
+  accountId: string;
   view: ProfileView | null;
   edit: () => void;
   openMeals: (date?: string, dayCount?: 1 | 7) => void;
@@ -115,6 +129,19 @@ export function Dashboard({ view, edit, openMeals, openDiary, openChat, openCata
   const [diary, setDiary] = useState<DayDiary | null>(null);
   const [diarySummary, setDiarySummary] = useState<DiarySummary | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourRun, setTourRun] = useState(0);
+  const [tourSeen, setTourSeen] = useState(() => readTourSeen(accountId));
+
+  function markTourSeen() {
+    setTourSeen(true);
+    try { localStorage.setItem(tourSeenKey(accountId), "1"); } catch { /* ignore */ }
+  }
+  function startTour() {
+    markTourSeen();
+    setTourRun(r => r + 1);
+    setTourOpen(true);
+  }
   const metrics = view?.metrics;
   const date = selected || latest?.[0]?.date || today;
   const start = calendarRange(date, 7).startDate;
@@ -173,6 +200,27 @@ export function Dashboard({ view, edit, openMeals, openDiary, openChat, openCata
   return <>
     <header className="page-heading">
       {header}
+      <div className="tour-trigger-wrap">
+        <button type="button" className="tour-trigger" onClick={startTour} data-fresh={!tourSeen}>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <circle cx="12" cy="17" r=".6" fill="currentColor" />
+          </svg>
+          Hướng dẫn
+          {!tourSeen && <i className="tour-pulse-dot" aria-hidden="true" />}
+        </button>
+        {!tourSeen && !tourOpen && (
+          <div className="tour-nudge" role="status">
+            <button type="button" className="tour-nudge-open" onClick={startTour}>
+              Mới dùng NutriPlan? Xem hướng dẫn 30 giây →
+            </button>
+            <button type="button" className="tour-nudge-dismiss" aria-label="Ẩn gợi ý hướng dẫn" onClick={markTourSeen}>
+              ×
+            </button>
+          </div>
+        )}
+      </div>
       <label className="date-control">
         <Icon name="calendar_today"/>{fullDate(date)}<Icon name="chevron_right"/>
         <input aria-label="Ngày thực đơn" type="date" min="0001-01-01" max="9999-12-31" value={date}
@@ -180,6 +228,7 @@ export function Dashboard({ view, edit, openMeals, openDiary, openChat, openCata
       </label>
       {account}
     </header>
+    <ProductTour key={tourRun} open={tourOpen} onClose={() => setTourOpen(false)} />
     <div className="overview">
       <div className="dashboard-column">
         <section className="panel overview-intake" aria-label="Thực nạp trong ngày">

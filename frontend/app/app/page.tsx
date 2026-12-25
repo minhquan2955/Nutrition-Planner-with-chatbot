@@ -237,7 +237,7 @@ export default function Page() {
           {accountSections.map(([id, icon, label]) => <button key={id} type="button" className="nav-item"
             aria-current={screen === id ? "page" : undefined} onClick={() => navigate(id)}><Icon name={icon} />{label}</button>)}
         </nav>}
-        {screen === "dashboard" && <Dashboard view={profile} edit={() => navigate("profile")} onSave={saveProfile}
+        {screen === "dashboard" && <Dashboard accountId={account.id} view={profile} edit={() => navigate("profile")} onSave={saveProfile}
           header={<div><h1>{title}</h1><p>{description}</p></div>}
           account={<AccountMenu name={account.displayName} screen={screen} onSelect={navigate} />}
           openMeals={(date, dayCount = 1) => navigate("meals", date ? { startDate: date, dayCount } : undefined)}

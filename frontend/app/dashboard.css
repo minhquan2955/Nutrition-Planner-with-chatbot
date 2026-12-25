@@ -8,8 +8,86 @@
 .home-screen .account strong,.home-screen .account>.stitch-icon { display:none }
 .home-screen .avatar { width:46px; height:46px; font-size:1.2em }
 .date-control {
-  margin-left:auto; position:relative; display:flex; gap:12px; align-items:center;
+  position:relative; display:flex; gap:12px; align-items:center;
   background:var(--input-surface); padding:10px 16px; border:1px solid var(--line); border-radius:16px; font-weight:650;
+}
+.tour-trigger-wrap { position:relative; margin-left:auto }
+.tour-trigger {
+  position:relative; display:inline-flex; align-items:center; gap:8px; min-height:46px;
+  padding:10px 16px; border:1px solid var(--line); border-radius:16px;
+  background:var(--input-surface); color:var(--ink); font-weight:650; white-space:nowrap;
+}
+.tour-trigger svg { color:var(--accent); flex:none }
+.tour-trigger:hover { background:var(--surface-soft); border-color:var(--accent) }
+.tour-pulse-dot {
+  width:8px; height:8px; border-radius:50%; background:var(--accent);
+  box-shadow:0 0 0 0 rgba(47, 107, 60, .45);
+  animation:tourPulse 1.8s infinite;
+}
+.tour-nudge {
+  position:absolute; top:calc(100% + 10px); right:0; z-index:25;
+  display:flex; align-items:center; gap:8px; padding:8px 10px 8px 14px;
+  border:1px solid var(--accent); border-radius:14px;
+  background:var(--surface); color:var(--ink); box-shadow:0 12px 28px rgba(24, 38, 20, .18);
+  white-space:nowrap; font-size:.86em;
+}
+.tour-nudge::before {
+  content:""; position:absolute; top:-6px; right:26px; width:10px; height:10px;
+  background:var(--surface); border-left:1px solid var(--accent); border-top:1px solid var(--accent);
+  transform:rotate(45deg);
+}
+.tour-nudge-open { font-weight:700; color:var(--accent); padding:2px 0 }
+.tour-nudge-open:hover { text-decoration:underline }
+.tour-nudge-dismiss {
+  display:grid; place-items:center; width:26px; height:26px; border-radius:8px;
+  color:var(--muted); font-size:18px; line-height:1;
+}
+.tour-nudge-dismiss:hover { background:var(--surface-soft); color:var(--ink) }
+
+/* Product Tour Spotlight */
+.tour-root { position:fixed; inset:0; z-index:1200; pointer-events:auto }
+.tour-backdrop { position:fixed; inset:0; background:transparent }
+.tour-spotlight {
+  position:fixed; border-radius:18px; pointer-events:none;
+  box-shadow:0 0 0 9999px rgba(15, 24, 13, 0.7), 0 0 0 3px var(--accent);
+  transition:top .32s cubic-bezier(.22, 1, .36, 1), left .32s cubic-bezier(.22, 1, .36, 1),
+    width .32s cubic-bezier(.22, 1, .36, 1), height .32s cubic-bezier(.22, 1, .36, 1);
+}
+.tour-card {
+  position:fixed; z-index:1201; display:grid; gap:10px; padding:18px 20px;
+  border:1px solid var(--line); border-radius:20px;
+  background:var(--surface); color:var(--ink);
+  box-shadow:0 22px 48px rgba(10, 18, 9, 0.36);
+  transition:top .32s cubic-bezier(.22, 1, .36, 1), left .32s cubic-bezier(.22, 1, .36, 1);
+}
+.tour-card::before {
+  content:""; position:absolute; width:12px; height:12px;
+  background:var(--surface); border:1px solid var(--line); transform:rotate(45deg);
+}
+.tour-place-bottom::before { top:-7px; left:calc(50% - 6px); border-right:none; border-bottom:none }
+.tour-place-top::before { bottom:-7px; left:calc(50% - 6px); border-left:none; border-top:none }
+.tour-place-right::before { left:-7px; top:28px; border-right:none; border-top:none }
+.tour-place-left::before { right:-7px; top:28px; border-left:none; border-bottom:none }
+.tour-place-center::before { display:none }
+.tour-card-top { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.tour-step-badge {
+  padding:3px 10px; border-radius:999px; background:var(--surface-raised);
+  color:var(--accent); font-size:.78em; font-weight:750;
+}
+.tour-skip { font-size:.84em; font-weight:650; color:var(--muted); padding:4px 8px; border-radius:8px }
+.tour-skip:hover { background:var(--surface-soft); color:var(--ink) }
+.tour-card h3 { font-size:1.12em; font-weight:800; letter-spacing:-.02em; margin:0 }
+.tour-card p { margin:0; font-size:.92em; line-height:1.55; color:var(--muted) }
+.tour-card-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:4px }
+.tour-dots { display:inline-flex; gap:5px }
+.tour-dots i { width:6px; height:6px; border-radius:50%; background:var(--line); transition:width .25s ease, background-color .25s ease }
+.tour-dots i[data-active="true"] { width:18px; border-radius:999px; background:var(--accent) }
+.tour-buttons { display:inline-flex; gap:8px }
+.tour-buttons button { min-height:38px; padding:6px 14px; font-size:.88em }
+@keyframes tourPulse {
+  0% { box-shadow:0 0 0 0 rgba(47, 107, 60, .48) }
+  70% { box-shadow:0 0 0 8px rgba(47, 107, 60, 0) }
+  100% { box-shadow:0 0 0 0 rgba(47, 107, 60, 0) }
 }
 .date-control input { position:absolute; inset:0; opacity:0; cursor:pointer; height:100%; width:100%; padding:0; border:none }
 .icon-flip { display:inline-flex; rotate:180deg }
@@ -208,7 +286,10 @@
 @media(max-width:620px) {
   .home-screen .page-heading { flex-wrap:wrap; gap:10px; margin-bottom:14px }
   .home-screen .page-heading p { font-size:14px }
-  .home-screen .account-menu { margin-left:auto }
+  .home-screen .account-menu { margin-left:0 }
+  .tour-trigger-wrap { margin-left:auto }
+  .tour-trigger { min-height:42px; padding:8px 12px; font-size:13px }
+  .tour-nudge { display:none }
   .date-control { order:3; margin:0; width:100%; justify-content:space-between }
   .home-screen .content { padding-top:14px }
   .overview h2 { font-size:1.12em; gap:6px }
