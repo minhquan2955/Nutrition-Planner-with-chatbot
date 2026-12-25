@@ -32,9 +32,16 @@ export function AuthForm({ onLogin, notice, loadError, loading }: {
   loadError: unknown;
   loading: boolean;
 }) {
-  const [registering, setRegistering] = useState(
-    () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("mode") === "register",
-  );
+  const [registering, setRegistering] = useState(false);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") !== "register") return;
+    params.delete("mode");
+    const nextUrl = params.toString() ? `${window.location.pathname}?${params}` : window.location.pathname;
+    window.history.replaceState(null, "", nextUrl);
+    const id = requestAnimationFrame(() => setRegistering(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [confirmationError, setConfirmationError] = useState("");

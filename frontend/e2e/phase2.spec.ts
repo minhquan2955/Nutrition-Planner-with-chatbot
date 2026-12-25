@@ -133,7 +133,7 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
     await page.screenshot({ path: `test-results/meal-calendar-${width}.png`, fullPage: true });
   }
   await page.reload();
-  await expect(page.getByRole("heading", { name: /Thực đơn ngày/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Thực đơn dự kiến ngày/ })).toBeVisible();
   await expect(page.locator(".overview-meals").getByText("Phở bò đơn giản", { exact: true })).toHaveCount(3);
   await expect(page.locator(".trend-plot button")).toHaveCount(4);
   await expect(page.getByText("4 ngày liên tiếp")).toBeVisible();

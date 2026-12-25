@@ -103,7 +103,7 @@ test("US01_US02_US04: đăng ký, hồ sơ, chỉ số, tải lại, đổi mậ
     await page.screenshot({ path: `test-results/dashboard-${width}.png`, fullPage: true });
     await accountMenu.click();
     await accountSection("Hồ sơ").click();
-    await expect(page.getByRole("heading", { name: "Tài khoản", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Hồ sơ cá nhân", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Hồ sơ dinh dưỡng" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Thông tin tài khoản" })).toContainText(email);
     await expect(page.getByRole("region", { name: "Thông tin tài khoản" })).toContainText("01/01/1996");

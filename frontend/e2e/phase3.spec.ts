@@ -126,7 +126,7 @@ test("US07 shows a cited answer alongside its seven-day plan and restores both",
   await expect(page.locator(".weekly-plan details")).toHaveCount(7);
   await expect(page.getByRole("link", { name: /Mở PDF/ })).toBeVisible();
   await page.getByRole("button", { name: "Tổng quan", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Thực đơn ngày 06/12/2026" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Thực đơn dự kiến ngày 06/12/2026" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Mở lịch · 7 ngày đã lưu/ })).toBeVisible();
   await expect(page.getByText("Phở bò", { exact: true })).toBeVisible();
 });
