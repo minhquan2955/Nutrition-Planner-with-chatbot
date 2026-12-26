@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, type GroceryItem, type GroceryList } from "../lib/api";
 import { Icon, Notice } from "./components";
-import { calendarRange, shiftDate, vietnamDate } from "./meal-calendar";
+import { shiftDate, vietnamDate } from "./meal-calendar";
 import { searchKey } from "../lib/vietnamese-search";
 
 const num = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
@@ -36,8 +36,9 @@ export function GroceryListScreen({
   accountId: string;
   openMeals: (date?: string, dayCount?: 1 | 7) => void;
 }) {
-  const [dayCount, setDayCount] = useState<1 | 7>(7);
-  const [startDate, setStartDate] = useState(() => calendarRange(vietnamDate.format(new Date()), 7).startDate);
+  const [dayCount, setDayCount] = useState<number>(1);
+  const [customDraft, setCustomDraft] = useState<string>("");
+  const [startDate, setStartDate] = useState(() => vietnamDate.format(new Date()));
   const [data, setData] = useState<GroceryList | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [filter, setFilter] = useState("");
@@ -69,10 +70,20 @@ export function GroceryListScreen({
     try { localStorage.removeItem(key); } catch { /* ignore */ }
   }
 
-  function switchRange(nextCount: 1 | 7) {
+  function switchRange(nextCount: number) {
     const today = vietnamDate.format(new Date());
     setDayCount(nextCount);
-    setStartDate(nextCount === 7 ? calendarRange(today, 7).startDate : today);
+    setCustomDraft(nextCount > 3 ? String(nextCount) : "");
+    setStartDate(today);
+  }
+
+  function handleCustomDays(raw: string) {
+    setCustomDraft(raw);
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 14) {
+      setDayCount(parsed);
+      setStartDate(vietnamDate.format(new Date()));
+    }
   }
 
   const items: GroceryItem[] = useMemo(() => data?.items ?? [], [data]);
@@ -113,30 +124,47 @@ export function GroceryListScreen({
     <div className="grocery-screen">
       <div className="diary-toolbar panel">
         <div className="diary-date-nav">
-          <button type="button" className="icon-btn" aria-label={dayCount === 7 ? "Tuần trước" : "Ngày trước"}
+          <button type="button" className="icon-btn" aria-label={dayCount === 1 ? "Ngày trước" : `${dayCount} ngày trước`}
             onClick={() => setStartDate(d => shiftDate(d, -dayCount))}>
             <Icon name="chevron_left" />
           </button>
           <label className="date-control">
             <Icon name="calendar_today" />
-            {dayCount === 1 ? fullDate(startDate) : `${fullDate(startDate)} – ${fullDate(shiftDate(startDate, 6))}`}
+            {dayCount === 1 ? fullDate(startDate) : `${fullDate(startDate)} – ${fullDate(shiftDate(startDate, dayCount - 1))}`}
             <Icon name="chevron_right" />
             <input aria-label="Chọn ngày bắt đầu đi chợ" type="date" min="0001-01-01" max="9999-12-31" value={startDate}
               onChange={e => {
                 if (e.target.validity.valid && e.target.value) {
-                  setStartDate(dayCount === 7 ? calendarRange(e.target.value, 7).startDate : e.target.value);
+                  setStartDate(e.target.value);
                 }
               }} />
           </label>
-          <button type="button" className="icon-btn" aria-label={dayCount === 7 ? "Tuần sau" : "Ngày sau"}
+          <button type="button" className="icon-btn" aria-label={dayCount === 1 ? "Ngày sau" : `${dayCount} ngày sau`}
             onClick={() => setStartDate(d => shiftDate(d, dayCount))}>
             <Icon name="chevron_right" />
           </button>
-          <div className="grocery-mode-toggle" role="group" aria-label="Phạm vi ngày">
-            <button type="button" className={dayCount === 1 ? "primary-btn" : "secondary-btn"}
-              onClick={() => switchRange(1)}>1 ngày</button>
-            <button type="button" className={dayCount === 7 ? "primary-btn" : "secondary-btn"}
-              onClick={() => switchRange(7)}>7 ngày</button>
+          <button type="button" className="text-button" onClick={() => setStartDate(vietnamDate.format(new Date()))}>
+            Hôm nay
+          </button>
+          <div className="grocery-mode-toggle" role="group" aria-label="Phạm vi ngày đi chợ">
+            {([1, 2, 3] as const).map(n => (
+              <button key={n} type="button" className={dayCount === n ? "primary-btn" : "secondary-btn"}
+                onClick={() => switchRange(n)}>{n} ngày</button>
+            ))}
+            <label className="grocery-custom-days" data-active={dayCount > 3}>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={14}
+                step={1}
+                value={customDraft}
+                placeholder="Khác"
+                aria-label="Số ngày tùy chọn (1 đến 14)"
+                onChange={e => handleCustomDays(e.target.value)}
+              />
+              <span>ngày</span>
+            </label>
           </div>
         </div>
         <div className="grocery-actions">
@@ -181,7 +209,7 @@ export function GroceryListScreen({
             <p>Chưa có thực đơn đã lưu trong khoảng thời gian này.</p>
             <small>Hãy tạo hoặc lưu thực đơn trước để hệ thống tự động gom danh sách đi chợ theo gam.</small>
             <div style={{ marginTop: 12 }}>
-              <button type="button" className="primary-btn" onClick={() => openMeals(startDate, dayCount)}>
+              <button type="button" className="primary-btn" onClick={() => openMeals(startDate, dayCount > 1 ? 7 : 1)}>
                 <Icon name="restaurant_menu" />Mở lịch thực đơn
               </button>
             </div>

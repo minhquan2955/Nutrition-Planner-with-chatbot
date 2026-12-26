@@ -429,6 +429,17 @@
 /* Grocery List */
 .grocery-screen { display:grid; gap:16px }
 .grocery-mode-toggle,.grocery-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.grocery-custom-days {
+  display:inline-flex; align-items:center; gap:5px; padding:4px 10px 4px 8px;
+  min-height:38px; border-radius:999px; border:1px solid var(--line);
+  background:var(--surface); color:var(--ink); font-size:.9em; font-weight:600;
+}
+.grocery-custom-days[data-active=true] { border-color:var(--accent); background:var(--surface-raised); color:var(--accent); }
+.grocery-custom-days input {
+  width:52px; min-height:28px; padding:2px 6px; border:none; background:transparent;
+  color:inherit; font:inherit; text-align:center; outline:none;
+}
+.grocery-custom-days input::placeholder { color:var(--muted); font-weight:500; }
 .grocery-summary { display:grid; gap:12px; padding:16px 18px }
 .grocery-summary-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px }
 .grocery-summary h2 { display:flex; align-items:center; gap:8px; font-size:1.2em; font-weight:800 }
