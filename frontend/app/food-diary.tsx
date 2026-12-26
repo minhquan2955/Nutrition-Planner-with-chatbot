@@ -11,6 +11,7 @@ import {
 } from "../lib/api";
 import { Icon, Notice } from "./components";
 import { shiftDate, vietnamDate } from "./meal-calendar";
+import { recipeImageUrl } from "../lib/recipe-images";
 import { searchKey } from "../lib/vietnamese-search";
 
 const num = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
@@ -387,7 +388,7 @@ export function FoodDiaryScreen({ profile }: { profile: ProfileView | null }) {
                             </div>
                           ) : (
                             <>
-                              <FoodThumb url={entry.imageUrl} alt={entry.itemName} />
+                              <FoodThumb url={entry.imageUrl ?? (entry.recipeId ? recipeImageUrl(entry.recipeId) : null)} alt={entry.itemName} />
                               <div className="diary-entry-main">
                                 <strong>{entry.itemName}</strong>
                                 <small>
