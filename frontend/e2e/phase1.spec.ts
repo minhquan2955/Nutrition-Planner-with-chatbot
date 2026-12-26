@@ -145,6 +145,16 @@ test("US01_US02_US04: đăng ký, hồ sơ, chỉ số, tải lại, đổi mậ
   page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Xóa hồ sơ hiện tại" }).click();
   await expect(page.getByRole("status")).toContainText("Đã xóa hồ sơ hiện tại.");
+  await page.getByLabel("Ngày sinh").fill("1995-02-03");
+  await page.getByLabel("Chiều cao (cm)").fill("176");
+  await page.getByLabel("Cân nặng (kg)", { exact: true }).fill("68");
+  await page.getByRole("button", { name: "Lưu hồ sơ và tính chỉ số" }).click();
+  await expect(page.getByRole("heading", { name: "Chỉ số & Hồ sơ dinh dưỡng" })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Đã lưu hồ sơ và tính chỉ số.");
+  await expect(page.getByText("176 cm")).toBeVisible();
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Xóa hồ sơ hiện tại" }).click();
+  await expect(page.getByRole("status")).toContainText("Đã xóa hồ sơ hiện tại.");
   await page.reload();
   await expect(page.getByLabel("Cân nặng (kg)")).toBeEmpty();
   await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
