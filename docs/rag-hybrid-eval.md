@@ -47,3 +47,9 @@ Mẫu mở rộng có nhiều câu được tạo từ các hàng đã biết v�
 2. Trong `backend/`, đặt `RAG_RUN_EVAL=true` và chạy `.\mvnw.cmd test "-Dtest=RagHybridEvalTest"`. Test dùng schema `rag_hybrid_eval` trên cổng mặc định 5433 hoặc `TEST_DB_PORT`. Lần đầu cần biến môi trường OpenAI để tạo embedding. Các lần sau dùng lại cache dưới `backend/target` nếu bộ dữ liệu và model embedding trùng khớp.
 3. Đặt thêm `RAG_EVAL_CORPUS=legacy` để đo 50 câu cũ. Để đo sinh câu trả lời cho bộ mở rộng, bỏ biến đó và đặt `RAG_EVAL_LIVE=true`. Bước sinh câu trả lời gọi OpenAI có phí.
 4. Từ gốc repo, chạy `python scripts/summarize-rag-hybrid-eval.py` hoặc thêm `--legacy`. Kết quả chi tiết nằm trong `backend/target/rag-hybrid-*-results.json`.
+
+## Đo lại ngày 26/12/2026 với V35
+
+Chạy `RagHybridEvalTest` trên PostgreSQL 17/pgvector riêng với hai bộ embedding đã lưu và `RAG_EVAL_LIVE=false`. Bản Hybrid yêu cầu khớp mã đơn ở cả hai nhánh và loại các đoạn trùng nội dung sau khi xếp hạng. Trên bộ mở rộng, Hit@1 đạt 83/85, Hit@5 đạt 85/85 và MRR@5 đạt 0,9882. Số câu ngoài kho còn ứng viên giảm từ 15/15 xuống 0/15. Trên bộ cũ, Hit@1 đạt 40/50, Hit@5 đạt 47/50 và MRR@5 đạt 0,8700. Các chỉ số tìm đúng bằng chứng không đổi so với lần đo trước. Phép đo này dùng truy vấn cố định, chưa đánh giá bộ phân loại mới hay câu trả lời sinh bởi mô hình thật.
+
+Phần hội thoại tham khảo [CONQRR](https://aclanthology.org/2022.emnlp-main.679/) về việc viết lại câu hỏi nối tiếp thành truy vấn độc lập và [HybridQA](https://aclanthology.org/2020.findings-emnlp.91/) về câu hỏi cần dữ liệu bảng và văn bản. NutriPlan dùng truy vấn nghiệp vụ cho số liệu cá nhân và kiểm tra trích dẫn riêng cho phần kiến thức PDF.

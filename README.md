@@ -64,7 +64,7 @@ docker compose ps
 
 Mở **http://localhost:3000** để xem trang giới thiệu, hoặc truy cập trực tiếp công cụ công khai `/foods` (tra cứu thực phẩm Việt Nam) và `/calculator` (tính BMI, TDEE & lộ trình cân nặng mục tiêu) mà chưa cần đăng nhập. Chọn **Bắt đầu với NutriPlan** để đến màn hình đăng nhập và đăng ký tại `/app`. Nếu cổng đã được dùng, đổi `APP_PORT` hoặc `DB_PORT` trong `.env` theo dịch vụ cần đổi. Khi rebuild riêng `frontend` hoặc `backend`, nhớ chạy `docker compose restart gateway` để Nginx cập nhật IP mới (tránh `502`). Dùng `docker compose stop` để dừng và giữ dữ liệu.
 
-Muốn dùng thực đơn AI và chatbot, điền `OPENAI_API_KEY` và `OPENAI_MODEL` trong `.env` (hỗ trợ cả OpenAI mặc định khi để trống `OPENAI_BASE_URL` lẫn Gemini tương thích OpenAI khi đặt `OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`). Có thể cấu hình thêm `OPENAI_FALLBACK_MODELS` (danh sách model dự phòng cách nhau bởi dấu phẩy, mặc định rỗng) để Backend tự động chuyển model khi gặp lỗi `429 Rate Limit`. Model chat cần hỗ trợ đầu ra có cấu trúc bằng JSON Schema. `OPENAI_EMBEDDING_MODEL` mặc định là `text-embedding-3-small` (hoặc `gemini-embedding-001` khi dùng Gemini). Chatbot cần kho PDF đã được quản trị viên nạp, kiểm tra và kích hoạt. Hồ sơ, chỉ số, tra cứu, nhật ký ăn, đi chợ, báo cáo và chỉnh thực đơn thủ công vẫn hoạt động đầy đủ khi chưa cấu hình AI.
+Muốn dùng thực đơn AI và chatbot, điền `OPENAI_API_KEY` và `OPENAI_MODEL` trong `.env` (hỗ trợ cả OpenAI mặc định khi để trống `OPENAI_BASE_URL` lẫn Gemini tương thích OpenAI khi đặt `OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`). Có thể cấu hình thêm `OPENAI_FALLBACK_MODELS` (danh sách model dự phòng cách nhau bởi dấu phẩy, mặc định rỗng) để Backend tự động chuyển model khi gặp lỗi `429 Rate Limit`. Model chat cần hỗ trợ đầu ra có cấu trúc bằng JSON Schema. `OPENAI_EMBEDDING_MODEL` mặc định là `text-embedding-3-small` (hoặc `gemini-embedding-001` khi dùng Gemini). Câu hỏi kiến thức cần kho PDF đã được quản trị viên nạp, kiểm tra và kích hoạt. Các mẫu tra cứu cá nhân cục bộ không cần kho PDF hay khóa AI. Hồ sơ, chỉ số, tra cứu, nhật ký ăn, đi chợ, báo cáo và chỉnh thực đơn thủ công vẫn hoạt động đầy đủ khi chưa cấu hình AI.
 
 Chế độ tài khoản mẫu dùng `DEMO_ENABLED` cùng các biến mật khẩu trong [.env.example](.env.example). Khi triển khai qua HTTPS, đặt `COOKIE_SECURE=true` và cấu hình `JWT_SECRET` bằng một khóa ngẫu nhiên ổn định, có ít nhất 32 byte trước khi mã hóa Base64.
 
@@ -132,3 +132,11 @@ docker compose exec -T db pg_restore -U nutrition -d nutrition_restore_check --n
 ```
 
 Trỏ môi trường kiểm tra vào database và kho PDF đã khôi phục. Đối chiếu checksum của tệp và mở lại trích dẫn từ một hội thoại mẫu. Giữ bản sao lưu ngoài Git vì có thể chứa dữ liệu tài khoản.
+
+### Greenie và dữ liệu cá nhân
+
+Flyway V35 thêm `chat_messages.read_context` để nhớ chủ đề và ngày tuyệt đối của lượt tra cứu. Thử “Hôm nay mình đã uống bao nhiêu nước?”, “Còn hôm qua?”, “Thực đơn mai có gì?” rồi “Còn bữa sáng?”. Câu phổ biến được xử lý trực tiếp, câu phức tạp cần mô hình phân loại. Lịch đã lưu, đề xuất và thực nạp là ba nguồn riêng. Hỏi tư vấn chỉ so sánh với mục tiêu hiện tại. Cần yêu cầu tạo rõ ràng để bắt đầu tác vụ.
+
+Khi bật `RAG_HYBRID_ENABLED=true`, truy vấn một mã thực phẩm rõ ràng yêu cầu khớp mã cả với ứng viên vector. Các đoạn trùng nội dung chỉ chiếm một trong năm vị trí bằng chứng. Xem [đánh giá truy xuất](docs/rag-hybrid-eval.md).
+
+Greenie phân tích nhật ký chỉ số trong 1–28 ngày. Thử “Phân tích cân nặng 7 ngày qua” rồi “Còn lượng nước thì sao?”. Các thống kê chỉ tính ngày đã ghi, kể cả giá trị 0 hợp lệ. Ngoài cân nặng và nước trên giao diện, chatbot đọc được dữ liệu giấc ngủ, số bước và năng lượng nhập thủ công nếu đã có. “Phân tích hồ sơ của tôi” đối chiếu cân nặng với đích và kcal mục tiêu với TDEE.

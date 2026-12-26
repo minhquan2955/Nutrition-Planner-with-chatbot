@@ -102,11 +102,10 @@ class RagRetriever {
                     FROM json_array_elements_text(s.vectors) AS q(vector)
                 )) AS score
             ) similarity
-            ORDER BY (s.original_code <> '' AND
-                      c.search_vector @@ plainto_tsquery('pg_catalog.simple', s.original_code)) DESC,
-                     f.fusion DESC, similarity.score DESC NULLS LAST, c.id LIMIT 5
+            WHERE s.original_code = '' OR c.search_vector @@ plainto_tsquery('pg_catalog.simple', s.original_code)
+            ORDER BY f.fusion DESC, similarity.score DESC NULLS LAST, c.id LIMIT 50
             """;
-        return db.query(connection -> {
+        var ranked = db.query(connection -> {
             var statement = connection.prepareStatement(sql);
             statement.setString(1, vectors);
             statement.setString(2, model);
@@ -118,8 +117,11 @@ class RagRetriever {
             statement.setArray(7, connection.createArrayOf("text",
                 lexical.stream().map(LexicalQueryBuilder.Query::code).toArray(String[]::new)));
             statement.setString(8, strategy == Mode.HYBRID && !queries.isEmpty()
-                ? LexicalQueryBuilder.build(queries.getFirst()).code() : "");
+                ? LexicalQueryBuilder.singleCode(queries.getFirst()) : "");
             return statement;
         }, (rs, row) -> new Chunk(rs.getObject("id", UUID.class), rs.getString("content"), rs.getDouble("score")));
+        // Duplicate pages in overlapping editions should not consume the evidence budget.
+        var seen = new java.util.HashSet<String>();
+        return ranked.stream().filter(chunk -> seen.add(chunk.content().strip())).limit(5).toList();
     }
 }

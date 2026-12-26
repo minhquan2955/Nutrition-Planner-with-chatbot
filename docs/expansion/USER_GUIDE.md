@@ -94,3 +94,16 @@ docker compose ps
    - **Tài khoản:** Tìm kiếm người dùng, chuyển trạng thái `ACTIVE` ↔ `LOCKED` (khi khóa sẽ thu hồi toàn bộ phiên đăng nhập ngay lập tức; hệ thống chặn tự khóa chính mình hoặc khóa Admin cuối cùng).
    - **Thực phẩm:** Thêm, sửa, xóa thực phẩm trong danh mục `food_lookup` (ảnh chỉ chấp nhận đường dẫn `/foods/...` hoặc `https://...`).
 2. **Tài liệu RAG (`/app?tab=documents`):** Nạp tệp PDF (≤ 20 MB), dán bản chép đối chiếu nếu cần, kiểm tra từng đoạn trích với trang PDF gốc rồi **Kích hoạt** cho Greenie sử dụng hoặc **Thu hồi** khi cần ngừng nguồn cũ.
+
+### Hỏi Greenie về dữ liệu của bạn
+
+- Hỏi “Hôm nay mình đã uống bao nhiêu nước?” rồi “Còn hôm qua?”. Nếu chưa ghi, Greenie sẽ báo thiếu dữ liệu. Mốc so sánh lấy từ hồ sơ hiện tại.
+- “Chỉ số hôm qua” xem nhật ký. “Hồ sơ của tôi” xem thông số và mục tiêu hiện tại.
+- “Thực đơn mai có gì?” xem lịch dự kiến. Hỏi tiếp “Còn bữa tối?” để xem riêng bữa đó. “Hôm nay mình đã ăn gì?” chỉ tính các món đã ghi vào nhật ký.
+- “Tư vấn thực đơn mới cho tôi ngày mai” đối chiếu lịch với mục tiêu. Muốn tạo, nhắn “Lên thực đơn ngày mai giúp mình”. Hỏi “Gợi ý vừa tạo có gì?” để xem lại. Gợi ý chưa kiểm tra dị ứng, thực phẩm loại trừ hoặc ngân sách.
+
+Bạn có thể hỏi “Phân tích các chỉ số mà tôi đã nhập trong 14 ngày qua”, “Cân nặng tuần này” rồi “Còn lượng nước thì sao?”. Greenie giữ khoảng ngày khi đổi chỉ số. “Tuần này” tính từ thứ Hai đến hôm nay, còn “7 ngày qua” tính cả hôm nay. Nếu chỉ hỏi “Phân tích cân nặng”, Greenie xem 7 ngày gần nhất. Hỏi “Phân tích hồ sơ của tôi” để so sánh cân nặng với mục tiêu và mức kcal mục tiêu với TDEE.
+
+Nhật ký chỉ số hỗ trợ mỗi lần từ 1 đến 28 ngày theo giờ Việt Nam. Trung bình chỉ tính ngày có ghi. Với một ngày, Greenie tìm lần ghi gần nhất trong 27 ngày trước để so sánh. Khi xem nhiều ngày, mức tăng hoặc giảm là chênh lệch giữa lần ghi đầu và cuối kỳ. Mốc so sánh trong hồ sơ là mốc hiện tại, kể cả khi xem lại ngày cũ. Các tra cứu thực đơn và nhật ký ăn uống vẫn áp dụng cho từng ngày.
+
+Câu trả lời cũ vẫn nằm trong hội thoại sau khi bạn sửa dữ liệu. Hỏi lại để lấy số liệu mới.

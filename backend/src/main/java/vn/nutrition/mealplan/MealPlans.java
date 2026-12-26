@@ -43,13 +43,13 @@ public class MealPlans {
     public record Job(UUID jobId, String status, UUID mealPlanId, String errorCode, LocalDate startDate, int dayCount,
                       ChatDecision chatDecision) {}
     record PlanHeader(UUID id, String explanation) {}
-    record Item(UUID recipeId, String recipeName, BigDecimal servings, BigDecimal kcal) {}
-    record Meal(String slot, List<Item> items) {}
-    record PlanDay(LocalDate date, BigDecimal targetKcal, BigDecimal totalKcal, List<Meal> meals) {}
+    public record Item(UUID recipeId, String recipeName, BigDecimal servings, BigDecimal kcal) {}
+    public record Meal(String slot, List<Item> items) {}
+    public record PlanDay(LocalDate date, BigDecimal targetKcal, BigDecimal totalKcal, List<Meal> meals) {}
     record Plan(UUID id, LocalDate date, BigDecimal targetKcal, BigDecimal totalKcal, String explanation,
                 List<Meal> meals, List<PlanDay> days) {}
-    record CalendarPlan(UUID id, PlanDay day, String explanation) {}
-    record CalendarDay(LocalDate date, CalendarPlan saved, CalendarPlan candidate) {}
+    public record CalendarPlan(UUID id, PlanDay day, String explanation) {}
+    public record CalendarDay(LocalDate date, CalendarPlan saved, CalendarPlan candidate) {}
     public record StartRequest(LocalDate startDate, int dayCount, BigDecimal requestedTargetKcal) {}
     public enum StartStatus { CREATED, ALREADY_ACTIVE, PROFILE_REQUIRED, METRICS_REQUIRED, MEAL_TARGET_MISMATCH, MEAL_AI_NOT_CONFIGURED }
     public record StartResult(StartStatus status, Job job) {}
@@ -177,7 +177,12 @@ public class MealPlans {
         }
     }
 
-    List<CalendarDay> calendar(UUID userId, LocalDate startDate, int dayCount) {
+    public List<PlanDay> suggestionDays(UUID owner, UUID planId) {
+        var suggestion = plan(owner, java.util.Objects.requireNonNull(planId));
+        return suggestion == null ? List.of() : suggestion.days();
+    }
+
+    public List<CalendarDay> calendar(UUID userId, LocalDate startDate, int dayCount) {
         validateRange(startDate, dayCount);
         return db.query("SELECT " + DAY_COLUMNS + """
             , p.explanation, x.candidate

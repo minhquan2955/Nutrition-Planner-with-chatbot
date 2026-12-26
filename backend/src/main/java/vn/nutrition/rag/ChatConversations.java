@@ -44,7 +44,7 @@ class ChatConversations {
     private static final int MAX_QUERY_TOKENS = 8000;
     private static final String NO_EVIDENCE =
         "Chưa đủ căn cứ trong tài liệu hiện có để mình trả lời câu này. Nếu đang hỏi về một món, bạn có thể ghi rõ tên món, cách chế biến và lượng ăn, ví dụ “250 g phở bò có bao nhiêu kcal?”.";
-    private static final String PROMPT_VERSION = "rag-answer-v5";
+    private static final String PROMPT_VERSION = "rag-answer-v6";
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final String RETRY_TEXT = "Thử tạo lại gợi ý thực đơn.";
     private static final Pattern GENERAL_PLAN = Pattern.compile("(?iu)^(?:tôi\\s+)?(?:đồng ý|chấp nhận|hãy tạo|tạo)\\s+(?:gợi ý|thực đơn)\\s+(?:thông thường|chung)(?:[.!]?|\\s+không kiểm tra ràng buộc[.!]?)$");
@@ -65,7 +65,11 @@ class ChatConversations {
     private record MessageRow(UUID id, String role, String content, OffsetDateTime createdAt,
                               MealAction mealAction, String mealNotice, LocalDate mealReviewDate) {}
     private record StoredRequest(String content, UUID retryOf, UUID reviewOf) {}
-    private record Turn(Answer answer, MealPlans.StartRequest mealRequest, String notice, String nutritionReply) {}
+    private record Turn(Answer answer, MealPlans.StartRequest mealRequest, String notice, String nutritionReply, String readContext) {
+        Turn(Answer answer, MealPlans.StartRequest request, String notice, String reply) {
+            this(answer, request, notice, reply, null);
+        }
+    }
     private record Answer(RagAi.Result result, List<Chunk> sources) {
         boolean supported() { return !sources.isEmpty(); }
     }
@@ -79,11 +83,12 @@ class ChatConversations {
     private final RagRetriever retriever;
     private final CatalogChatAnswers catalogAnswers;
     private final ChatMealChanges mealChanges;
+    private final PersonalChat personal;
     private final ThreadPoolExecutor workers = new ThreadPoolExecutor(0, 8, 30, TimeUnit.SECONDS,
         new SynchronousQueue<>(), Thread.ofVirtual().name("rag-chat-", 0).factory());
 
     ChatConversations(JdbcTemplate db, TransactionTemplate transactions, RagAi ai, ChatIntentResolver intents, MealPlans plans,
-                      RagRetriever retriever, CatalogChatAnswers catalogAnswers, ChatMealChanges mealChanges,
+                      RagRetriever retriever, CatalogChatAnswers catalogAnswers, ChatMealChanges mealChanges, PersonalChat personal,
                       @Value("${app.rag-chat-timeout-ms:30000}") long timeoutMs) {
         this.db = db;
         this.transactions = transactions;
@@ -97,6 +102,7 @@ class ChatConversations {
         this.retriever = retriever;
         this.catalogAnswers = catalogAnswers;
         this.mealChanges = mealChanges;
+        this.personal = personal;
     }
 
     @PreDestroy
@@ -254,10 +260,13 @@ class ChatConversations {
         if (decision.mealRequest() != null && requestId == null) {
             throw ApiException.field("requestId", "Cần mã yêu cầu để tạo gợi ý thực đơn.");
         }
+        var lookup = decision.lookup();
+        String personalReply = lookup == null ? null :
+            awaitWork(() -> personal.answer(account, id, lookup, text), deadline);
         Answer answer = null;
         String nutritionError = null;
         if (!decision.nutritionQuestion().isBlank()) {
-            boolean mixed = decision.mealRequest() != null || decision.notice() != null;
+            boolean mixed = lookup != null || decision.mealRequest() != null || decision.notice() != null;
             try {
                 long answerDeadline = mixed ? deadline - TimeUnit.MILLISECONDS.toNanos(Math.min(1500, timeoutMs / 3)) : deadline;
                 String questionForAnswer = mixed ? decision.nutritionQuestion() : text;
@@ -269,7 +278,9 @@ class ChatConversations {
                 nutritionError = "Chưa thể trả lời câu hỏi dinh dưỡng lúc này. Bạn có thể hỏi lại.";
             }
         }
-        return new Turn(answer, decision.mealRequest(), decision.notice() == null ? null : decision.notice().name(), nutritionError);
+        return new Turn(answer, decision.mealRequest(), decision.notice() == null ? null : decision.notice().name(),
+            personalReply == null ? nutritionError : nutritionError == null ? personalReply : personalReply + "\n\n" + nutritionError,
+            lookup == null ? null : lookup.context());
     }
 
     private String pendingRestriction(Account account, UUID id) {
@@ -374,7 +385,7 @@ class ChatConversations {
 
     private List<RagAi.RecentTurn> recentTurns(Account account, UUID id) {
         return db.query("""
-            SELECT u.content, COALESCE(a.meal_notice,
+            SELECT u.content, COALESCE(a.read_context, a.meal_notice,
                 CASE WHEN a.status='INSUFFICIENT_EVIDENCE' THEN a.status ELSE 'NUTRITION' END) AS outcome
             FROM chat_messages u JOIN chat_messages a
               ON a.conversation_id=u.conversation_id AND a.turn_index=u.turn_index AND a.role='ASSISTANT'
@@ -411,6 +422,8 @@ class ChatConversations {
             }
             String nutrition = calendar != null ? calendar.reply() : answer == null ? outcome.nutritionReply()
                 : answer.supported() ? result.content() : NO_EVIDENCE;
+            if (answer != null && outcome.readContext() != null)
+                nutrition = outcome.nutritionReply() + "\n\n" + nutrition;
             String reply = notice == null ? null : noticeText(notice);
             String content = nutrition == null ? reply : reply == null ? nutrition : nutrition + "\n\n" + reply;
             db.update("""
@@ -420,14 +433,16 @@ class ChatConversations {
             UUID message = db.queryForObject("""
                 INSERT INTO chat_messages(conversation_id,turn_index,role,content,status,model_name,prompt_version,
                                           response_time_ms,input_tokens,output_tokens,trace_id,meal_job_id,meal_action,meal_notice,
-                                          meal_review_date,meal_review_saved_id,meal_review_candidate_id)
-                VALUES (?,?,'ASSISTANT',?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id
+                                          meal_review_date,meal_review_saved_id,meal_review_candidate_id,read_context)
+                VALUES (?,?,'ASSISTANT',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id
                 """, UUID.class, id, turn, content == null ? noticeText("CLARIFY") : content,
                 answer != null && !answer.supported() ? "INSUFFICIENT_EVIDENCE" : "COMPLETE", result == null ? null : result.modelName(),
                 result == null ? null : PROMPT_VERSION, elapsed, result == null ? null : result.inputTokens(),
                 result == null ? null : result.outputTokens(), token, mealAction == null ? null : mealAction.jobId(),
                 mealAction == null ? null : mealAction.kind(), notice, review == null ? null : review.date(),
-                review == null ? null : review.savedId(), review == null ? null : review.candidateId());
+                review == null ? null : review.savedId(), review == null ? null : review.candidateId(),
+                "CREATED".equals(notice) ? "SUGGESTION:" + outcome.mealRequest().startDate()
+                    : outcome == null ? null : outcome.readContext());
             int index = 0;
             for (Chunk source : answer == null ? List.<Chunk>of() : answer.sources()) {
                 db.update("""
@@ -454,8 +469,8 @@ class ChatConversations {
             case "LOW_MOOD" -> "Có vẻ hôm nay không dễ dàng với bạn. Nếu muốn, bạn có thể kể mình nghe chuyện gì đã xảy ra.";
             case "CHAT" -> "Được chứ, mình đang nghe đây. Bạn muốn bắt đầu từ chuyện gì?";
             case "INTRO" -> "Mình là Greenie, trợ lý AI về dinh dưỡng. Bạn có thể hỏi mình về món ăn, khẩu phần hoặc nhờ mình lên thực đơn.";
-            case "HELP" -> "Mình có thể tính theo lượng bạn ăn, giải thích kiến thức từ tài liệu PDF hoặc tạo thực đơn 1 hay 7 ngày theo hồ sơ. Bạn thử hỏi “250 g phở bò có bao nhiêu đạm?”, “Chất xơ là gì?” hoặc “Lên thực đơn từ ngày mai giúp mình”.";
-            case "TRACKING" -> "Vào Tổng quan → Theo dõi chỉ số, chọn chỉ số và ngày, nhập giá trị rồi bấm Ghi lại. Khi có dữ liệu của hai ngày, bạn sẽ thấy biểu đồ.";
+            case "HELP" -> "Mình có thể xem nước đã uống, chỉ số, nhật ký ăn và thực đơn theo ngày, giải thích kiến thức từ tài liệu PDF hoặc tạo thực đơn 1 hay 7 ngày theo hồ sơ. Bạn thử hỏi “250 g phở bò có bao nhiêu đạm?”, “Chất xơ là gì?” hoặc “Lên thực đơn từ ngày mai giúp mình”.";
+            case "TRACKING" -> "Vào Tổng quan → Theo dõi sức khỏe, chọn chỉ số và ngày, nhập giá trị rồi bấm Ghi lại. Khi có dữ liệu của hai ngày, bạn sẽ thấy biểu đồ.";
             case "THANKS" -> "Không có gì, rất vui được giúp bạn!";
             case "GOODBYE" -> "Tạm biệt bạn, hẹn gặp lại nhé!";
             case "ACK" -> "Ừ, mình nghe đây. Bạn cứ hỏi tiếp nhé!";

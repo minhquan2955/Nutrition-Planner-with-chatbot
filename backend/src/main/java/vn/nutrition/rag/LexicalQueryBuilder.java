@@ -19,6 +19,15 @@ final class LexicalQueryBuilder {
 
     record Query(List<String> terms, String code) {}
 
+    static String singleCode(String input) {
+        String code = build(input).code();
+        if (code.isEmpty()) return "";
+        // A comparison may mention multiple codes, including “mã 1013 và 1014”.
+        return Pattern.compile("\\b[0-9]{3,8}\\b").matcher(input).results()
+            .anyMatch(m -> !m.group().equals(code) && !input.substring(m.end()).matches("(?is)^\\s*(?:g|gam|ml|kcal)\\b.*"))
+            ? "" : code;
+    }
+
     static Query build(String input) {
         String folded = MARKS.matcher(Normalizer.normalize(input.toLowerCase(Locale.ROOT),
             Normalizer.Form.NFD)).replaceAll("").replace('đ', 'd');

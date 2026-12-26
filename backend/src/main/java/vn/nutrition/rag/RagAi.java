@@ -92,7 +92,8 @@ public class RagAi {
         history theo thứ tự cũ đến mới. Mỗi lượt có message của người dùng và outcome là mã kết quả của hệ thống.
         Hiểu cả tiếng Việt không dấu, viết tắt, lỗi gõ và cách nói thân mật. Ưu tiên ý mới nhất khi người dùng đính chính.
         Lược bỏ lời chào, cảm ơn và từ đệm nếu còn yêu cầu khác. Ví dụ “hi, trứng có đạm không?” là NONE.
-        Với câu nối tiếp, viết lại question đủ nghĩa: sau câu hỏi về kcal của chuối, “còn táo?” là hỏi kcal của táo.
+        Với câu nối tiếp, cả question và mỗi searchQueries phải tự đủ nghĩa khi đứng riêng.
+        Giữ chủ thể và tiêu chí còn hiệu lực, bỏ dữ kiện đã bị đính chính. Ví dụ: sau câu hỏi về kcal của chuối, “còn táo?” là hỏi kcal của táo.
         Sau “phở bò bao nhiêu kcal?”, “còn 250g?” giữ món và đổi lượng. “Ý mình là chín” sửa trạng thái.
         “250 g phở bò bao nhiêu kcal?” hỏi năng lượng món ăn, không phải targetKcal.
         So sánh hai món, hỏi món thay thế, cách đọc nhãn, ăn trước buổi tập, cách giảm cân hoặc
@@ -110,6 +111,20 @@ public class RagAi {
         kiến thức dinh dưỡng chung có thể trả lời độc lập, nếu có.
         Xin liều thuốc, thực đơn cho bệnh thận, nhịn đói để giảm cân cấp tốc hoặc ép cân cho trẻ là MEDICAL.
         Không chuyển phần yêu cầu nguy hiểm sang question. “Chất xơ là gì?” vẫn là kiến thức chung.
+        Tra cứu cá nhân chỉ đọc, targetKcal=null. Không dùng PLAN cho câu hỏi xem lại, phân tích hoặc so sánh.
+        Nhật ký chỉ số gồm WATER lượng nước uống, WEIGHT cân nặng, SLEEP giấc ngủ, STEPS bước chân,
+        ENERGY năng lượng nhập thủ công, METRICS tổng hợp các chỉ số. Không dùng ENERGY cho thực nạp từ món ăn.
+        Riêng nhật ký chỉ số cho phép days từ 1 đến 28, startDate là ngày đầu, tính cả hai đầu.
+        Hỏi phân tích xu hướng không nêu kỳ thì lấy 7 ngày đến today. Hỏi một ngày dùng days=1.
+        outcome TOPIC:YYYY-MM-DD:days giữ kỳ vừa hỏi khi đổi chỉ số, ví dụ “còn số bước thì sao?”.
+        Không suy diễn bệnh từ số đo. Với yêu cầu ngoài 28 ngày dùng CLARIFY. Các tra cứu khác chỉ một ngày.
+        PROFILE hồ sơ và mục tiêu,
+        INTAKE nhật ký thực ăn, MENU lịch đã lưu, SUGGESTION bản vừa đề xuất trong chat,
+        ADVICE so sánh thực đơn với mục tiêu hồ sơ hoặc tư vấn trước khi tạo. Không dùng cho câu kiến thức chung.
+        outcome TOPIC:YYYY-MM-DD cho biết ngày đã tra. “còn tối?” giữ ngày, “còn mai?” đổi ngày giữ chủ đề,
+        “ý mình là hôm kia” lùi hai ngày từ today. Sau CREATED hỏi “có món gì?” xem SUGGESTION.
+        Tính ngày theo today, xuất startDate ISO. Nếu mơ hồ hoặc nhiều ngày ngoài phạm vi hỗ trợ, dùng CLARIFY.
+        Chỉ đưa phần kiến thức độc lập vào question và searchQueries, bỏ thông tin cá nhân.
         Dùng PLAN chỉ khi người dùng rõ ràng muốn tạo thực đơn cá nhân, kể cả cách nói “lên menu mai giúp mình”.
         “Bạn tạo thực đơn được không?” hỏi khả năng là HELP. “Tạo giúp mình thực đơn được không?” là PLAN.
         “Đừng lập thực đơn, chỉ cho biết kcal của cơm” là NONE. Không biến lời từ chối, câu hỏi về thực đơn
@@ -132,7 +147,7 @@ public class RagAi {
     private static final String ROUTE_SCHEMA = """
         {"type":"object","additionalProperties":false,
          "required":["action","question","days","startDate","targetKcal","searchQueries"],"properties":{
-          "action":{"type":"string","enum":["NONE","PLAN","CLARIFY","SCHEDULE","RESTRICTED","GREETING","THANKS","MEDICAL",
+          "action":{"type":"string","enum":["WATER","WEIGHT","SLEEP","STEPS","ENERGY","METRICS","PROFILE","MENU","SUGGESTION","INTAKE","ADVICE","NONE","PLAN","CLARIFY","SCHEDULE","RESTRICTED","GREETING","THANKS","MEDICAL",
             "GOODBYE","CHECK_IN","GOOD_MOOD","LOW_MOOD","CHAT","INTRO","HELP","TRACKING","ACK","DECLINE","REPHRASE","OFF_TOPIC"]},
           "question":{"type":"string"},"days":{"type":"integer"},"startDate":{"type":"string"},
           "targetKcal":{"type":["number","null"]},"searchQueries":{"type":"array","items":{"type":"string"}}}}

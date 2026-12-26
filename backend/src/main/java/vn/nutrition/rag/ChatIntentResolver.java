@@ -20,7 +20,12 @@ class ChatIntentResolver {
         GREETING, WELCOME_BACK, THANKS, GOODBYE, CHECK_IN, GOOD_MOOD, LOW_MOOD, CHAT,
         INTRO, HELP, TRACKING, ACK, DECLINE, REPHRASE, OFF_TOPIC
     }
-    record Decision(String nutritionQuestion, MealPlans.StartRequest mealRequest, Notice notice, List<String> searchQueries) {}
+    record Decision(String nutritionQuestion, MealPlans.StartRequest mealRequest, Notice notice, List<String> searchQueries,
+                    PersonalChat.Lookup lookup) {
+        Decision(String question, MealPlans.StartRequest plan, Notice notice, List<String> queries) {
+            this(question, plan, notice, queries, null);
+        }
+    }
 
     private final RagAi ai;
 
@@ -46,7 +51,17 @@ class ChatIntentResolver {
                 default -> Notice.ACK;
             });
         }
-        Decision result = parse(ai.route(message, history, today, timeout), today);
+        var lookup = PersonalChat.recognize(key, previous, today);
+        if (lookup != null) return new Decision("", null, null, List.of(), lookup);
+        var route = ai.route(message, history, today, timeout);
+        // Only override a model date for an unambiguous, single-date creation request.
+        if (route instanceof com.fasterxml.jackson.databind.node.ObjectNode object
+                && "PLAN".equals(route.path("action").asText())
+                && key.matches("(?:tao|lap|len|lam) (?:thuc don|menu) (?:tu )?(?:ngay )?(?:hom nay|mai|kia)(?: giup (?:minh|toi))?")) {
+            int offset = key.contains("mai") ? 1 : key.contains("kia") ? 2 : 0;
+            route = object.deepCopy().put("startDate", today.plusDays(offset).toString());
+        }
+        Decision result = parse(route, today);
         if (result.mealRequest() != null && NEGATED_PLAN.matcher(key).find()) {
             return result.nutritionQuestion().isEmpty() ? notice(Notice.DECLINE)
                 : new Decision(result.nutritionQuestion(), null, null, result.searchQueries());
@@ -110,6 +125,21 @@ class ChatIntentResolver {
         String question = node.path("question").textValue().strip();
         var queries = question.isEmpty() ? List.<String>of() : searchQueries(node.path("searchQueries"));
         return switch (node.path("action").textValue()) {
+            case "WATER", "WEIGHT", "SLEEP", "STEPS", "ENERGY", "METRICS", "PROFILE", "MENU", "SUGGESTION", "INTAKE", "ADVICE" -> {
+                try {
+                    String raw = node.path("startDate").textValue();
+                    var date = raw.isBlank() ? today : LocalDate.parse(raw);
+                    var topic = PersonalChat.Topic.valueOf(node.path("action").textValue());
+                    int days = node.path("days").intValue();
+                    if (days < 1 || days > (topic.diary() ? 28 : 1)) yield notice(Notice.CLARIFY);
+                    if (raw.isBlank()) date = today.minusDays(days - 1);
+                    if (date.getYear() < 1 || date.getYear() > 9999 || date.plusDays(days - 1).getYear() > 9999)
+                        yield notice(Notice.CLARIFY);
+                    yield new Decision(question, null, null, queries, new PersonalChat.Lookup(topic, date, days));
+                } catch (DateTimeParseException invalid) {
+                    yield notice(Notice.CLARIFY);
+                }
+            }
             case "NONE" -> new Decision(question, null, question.isEmpty() ? Notice.CLARIFY : null, queries);
             case "CLARIFY" -> new Decision(question, null, Notice.CLARIFY, queries);
             case "SCHEDULE" -> new Decision(question, null, Notice.SCHEDULE, queries);

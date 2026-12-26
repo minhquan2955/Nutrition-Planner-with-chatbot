@@ -70,6 +70,76 @@ class ChatApiTest {
             .put("startDate", "").putNull("targetKcal"));
     }
 
+    @Test void personalReadsUseOnlyOwnedRowsAndRememberTheDateWithoutAi() throws Exception {
+        Session user = login();
+        Session other = login();
+        String id = conversation(user);
+        var today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        db.update("INSERT INTO metric_diary(user_id,metric,day,amount) VALUES (?,'WATER',?,750),(?,'WATER',?,1234)",
+            UUID.fromString(user.userId()), today, UUID.fromString(other.userId()), today);
+        mvc.perform(send(user, id, "Hôm nay mình đã uống bao nhiêu nước?")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("750 ml")));
+        mvc.perform(send(user, id, "Còn hôm qua?")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[3].content").value(containsString("chưa ghi")));
+        mvc.perform(send(user, id, "Menu mai")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[5].content").value(containsString("chưa lưu")));
+        mvc.perform(send(user, id, "Còn bữa tối?")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[7].content").value(containsString(
+                today.plusDays(1).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu")))));
+        mvc.perform(send(user, id, "Hôm nay đã ăn gì?")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[9].content").value(containsString("chưa có món")));
+        verifyNoInteractions(ai);
+    }
+
+    @Test void metricAnalysisIgnoresMissingDaysAndOtherAccountsAndKeepsPeriod() throws Exception {
+        Session user = login();
+        Session other = login();
+        var owner = UUID.fromString(user.userId());
+        String id = conversation(user);
+        var today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        db.update("""
+            INSERT INTO metric_diary(user_id,metric,day,amount) VALUES
+            (?,'WEIGHT',?,78),(?,'WEIGHT',?,71.5),(?,'WEIGHT',?,70),(?,'WEIGHT',?,92),
+            (?,'STEPS',?,0),(?,'STEPS',?,3000),(?,'ENERGY',?,1430),(?,'SLEEP',?,6.5)
+            """, owner, today.minusDays(7), owner, today.minusDays(6), owner, today,
+            UUID.fromString(other.userId()), today.minusDays(2), owner, today.minusDays(4), owner, today,
+            owner, today, owner, today);
+        mvc.perform(send(user, id, "Phân tích cân nặng của mình 7 ngày qua")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("2/7 ngày")))
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("70,75 kg")))
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("Giảm 1,5 kg")));
+        mvc.perform(send(user, id, "Còn số bước thì sao?")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[3].content").value(containsString("1500 bước")))
+            .andExpect(jsonPath("$.messages[3].content").value(containsString("2/7 ngày")));
+        mvc.perform(send(user, id, "Chỉ số hôm nay")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[5].content").value(containsString("6,5 giờ")))
+            .andExpect(jsonPath("$.messages[5].content").value(containsString("1430 kcal")))
+            .andExpect(jsonPath("$.messages[5].content").value(containsString("Giảm 1,5 kg")))
+            .andExpect(jsonPath("$.messages[5].content").value(containsString("Chưa đủ hai lần")));
+        verifyNoInteractions(ai);
+    }
+
+    @Test void mixedWaterAndKnowledgeKeepsPersonalRecordsOutOfRetrieval() throws Exception {
+        Session user = login();
+        String id = conversation(user);
+        var today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        db.update("INSERT INTO metric_diary(user_id,metric,day,amount) VALUES (?,'WATER',?,875)",
+            UUID.fromString(user.userId()), today);
+        var source = document("ACTIVE", MODEL, 1);
+        String knowledge = "Bánh phở bao nhiêu kcal?";
+        when(ai.route(anyString(), anyList(), any(), any())).thenReturn(json.createObjectNode()
+            .put("action", "WATER").put("question", knowledge).put("days", 1)
+            .put("startDate", today.toString()).putNull("targetKcal"));
+        when(ai.answer(anyString(), anyList(), anyList(), any())).thenReturn(new RagAi.Result(true,
+            "143 kcal trên 100 g.", List.of(source.chunk()), "fixture-chat", 16, 25));
+        mvc.perform(send(user, id, "Nay mình đã uống bao nhiêu nước và bánh phở bao nhiêu kcal?"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("875 ml")))
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("143 kcal")))
+            .andExpect(jsonPath("$.messages[1].sources[0].pageStart").value(26));
+        verify(ai).embed(org.mockito.ArgumentMatchers.eq(List.of(knowledge)), any());
+    }
+
     @Test void mixedTurnWithMissingProfileKeepsTheCitedAnswer() throws Exception {
         var document = document("ACTIVE", MODEL, 1);
         Session user = login();
@@ -271,6 +341,9 @@ class ChatApiTest {
         var vietnameseOnly = document("ACTIVE", MODEL, 1);
         var evidence = document("ACTIVE", MODEL, 1);
         var englishOnly = document("ACTIVE", MODEL, 1);
+        db.update("UPDATE rag_chunks SET content=? WHERE id=?", "Nhãn thực phẩm", vietnameseOnly.chunk());
+        db.update("UPDATE rag_chunks SET content=? WHERE id=?", "Food label", englishOnly.chunk());
+        db.update("UPDATE rag_chunks SET content=? WHERE id=?", "Nguồn dị nguyên cạnh danh sách thành phần", evidence.chunk());
         db.update("UPDATE rag_chunks SET embedding=CAST(? AS public.vector),page_start=2,page_end=2 WHERE id=?",
             RagAi.vector(vector(.6f, .8f)), evidence.chunk());
         db.update("UPDATE rag_chunks SET embedding=CAST(? AS public.vector) WHERE id=?",
@@ -315,7 +388,17 @@ class ChatApiTest {
         assertThat(retriever.search(MODEL, List.of("banh pho tuoi"), embeddings))
             .extracting(RagRetriever.Chunk::id).containsExactly(active.chunk());
         assertThat(retriever.search(MODEL, List.of("Mã 1014 100 g"), embeddings)).isEmpty();
+        assertThat(retriever.search(MODEL, List.of("Mã 1014 100 g"), List.of(vector(-1)))).isEmpty();
         assertThat(retriever.search(MODEL, List.of("kcal 100 g"), embeddings)).isEmpty();
+    }
+
+    @Test void duplicatePassagesDoNotCrowdOutOtherEvidence() {
+        for (int i = 0; i < 6; i++) document("ACTIVE", MODEL, 1);
+        var other = document("ACTIVE", MODEL, 1);
+        db.update("UPDATE rag_chunks SET content='Thông tin khác' WHERE id=?", other.chunk());
+        var retriever = new RagRetriever(db, false, .30, 10, 60);
+        assertThat(retriever.search(MODEL, List.of("Bánh phở"), List.of(vector(1))))
+            .hasSize(2).extracting(RagRetriever.Chunk::id).contains(other.chunk());
     }
 
     @Test void simpleCatalogQuestionsWorkWithoutAnActivePdfOrAiCall() throws Exception {
@@ -348,6 +431,43 @@ class ChatApiTest {
         mvc.perform(send(user, id, "Còn 125 g thì sao?"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.messages[7].content").value(containsString("6,5 g đạm")));
+        verifyNoInteractions(ai);
+    }
+
+    @Test void calendarAdviceUsesSavedAndPendingSnapshotsWithoutStartingJobs() throws Exception {
+        Session user = login();
+        UUID owner = UUID.fromString(user.userId());
+        String id = conversation(user);
+        var today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        mvc.perform(put("/api/v1/me/profile").cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
+            .contentType("application/json").content(json.writeValueAsString(Map.of(
+                "expectedVersion", 0, "birthDate", today.minusYears(30), "sexForFormula", "MALE", "heightCm", 175,
+                "weightKg", 70, "activityLevel", "SEDENTARY", "goal", "MAINTAIN")))).andExpect(status().isOk());
+        var date = today.plusDays(1);
+        UUID saved = mealDay(date, null, owner);
+        UUID pending = mealDay(date, null, owner);
+        for (var day : List.of(saved, pending)) {
+            UUID meal = db.queryForObject("""
+                INSERT INTO meals(id,plan_day_id,meal_slot,sequence_number)
+                VALUES (gen_random_uuid(),?,'BREAKFAST',1) RETURNING id
+                """, UUID.class, day);
+            db.update("""
+                INSERT INTO meal_plan_items(meal_id,recipe_id,sequence_number,serving_multiplier,
+                                            recipe_name_snapshot,ingredient_snapshot_json,kcal)
+                SELECT ?,id,1,1,?,'[]'::jsonb,450 FROM recipes LIMIT 1
+                """, meal, day.equals(saved) ? "Cơm gà" : "Bún cá");
+        }
+        db.update("INSERT INTO meal_plan_calendar(user_id,date,saved_day_id,candidate_day_id) VALUES (?,?,?,?)",
+            owner, date, saved, pending);
+        mvc.perform(send(user, id, "Tư vấn thực đơn mới cho tôi ngày mai")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("Cơm gà")))
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("Bún cá")))
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("thấp hơn")))
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("TDEE")));
+        mvc.perform(send(user, id, "Thực đơn mai")).andExpect(status().isOk());
+        mvc.perform(send(user, id, "Còn bữa sáng?")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[5].content").value(containsString("Sáng (450 kcal)")));
+        assertThat(db.queryForObject("SELECT count(*) FROM meal_plan_jobs", Integer.class)).isZero();
         verifyNoInteractions(ai);
     }
 

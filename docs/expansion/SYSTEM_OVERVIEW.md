@@ -84,3 +84,13 @@ flowchart LR
 | **V32** | `V32__profile_target_weight.sql` | Thêm cột `target_weight_kg` vào `nutrition_profiles` (tự gán bằng `weight_kg` cho hồ sơ `MAINTAIN`). |
 | **V33** | `V33__food_diary.sql` | Tạo bảng `food_diary_entries` lưu nhật ký ăn uống thực tế tách bạch với thực đơn dự kiến. |
 | **V34** | `V34__user_avatar.sql` | Thêm cột `avatar_data`, `avatar_content_type`, `avatar_updated_at` vào `users` để hỗ trợ đổi/xóa ảnh đại diện người dùng. |
+
+### Truy xuất cá nhân trong Greenie (V35)
+
+`ChatIntentResolver` nhận diện cục bộ các mẫu câu tiếng Việt phổ biến và dùng bộ phân loại có schema cho câu khác. `PersonalChat` đọc theo tài khoản đã xác thực từ ProfileService, metric_diary, food_diary_entries, lịch MealPlans và tác vụ thành công trong hội thoại. Mốc nước và kcal hiện tại lấy từ hồ sơ, kcal lúc lập lấy từ thực đơn. Câu trả lời cá nhân nằm trong lịch sử chat. V35 bổ sung read_context có thể để trống cho lượt cũ, chứa chủ đề và ngày ISO cho lượt mới. Bộ định tuyến nhận câu người dùng đã lọc cùng mã kết quả, không nhận bản ghi sức khỏe từ truy vấn.
+
+Câu kết hợp tra cứu cá nhân và kiến thức có hai phần trả lời. Chỉ phần kiến thức sử dụng bằng chứng PDF. Sau RRF, Hybrid lọc ứng viên theo mã đơn trong câu gốc. Bộ truy xuất xét tối đa 50 ứng viên đã xếp hạng và chọn tối đa 5 nội dung khác nhau. Mỗi trích dẫn giữ ID của đoạn được chọn.
+
+### Phân tích chỉ số
+
+`MetricAnalysis` truy vấn `metric_diary` theo chủ tài khoản và khoảng ngày, tách nhóm WEIGHT, WATER, SLEEP, STEPS và ENERGY. METRICS lấy tổng hợp. Một ngày chỉ trả các chỉ số có ghi vào ngày đó và so với lần gần nhất trong 27 ngày trước. Kỳ 2–28 ngày dùng số ngày có dữ liệu làm mẫu số và so sánh điểm đầu với điểm cuối. Cân nặng được đối chiếu theo khoảng cách tuyệt đối tới mục tiêu hiện tại. Hồ sơ thiếu metrics vẫn xem được nhật ký. Phân tích chạy trong backend, không dùng mô hình để tính số liệu. `read_context` bổ sung độ dài kỳ khi lớn hơn một ngày và vẫn đọc được lượt cũ.

@@ -76,3 +76,10 @@ Chọn kiểm thử theo phần thay đổi. Xem [README](README.md#phát-triể
 - **Dữ liệu mẫu** — chạy `python scripts/verify-fixtures.py` từ gốc với `pypdf`. Khi đánh giá tìm kiếm, dùng [50 câu có gán nhãn](docs/fixtures/rag-evidence-50.tsv). Hit@5 đo khả năng tìm thấy bằng chứng, độ đúng của câu trả lời cần đánh giá riêng.
 - **Đồng bộ tài liệu bắt buộc (Docs-as-Code):** Mỗi lần thêm/sửa tính năng, đổi API, thêm migration hoặc thêm biến môi trường trong `.env.example`, **bắt buộc cập nhật đồng thời** [README.md](README.md), [AGENTS.md](AGENTS.md), [SYSTEM_OVERVIEW.md](docs/expansion/SYSTEM_OVERVIEW.md) và [USER_GUIDE.md](docs/expansion/USER_GUIDE.md) (nếu thay đổi luồng thao tác người dùng) ngay trong cùng đợt thay đổi để tài liệu luôn khớp 100% với mã nguồn. Giữ nguyên các tài liệu đặc tả gốc (`PLAN (1).md`, `Danh_sach_30_bang_CSDL.md`, `Ke_hoach_TTCS_6_phase_va_User_Story.md`, `Bao_cao_TTCS_FINAL.docx`).
 - **Báo cáo** — ghi lệnh đã chạy, kết quả và phần chưa kiểm chứng. Khi nghiệm thu, gắn bằng chứng với mã US/FR/NFR/TC tương ứng. Tách kết quả giả lập khỏi số đo với OpenAI thật.
+
+### Tra cứu cá nhân trong Greenie
+
+- Kiểm tra `PersonalChat`, `ChatIntentResolver`, `ChatConversations`, `PersonalChatTest` và `ChatApiTest`. V35 lưu chủ đề và ngày ISO trong `read_context`. Chỉ dùng ngữ cảnh thuộc hội thoại hiện tại. Lấy lại dữ liệu theo Account mỗi lượt, không đưa kết quả cá nhân vào embedding hay prompt PDF.
+- Phân biệt MENU (lịch), SUGGESTION (gợi ý gần nhất trong chat), INTAKE (nhật ký ăn) và ADVICE (so sánh chỉ đọc). Giữ luồng xác nhận ghi đè riêng. Kiểm tra câu nối tiếp qua giao năm, thiếu bản ghi, hai tài khoản, mã ngoài kho có vector gần và các đoạn trùng nội dung.
+
+- Khi sửa `MetricAnalysis`, kiểm tra kỳ 1–28 ngày, thứ Hai đầu tuần, ngày trống, giá trị 0, một điểm, đổi chỉ số giữ kỳ và trường hợp cân nặng vượt mục tiêu. `read_context` dùng dạng `TOPIC:YYYY-MM-DD[:days]`, ngày đầu tính trong kỳ. Phân biệt ENERGY trong metric_diary với INTAKE trong food_diary_entries. Chỉ đối chiếu với mục tiêu hiện tại khi có chỉ số ước tính.
