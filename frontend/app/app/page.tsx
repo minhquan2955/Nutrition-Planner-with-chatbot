@@ -71,6 +71,7 @@ async function fetchProfile() {
 export default function Page() {
   const [account, setAccount] = useState<Account | null>(null);
   const [profile, setProfile] = useState<ProfileView | null>(null);
+  const [onboarding, setOnboarding] = useState(false);
   const [screen, setScreen] = useState<Screen>("dashboard");
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -94,8 +95,10 @@ export default function Page() {
         setAccount(user);
         const p = await fetchProfile();
         if (active) {
-          const initial = screenFromUrl(user.role) ?? (p || window.location.hash === "#checklist" ? "dashboard" : "metrics");
+          const requested = screenFromUrl(user.role);
+          const initial = requested ?? (p || window.location.hash === "#checklist" ? "dashboard" : "metrics");
           setProfile(p);
+          setOnboarding(!p && !requested && window.location.hash !== "#checklist");
           setScreen(initial);
           const targetUrl = window.location.hash === "#checklist" && initial === "dashboard" ? "/app#checklist" : screenUrl(initial);
           window.history.replaceState({ nutriScreen: initial }, "", targetUrl);
@@ -130,6 +133,7 @@ export default function Page() {
     const p = await loadProfile();
     const initial = p ? "dashboard" : "metrics";
     setAccount(user);
+    setOnboarding(!p);
     setScreen(initial);
     window.history.replaceState({ nutriScreen: initial }, "", screenUrl(initial));
     setError(null);
@@ -137,7 +141,7 @@ export default function Page() {
   }
   function signedOut(message = "") {
     window.history.replaceState(null, "", "/app");
-    setMenuOpen(false); setAccount(null); setProfile(null); setError(null); setNotice(message);
+    setMenuOpen(false); setAccount(null); setProfile(null); setOnboarding(false); setError(null); setNotice(message);
   }
   async function logout() {
     try { await api("/auth/logout", "POST"); signedOut("Bạn đã đăng xuất."); }
@@ -145,6 +149,7 @@ export default function Page() {
   }
   function navigate(next: Screen, range?: Range) {
     setSearch("");
+    setOnboarding(false);
     if (next === "chat") setChatDraft("");
     if (next === "meals") setMealRange(range);
     if (next !== screen) {
@@ -212,12 +217,17 @@ export default function Page() {
           <div className="metrics-layout">
             <ProfileForm key={profile?.version || 0} current={profile} account={account}
               onSave={p => {
+                const shouldEnterDashboard = onboarding && !profile;
                 const hadProfile = !!profile;
                 saveProfile(p);
-                if (!hadProfile) navigate("dashboard");
-                setNotice(hadProfile ? "Đã cập nhật chỉ số." : "Đã lưu hồ sơ.");
+                setOnboarding(false);
+                if (shouldEnterDashboard) {
+                  navigate("dashboard");
+                } else {
+                  setNotice(hadProfile ? "Đã cập nhật chỉ số." : "Đã lưu hồ sơ và tính chỉ số.");
+                }
               }}
-              onDelete={() => { setProfile(null); setNotice("Đã xóa hồ sơ hiện tại."); }}
+              onDelete={() => { setProfile(null); setOnboarding(false); setNotice("Đã xóa hồ sơ hiện tại."); }}
               onReload={async () => { await loadProfile(); }} />
             <MetricsDetails view={profile} openMeals={() => navigate("meals")} />
           </div>
