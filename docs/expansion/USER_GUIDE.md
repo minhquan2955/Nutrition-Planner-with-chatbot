@@ -64,7 +64,7 @@ docker compose ps
 
 ## 4. Luồng sử dụng cho Người dùng (`ROLE_USER`)
 
-1. **Đăng ký / Đăng nhập (`/app`):** Mật khẩu yêu cầu tối thiểu 12 ký tự. Lần đầu đăng nhập sẽ chuyển sang **Hồ sơ cá nhân** để nhập thông số cơ thể và **Cân nặng mục tiêu (kg)**:
+1. **Đăng ký / Đăng nhập (`/app`):** Mật khẩu yêu cầu tối thiểu 12 ký tự. Lần đầu đăng nhập (khi chưa có hồ sơ) sẽ chuyển thẳng sang mục **Chỉ số (`/app?tab=metrics`)** để nhập thông số cơ thể và **Cân nặng mục tiêu (kg)**:
    - Chọn *Duy trì cân nặng*: tự khớp cân nặng hiện tại.
    - Chọn *Giảm cân* / *Tăng cân* / *Tăng cơ*: bắt buộc nhập cân nặng mục tiêu hợp lệ theo hướng mục tiêu; có cảnh báo an toàn tức thì nếu BMI tại mốc mục tiêu `< 18,5`.
 2. **Tổng quan (`/app`):**
@@ -78,7 +78,10 @@ docker compose ps
 4. **Thực đơn (`/app?tab=meals`):** Xem lịch 1 ngày hoặc 7 ngày, bấm **Tạo thực đơn với AI** hoặc **Chỉnh thực đơn** thủ công. Ngày đã có thực đơn cũ sẽ giữ bản so sánh để người dùng quyết định **Dùng gợi ý mới**, **Giữ thực đơn cũ** hoặc **Chỉnh gợi ý mới** (lưu xong sẽ tự hoàn tất trạng thái *Cần xem lại*).
 5. **Đi chợ (`/app?tab=grocery`):** Tự động gom khối lượng nguyên liệu (`g`/`kg`) từ thực đơn đã lưu theo **1 ngày** (mặc định từ hôm nay), **2 ngày**, **3 ngày** hoặc **7 ngày**, hiển thị chi tiết phân bổ từng ngày/bữa/món (gam), đánh dấu đã mua, lọc theo tên và sao chép danh sách.
 6. **Báo cáo (`/app?tab=reports`):** Xem thống kê thực nạp theo **1 ngày / 7 ngày / 30 ngày**, tỷ lệ tuân thủ mục tiêu (±10%), biểu đồ phân bổ Protein–Carb–Fat, tiến độ cân nặng mục tiêu và lượng nước trung bình.
-7. **Tra cứu (`/app?tab=catalog`), Chỉ số (`/app?tab=metrics`) & Hồ sơ (`/app?tab=profile`):** Tra cứu 180 thực phẩm, tải lên/đổi/xóa **ảnh đại diện** (PNG/JPG/WebP ≤ 5 MB) và cập nhật thông số/mục tiêu để tính lại lộ trình.
+7. **Tra cứu (`/app?tab=catalog`), Chỉ số (`/app?tab=metrics`) & Tài khoản (`/app?tab=account`):**
+   - **Tra cứu:** Tìm nhanh 180 thực phẩm Việt Nam có dấu/không dấu.
+   - **Chỉ số:** Nơi duy nhất nhập/sửa thông số cơ thể, cân nặng mục tiêu (hoặc xóa hồ sơ hiện tại) và xem ngay bảng phân tích BMI, BMR, TDEE, Macro cùng số tuần lộ trình.
+   - **Tài khoản** *(bấm trực tiếp vào ảnh đại diện/tên ở góc trên phải)*: Quản lý **ảnh đại diện** (PNG/JPG/WebP ≤ 5 MB), tên hiển thị, ngày sinh, đổi mật khẩu, giờ nhắc checklist và xem thẻ tóm tắt chỉ số hiện tại kèm nút mở nhanh sang mục **Chỉ số**.
 8. **Greenie (`/app?tab=chat`):** Đặt câu hỏi dinh dưỡng tiếng Việt, mở trực tiếp đúng trang PDF trích dẫn hoặc yêu cầu tạo thực đơn 1/7 ngày trong hội thoại (hội thoại tự động đặt tên theo câu hỏi đầu tiên; thực đơn 1 ngày từ chat yêu cầu bấm **Chấp nhận** / **Từ chối** trước khi lưu vào lịch, thực đơn 7 ngày tự lưu ngày trống và giữ bản so sánh cho ngày đã có thực đơn, kèm nút **Mở lịch Thực đơn →**).
 9. **Điều hướng trình duyệt:** Tất cả tab đều đồng bộ URL `?tab=...`, hỗ trợ đầy đủ nút **Trở về (`<`)**, **Tiến tới (`>`)** và **F5 tải lại trang**.
 

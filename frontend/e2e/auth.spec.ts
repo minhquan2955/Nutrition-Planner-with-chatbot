@@ -68,6 +68,6 @@ test("FR-01: biểu mẫu đăng ký kiểm tra mật khẩu rồi đăng nhập
 
   await confirm.fill(passwordValue);
   await submit.click();
-  await expect(page.getByRole("heading", { name: "Hồ sơ dinh dưỡng" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Thông số cơ thể" })).toBeVisible();
   expect(calls).toEqual(["register", "login"]);
 });

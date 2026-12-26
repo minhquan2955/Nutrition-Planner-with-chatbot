@@ -22,7 +22,7 @@ Tài liệu này mô tả rõ **nhiệm vụ của hệ thống**, **kiến trú
 | Vai trò | Phạm vi truy cập | Chức năng chính |
 | :--- | :--- | :--- |
 | **Khách vãng lai** *(chưa đăng nhập)* | `/`, `/foods`, `/calculator` | Xem giới thiệu 6 tính năng, tra cứu 180 thực phẩm Việt Nam có ảnh thật, tính nhanh BMI/BMR/TDEE & lộ trình cân nặng mục tiêu. |
-| **Người dùng (`ROLE_USER`)** | `/app` (`?tab=...`) | Hồ sơ & Cân nặng mục tiêu, Chỉ số, Tổng quan (Product Tour `Hướng dẫn`, slideshow món ăn, Theo dõi sức khỏe 2 tab, Checklist), Nhật ký ăn uống, Danh sách đi chợ, Báo cáo 1/7/30 ngày, Thực đơn AI/thủ công 1–7 ngày, Tra cứu, Trợ lý Greenie. |
+| **Người dùng (`ROLE_USER`)** | `/app` (`?tab=...`) | Chỉ số & Hồ sơ dinh dưỡng (BMI/TDEE/Cân nặng mục tiêu), Tài khoản (ảnh đại diện, bảo mật, nhắc checklist), Tổng quan (Product Tour `Hướng dẫn`, slideshow món ăn, Theo dõi sức khỏe 2 tab, Checklist), Nhật ký ăn uống, Danh sách đi chợ, Báo cáo 1/7/30 ngày, Thực đơn AI/thủ công 1–7 ngày, Tra cứu, Trợ lý Greenie. |
 | **Quản trị viên (`ROLE_ADMIN`)** | `/app?tab=admin`, `/app?tab=documents` | Thống kê tổng quan vận hành, quản lý tài khoản (`ACTIVE`/`LOCKED`, thu hồi phiên tức thì), CRUD danh mục thực phẩm `food_lookup`, nạp/duyệt/kích hoạt/thu hồi kho tài liệu PDF RAG. *Không được tự do xem hồ sơ sức khỏe hay hội thoại riêng của người dùng.* |
 
 ---

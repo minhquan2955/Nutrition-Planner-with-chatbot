@@ -21,7 +21,7 @@ test("US10: nhắc checklist chưa hoàn thành lúc 20:00 giờ Việt Nam", as
   const loaded = page.waitForResponse("**/api/v1/me/checklist");
   await page.goto("/app");
   await loaded;
-  await expect(page.getByRole("heading", { name: "Hồ sơ dinh dưỡng" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Thông số cơ thể" })).toBeVisible();
   const notifications = () => page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration();
     return registration?.active ? (await registration.getNotifications()).map(item => item.title) : [];

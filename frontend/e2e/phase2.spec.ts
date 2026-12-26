@@ -147,7 +147,7 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
     await page.screenshot({ path: `test-results/overview-${width}.png`, fullPage: true });
   }
   await page.getByRole("button", { name: "Chỉ số", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "BMI & TDEE" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chỉ số & Hồ sơ dinh dưỡng" })).toBeVisible();
   await expect(page.getByText("175 cm")).toBeVisible();
   await page.screenshot({ path: "test-results/metrics-1440.png", fullPage: true });
   await page.getByRole("button", { name: "Tổng quan", exact: true }).click();
