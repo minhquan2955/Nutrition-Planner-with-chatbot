@@ -206,7 +206,7 @@ export function FoodDiaryScreen({ profile }: { profile: ProfileView | null }) {
         <div className="diary-date-nav">
           <button type="button" className="icon-btn" aria-label="Ngày trước"
             onClick={() => setDate(d => shiftDate(d, -1))}>
-            <span className="icon-flip"><Icon name="chevron_right" /></span>
+            <Icon name="chevron_left" />
           </button>
           <label className="date-control">
             <Icon name="calendar_today" />{fullDate(date)}<Icon name="chevron_right" />
@@ -222,7 +222,7 @@ export function FoodDiaryScreen({ profile }: { profile: ProfileView | null }) {
           </button>
         </div>
         <button type="button" className="secondary-btn" disabled={busy} onClick={importFromMealPlan}>
-          <Icon name="add" />Ghi nhanh từ thực đơn đã lưu
+          <Icon name="zap" />Ghi nhanh từ thực đơn đã lưu
         </button>
       </div>
 
@@ -322,7 +322,7 @@ export function FoodDiaryScreen({ profile }: { profile: ProfileView | null }) {
 
         <section className="panel diary-entries-panel">
           <div className="panel-heading">
-            <h2><Icon name="restaurant_menu" />Nhật ký ngày {fullDate(date)}</h2>
+            <h2><Icon name="diary" />Nhật ký ngày {fullDate(date)}</h2>
             <span className="muted">{diary ? `${diary.entryCount} món đã ghi` : ""}</span>
           </div>
 

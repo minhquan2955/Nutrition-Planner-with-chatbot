@@ -59,7 +59,7 @@ export function Checklist() {
 
   return <section className="panel daily-list" id="checklist" aria-labelledby="checklist-heading">
     <div className="panel-heading">
-      <h2 id="checklist-heading"><Icon name="calendar_today" />Checklist hôm nay</h2>
+      <h2 id="checklist-heading"><Icon name="checklist" />Checklist hôm nay</h2>
       {settings && <button className="checklist-bell" type="button"
         aria-label="Giờ nhắc checklist" title={settings.reminderTime ? `Nhắc lúc ${settings.reminderTime}` : "Đặt giờ nhắc checklist"}
         data-enabled={!!settings.reminderTime} onClick={() => { setError(undefined); setPanel("reminder"); }} disabled={pending}>

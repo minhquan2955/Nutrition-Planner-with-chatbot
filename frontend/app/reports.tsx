@@ -66,7 +66,7 @@ export function ReportsScreen({
         <div className="diary-date-nav">
           <button type="button" className="icon-btn" aria-label="Khoảng trước"
             onClick={() => setEndDate(d => shiftDate(d, -rangeStep[range]))}>
-            <span className="icon-flip"><Icon name="chevron_right" /></span>
+            <Icon name="chevron_left" />
           </button>
           <label className="date-control">
             <Icon name="calendar_today" />

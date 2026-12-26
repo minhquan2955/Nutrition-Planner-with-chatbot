@@ -1,18 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const VALID_ICONS = new Set([
-  "home", "search", "smart_toy", "restaurant", "restaurant_menu", "monitoring", "picture_as_pdf",
-  "person", "lock", "logout", "menu", "close", "chevron_right", "arrow_forward",
-  "auto_awesome", "calendar_today", "chat_bubble", "add", "send", "mail",
-  "visibility", "visibility_off", "local_fire_department", "monitor_weight",
-  "water_drop", "rice_bowl", "light_mode", "dark_mode", "eco",
-]);
-
 async function assertCleanIcons(page: Page) {
-  const icons = await page.locator(".stitch-icon").allTextContents();
-  for (const name of icons) {
-    const trimmed = name.trim();
-    expect(VALID_ICONS.has(trimmed), `Unexpected icon outside font subset: "${trimmed}"`).toBe(true);
+  const results = await page.locator(".stitch-icon").evaluateAll(els =>
+    els.map(el => ({
+      text: (el.textContent ?? "").trim(),
+      hasSvg: el.querySelector("svg") !== null,
+      shapes: el.querySelectorAll("svg path, svg circle, svg rect, svg line, svg polyline, svg polygon").length,
+    }))
+  );
+  expect(results.length, "Expected Lucide SVG icons on page").toBeGreaterThan(0);
+  for (const icon of results) {
+    expect(icon.text, `Unexpected raw ligature text inside .stitch-icon: "${icon.text}"`).toBe("");
+    expect(icon.hasSvg && icon.shapes > 0, "Expected valid Lucide <svg> inside .stitch-icon").toBe(true);
   }
 }
 

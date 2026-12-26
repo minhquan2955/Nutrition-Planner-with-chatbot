@@ -48,7 +48,7 @@ Bắt đầu ở [trang đăng nhập và không gian người dùng](frontend/a
 - Dùng ngày theo `Asia/Ho_Chi_Minh` cho nhật ký, checklist và lịch ăn. Đổi cân nặng hôm nay cập nhật hồ sơ hiện có và tính lại chỉ số. Ghi bù chỉ đổi nhật ký. Thực đơn đã lưu giữ mục tiêu lúc tạo.
 - Mỗi mẫu checklist có chuỗi hoàn thành riêng. Sửa danh sách bắt đầu lại chuỗi của mẫu đó. Nhắc việc phụ thuộc quyền thông báo và tab đang đăng nhập.
 - Tách bạch **Thực nạp thực tế (`food_diary_entries`)** với **Thực đơn dự kiến (`meal_plan_days`)**: không lấy số liệu thực đơn dự kiến thay cho nhật ký ăn uống và không hiển thị số liệu giả khi chưa ghi. Ghi nhanh từ thực đơn sao chép bản ghi độc lập sang `food_diary_entries`.
-- Biểu đồ thực nạp 7 ngày trên Tổng quan khóa cố định theo tuần T2–CN đang xem. Bộ font `material-symbols.woff2` là bản rút gọn — chỉ dùng các tên icon đã có sẵn trong font (không dùng `edit`, `chevron_left`, `grocery`...).
+- Biểu đồ thực nạp 7 ngày trên Tổng quan khóa cố định theo tuần T2–CN đang xem. Hệ thống dùng bộ icon SVG **`lucide-react`** (`strokeWidth={1.8}`) tập trung qua [icons.tsx](frontend/app/icons.tsx) — khi cần thêm icon mới, đăng ký trong `iconMap` thay vì viết SVG rời.
 - Trong Quản trị vận hành (`/api/v1/admin/**`), không cho phép tự khóa tài khoản đang đăng nhập hoặc khóa quản trị viên hoạt động cuối cùng; khi chuyển sang `LOCKED`, thu hồi toàn bộ phiên ngay lập tức. Khi Admin thêm/sửa `food_lookup`, kiểm tra `imageUrl` chỉ chấp nhận `/foods/...` hoặc `https://...`.
 
 ### Tra cứu và thực đơn

@@ -19,10 +19,10 @@ import { RagDocumentsScreen } from "../rag-documents";
 import "../dashboard.css";
 
 const navigation = [
-  ["dashboard", "home", "Tổng quan"], ["diary", "calendar_today", "Nhật ký ăn"], ["grocery", "rice_bowl", "Đi chợ"],
-  ["reports", "monitoring", "Báo cáo"], ["catalog", "search", "Tra cứu"], ["chat", "smart_toy", "Greenie"],
+  ["dashboard", "dashboard", "Tổng quan"], ["diary", "diary", "Nhật ký ăn"], ["grocery", "grocery", "Đi chợ"],
+  ["reports", "reports", "Báo cáo"], ["catalog", "search", "Tra cứu"], ["chat", "smart_toy", "Greenie"],
   ["meals", "restaurant_menu", "Thực đơn"], ["metrics", "monitor_weight", "Chỉ số"],
-  ["admin", "lock", "Quản trị"], ["documents", "picture_as_pdf", "Tài liệu RAG"],
+  ["admin", "admin", "Quản trị"], ["documents", "picture_as_pdf", "Tài liệu RAG"],
 ] as const;
 const accountSections = [["profile", "person", "Hồ sơ"], ["account", "lock", "Tài khoản"]] as const;
 type AccountSection = typeof accountSections[number][0];

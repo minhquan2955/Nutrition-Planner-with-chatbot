@@ -136,9 +136,7 @@ export function MetricTracker({ today, view, onSave }: {
         {latest && <strong>{format.format(latest.amount)} {unit} · {short(latest.date)}</strong>}
       </div>
       <div className="reminder" data-due={!recorded} role="status">
-        {recorded ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="M4 12l5 5L20 6" />
-        </svg> : <BellIcon />}
+        {recorded ? <Icon name="check" /> : <BellIcon />}
         {recorded ? "Đã ghi " + label.toLowerCase() + " hôm nay." : "Bạn chưa ghi " + label.toLowerCase() + " hôm nay."}
       </div>
       {goalInfo && goalInfo.goal !== "MAINTAIN" && (
@@ -169,7 +167,7 @@ export function MetricTracker({ today, view, onSave }: {
         </fieldset>
         <div className="track-date-nav" role="group" aria-label="Chọn nhanh ngày ghi chỉ số">
           <button type="button" disabled={pending || date <= start} onClick={() => choose(shiftDate(date, -1))}>
-            <span className="icon-flip"><Icon name="chevron_right" /></span>Ngày trước
+            <Icon name="chevron_left" />Ngày trước
           </button>
           <button type="button" aria-pressed={date === today}
             disabled={pending || date === today}

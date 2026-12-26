@@ -52,7 +52,7 @@ flowchart LR
 - **Frontend (`frontend/`):**
   - Trang công khai: `app/page.tsx`, `app/feature-grid.tsx`, `app/landing-sections.tsx`, `app/foods/page.tsx`, `app/calculator/page.tsx`, `app/public-shell.tsx`.
   - Không gian ứng dụng (`/app`): `app/app/page.tsx` (điều hướng `?tab=` đồng bộ `history.pushState`/`popstate`), `app/dashboard.tsx`, `app/product-tour.tsx`, `app/metric-tracker.tsx`, `app/food-diary.tsx`, `app/grocery-list.tsx`, `app/reports.tsx`, `app/meal-calendar.tsx`, `app/manual-meal-editor.tsx`, `app/catalog.tsx`, `app/chat.tsx`, `app/admin-ops.tsx`, `app/rag-documents.tsx`.
-  - Thư viện dùng chung: `lib/api.ts`, `lib/recipe-images.ts` (ánh xạ 24 công thức → PNG), `lib/vietnamese-search.ts`.
+  - Thư viện dùng chung: `lib/api.ts`, `lib/recipe-images.ts` (ánh xạ 24 công thức → PNG), `lib/vietnamese-search.ts`, `app/icons.tsx` (hệ thống icon SVG `lucide-react`, nét `1.8`).
 - **Backend (`backend/src/main/java/vn/nutrition/`):**
   - `auth/` (JWT HttpOnly cookie, session server-side, CSRF, `X-Session-Context`), `profile/` & `calculation/` (`ProfileService`, `NutritionCalculator`, `DashboardController`, `ChecklistController`), `foodlookup/`, `fooddiary/`, `grocery/`, `report/`, `pub/`, `admin/`, `mealplan/`, `rag/`, `common/` (`OpenAiEndpoint` hỗ trợ cả OpenAI & Gemini + fallback `429`).
 

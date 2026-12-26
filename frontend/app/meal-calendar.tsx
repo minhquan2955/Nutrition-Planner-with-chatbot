@@ -251,7 +251,7 @@ export function MealPlanScreen({ initialRange, targetKcal, hasProfile, editProfi
       <div className="calendar-toolbar">
         <div className="calendar-navigation" role="group" aria-label="Điều hướng lịch">
           <button type="button" className="secondary calendar-arrow" aria-label={range.dayCount === 7 ? "7 ngày trước" : "Ngày trước"}
-            disabled={range.startDate === firstDate} onClick={() => showRange(shiftDate(range.startDate, -range.dayCount))}><span className="calendar-previous"><Icon name="chevron_right" /></span></button>
+            disabled={range.startDate === firstDate} onClick={() => showRange(shiftDate(range.startDate, -range.dayCount))}><Icon name="chevron_left" /></button>
           <button type="button" className="secondary" onClick={() => showRange(today)}>Hôm nay</button>
           <button type="button" className="secondary calendar-arrow" aria-label={range.dayCount === 7 ? "7 ngày tiếp theo" : "Ngày tiếp theo"}
             disabled={range.startDate === lastVisibleStart} onClick={() => showRange(shiftDate(range.startDate, range.dayCount))}><Icon name="chevron_right" /></button>
@@ -315,9 +315,7 @@ export function MealPlanScreen({ initialRange, targetKcal, hasProfile, editProfi
         <div className="calendar-action-buttons">
           {!edit && <button className="primary" ref={editTrigger} onClick={() => openEditor(selected?.saved)}
             disabled={!calendarResult || !!calendarResult.error}>
-            {selected ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
-            </svg> : <Icon name="add" />} {selected ? "Chỉnh thực đơn" : "Tự lập thực đơn"}</button>}
+            {selected ? <Icon name="edit" /> : <Icon name="add" />} {selected ? "Chỉnh thực đơn" : "Tự lập thực đơn"}</button>}
           {selected && <button className="secondary" onClick={() => openChat(`Gợi ý cách điều chỉnh thực đơn ngày ${selectedDate} theo mục tiêu của tôi.`)}>
             <Icon name="chat_bubble" /> Hỏi AI
           </button>}
