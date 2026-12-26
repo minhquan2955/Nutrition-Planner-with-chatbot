@@ -394,15 +394,32 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  overflow: hidden;
+  overflow: clip;
   border-radius: 24px;
-  border: 1px solid #ffffff45;
-  background: var(--ice), #102f325c;
-  backdrop-filter: blur(26px) saturate(130%);
-  box-shadow: var(--rim);
   scroll-margin-top: var(--frame-padding);
 }
-.featureCard:target { border-color: var(--accent); }
+.featureCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ice), #102f325c;
+  backdrop-filter: blur(26px) saturate(130%);
+  -webkit-backdrop-filter: blur(26px) saturate(130%);
+  pointer-events: none;
+}
+.featureCard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  border: 1px solid #ffffff45;
+  box-shadow: var(--rim);
+  pointer-events: none;
+}
+.featureCard:target::after { border-color: var(--accent); }
 .featureCard:nth-child(2) {
   --card-accent: #efe6d6;
 }
@@ -463,14 +480,13 @@
 }
 .featureViewport {
   flex: 1;
-  overflow: hidden;
+  overflow: clip;
 }
 .featureTrack {
   display: flex;
   width: 200%;
   height: 100%;
   transition: transform .68s cubic-bezier(.22, 1, .36, 1);
-  will-change: transform;
 }
 .featureSlide {
   flex: 0 0 50%;
@@ -503,17 +519,17 @@
 .previewWindow {
   overflow: hidden;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: #f7f4ec;
-  box-shadow: 0 14px 32px rgba(7, 14, 6, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: #f3faf8;
+  box-shadow: 0 14px 32px rgba(7, 22, 26, 0.38);
 }
 .previewWindowBar {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: linear-gradient(180deg, #ede7da, #e5dece);
-  border-bottom: 1px solid rgba(40, 56, 33, 0.12);
+  background: linear-gradient(180deg, #e7f4f1, #dceee9);
+  border-bottom: 1px solid rgba(14, 82, 58, 0.12);
 }
 .windowDots {
   display: inline-flex;
@@ -524,11 +540,11 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: rgba(40, 56, 33, 0.24);
+  background: rgba(14, 82, 58, 0.24);
 }
 .windowLabel {
   margin-left: auto;
-  color: #46573f;
+  color: #1c4c42;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: .02em;
@@ -540,7 +556,7 @@
   position: relative;
   aspect-ratio: 16 / 11;
   overflow: hidden;
-  background: #f7f4ec;
+  background: #f3faf8;
 }
 .previewImage {
   display: block;
