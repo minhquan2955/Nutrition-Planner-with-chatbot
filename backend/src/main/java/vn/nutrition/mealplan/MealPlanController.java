@@ -50,7 +50,7 @@ public class MealPlanController {
     record CalendarRequest(LocalDate startDate, int dayCount) {}
     record CalendarDecision(UUID candidateId, Boolean overwrite, UUID expectedSavedId) {}
     record ChatDecisionRequest(Boolean accept, UUID expectedSavedId) {}
-    record ManualDay(UUID expectedSavedId, List<MealSuggestion.ManualMeal> meals) {}
+    record ManualDay(UUID expectedSavedId, List<MealSuggestion.ManualMeal> meals, UUID resolveCandidateId) {}
 
     @GetMapping("/meal-plans/calendar")
     public List<MealPlans.CalendarDay> calendar(@AuthenticationPrincipal Account account,
@@ -71,7 +71,7 @@ public class MealPlanController {
     @PutMapping("/meal-plans/calendar/{date}/manual")
     public MealPlans.CalendarDay saveManual(@AuthenticationPrincipal Account account, @PathVariable LocalDate date,
                                            @RequestBody ManualDay request) {
-        return plans.saveManual(account.id(), date, request.expectedSavedId(), request.meals());
+        return plans.saveManual(account.id(), date, request.expectedSavedId(), request.meals(), request.resolveCandidateId());
     }
 
     @GetMapping("/meal-plan-jobs/latest")

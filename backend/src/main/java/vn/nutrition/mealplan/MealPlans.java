@@ -163,7 +163,7 @@ public class MealPlans {
         if (proposal.decision() != ChatDecision.PENDING) {
             throw new ApiException(409, "CHAT_MEAL_ALREADY_DECIDED", "Đề xuất này đã được xử lý.");
         }
-        if (accept) saveCalendarDay(userId, proposal.date(), proposal.dayId(), expectedSavedId);
+        if (accept) saveCalendarDay(userId, proposal.date(), proposal.dayId(), expectedSavedId, null);
         db.update("UPDATE meal_plan_jobs SET chat_decision=? WHERE id=?", decision.name(), jobId);
         return decision;
     }
@@ -217,7 +217,7 @@ public class MealPlans {
     }
 
     @Transactional
-    CalendarDay saveManual(UUID userId, LocalDate date, UUID expectedSavedId, List<MealSuggestion.ManualMeal> meals) {
+    CalendarDay saveManual(UUID userId, LocalDate date, UUID expectedSavedId, List<MealSuggestion.ManualMeal> meals, UUID resolveCandidateId) {
         validateRange(date, 1);
         var recipes = catalog.recipes();
         var byId = recipes.stream().collect(Collectors.toMap(MealCatalog.Recipe::id, Function.identity()));
@@ -233,17 +233,28 @@ public class MealPlans {
         db.update("INSERT INTO meal_plans (id, manual_user_id, explanation) VALUES (?, ?, ?)",
             planId, userId, plan.explanation());
         UUID dayId = saveDay(planId, date, profile == null ? null : profile.targetKcal(), plan, byId);
-        saveCalendarDay(userId, date, dayId, expectedSavedId);
+        saveCalendarDay(userId, date, dayId, expectedSavedId, resolveCandidateId);
         return calendar(userId, date, 1).getFirst();
     }
 
-    private void saveCalendarDay(UUID userId, LocalDate date, UUID dayId, UUID expectedSavedId) {
-        int changed = expectedSavedId == null ? db.update("""
-            INSERT INTO meal_plan_calendar (user_id, date, saved_day_id) VALUES (?, ?, ?)
-            ON CONFLICT (user_id, date) DO NOTHING
-            """, userId, date, dayId) : db.update("""
-            UPDATE meal_plan_calendar SET saved_day_id=? WHERE user_id=? AND date=? AND saved_day_id=?
-            """, dayId, userId, date, expectedSavedId);
+    private void saveCalendarDay(UUID userId, LocalDate date, UUID dayId, UUID expectedSavedId, UUID resolveCandidateId) {
+        int changed;
+        if (expectedSavedId == null) {
+            changed = db.update("""
+                INSERT INTO meal_plan_calendar (user_id, date, saved_day_id) VALUES (?, ?, ?)
+                ON CONFLICT (user_id, date) DO NOTHING
+                """, userId, date, dayId);
+        } else if (resolveCandidateId != null) {
+            changed = db.update("""
+                UPDATE meal_plan_calendar
+                SET saved_day_id=?, candidate_day_id=CASE WHEN candidate_day_id=? THEN NULL ELSE candidate_day_id END
+                WHERE user_id=? AND date=? AND saved_day_id=?
+                """, dayId, resolveCandidateId, userId, date, expectedSavedId);
+        } else {
+            changed = db.update("""
+                UPDATE meal_plan_calendar SET saved_day_id=? WHERE user_id=? AND date=? AND saved_day_id=?
+                """, dayId, userId, date, expectedSavedId);
+        }
         if (changed == 0) {
             throw new ApiException(409, "MEAL_PLAN_EDIT_CONFLICT", "Thực đơn đã thay đổi ở phiên khác. Hãy tải lại ngày này trước khi lưu.");
         }

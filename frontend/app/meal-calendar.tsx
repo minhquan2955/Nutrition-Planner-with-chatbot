@@ -7,7 +7,7 @@ import { ManualMealEditor, type CalendarDay, type CalendarPlan } from "./manual-
 import { isPending, kcal, MealCards, mealLabels, type Job, type PlanDay } from "./meal-plan";
 
 type Review = CalendarDay & { candidate: CalendarPlan };
-type Edit = { date: string; saved: CalendarPlan | null; initial?: CalendarPlan };
+type Edit = { date: string; saved: CalendarPlan | null; initial?: CalendarPlan; resolveCandidateId?: string };
 export type Range = { startDate: string; dayCount: 1 | 7 };
 
 const firstDate = "0001-01-01";
@@ -177,10 +177,10 @@ export function MealPlanScreen({ initialRange, targetKcal, hasProfile, editProfi
     }
   }
 
-  function openEditor(initial?: CalendarPlan, current = selected, date = selectedDate) {
+  function openEditor(initial?: CalendarPlan, current = selected, date = selectedDate, resolveCandidateId?: string) {
     editing.current = true;
     setSavedDate(undefined);
-    setEdit({ date, saved: current?.saved ?? null, initial });
+    setEdit({ date, saved: current?.saved ?? null, initial, resolveCandidateId });
   }
 
   function closeEditor(updated?: CalendarDay) {
@@ -290,7 +290,8 @@ export function MealPlanScreen({ initialRange, targetKcal, hasProfile, editProfi
     </section>
 
     {edit && <ManualMealEditor key={edit.date} date={edit.date} label={longDate.format(dateValue(edit.date))}
-      saved={edit.saved} initial={edit.initial} targetKcal={targetKcal} onCancel={() => closeEditor()} onSaved={closeEditor} />}
+      saved={edit.saved} initial={edit.initial} resolveCandidateId={edit.resolveCandidateId} targetKcal={targetKcal}
+      onCancel={() => closeEditor()} onSaved={closeEditor} />}
     <section className="panel meal-result" aria-labelledby="meal-result-heading" hidden={edit?.date === selectedDate}>
       <div className="calendar-header">
         <div>
@@ -340,7 +341,7 @@ export function MealPlanScreen({ initialRange, targetKcal, hasProfile, editProfi
       setSelectedDate(review.date);
       setReview(undefined);
       reviewTrigger.current = null;
-      openEditor(review.candidate, review, review.date);
+      openEditor(review.candidate, review, review.date, review.candidate.id);
     } : undefined} onClose={() => {
       const trigger = reviewTrigger.current;
       setSelectedDate(review.date);

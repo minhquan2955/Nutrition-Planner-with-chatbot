@@ -31,7 +31,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   }
   return result as T;
 }
-export type Account = { id: string; email: string; displayName: string; role: "USER" | "ADMIN"; birthDate?: string | null };
+export type Account = { id: string; email: string; displayName: string; role: "USER" | "ADMIN"; birthDate?: string | null; avatarUrl?: string | null };
 export type Profile = {
   expectedVersion: number; birthDate: string; sexForFormula: string; heightCm: number; weightKg: number;
   activityLevel: string; goal: string; targetWeightKg?: number | null;

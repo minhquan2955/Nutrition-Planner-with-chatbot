@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { api, ApiError, type Account, type Profile, type ProfileView } from "../lib/api";
 
 export function Notice({ error }: { error: unknown }) {
@@ -26,6 +26,17 @@ export function BotAvatar({ size = 48 }: { size?: number }) {
   return <Image className="assistant-avatar" src="/image.png" alt="" width={size} height={size} />;
 }
 
+export function UserAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const showImage = !!avatarUrl && failedUrl !== avatarUrl;
+  return <span className="avatar" aria-hidden="true">
+    {showImage
+      // eslint-disable-next-line @next/next/no-img-element
+      ? <img src={avatarUrl} alt="" onError={() => setFailedUrl(avatarUrl)} />
+      : name.slice(0, 1).toUpperCase()}
+  </span>;
+}
+
 export function FoodPlaceholder({ icon = "rice_bowl" }: { icon?: string }) {
   return <div className="food-placeholder" role="img" aria-label="Chưa có ảnh món ăn"><Icon name={icon} /></div>;
 }
@@ -34,9 +45,9 @@ export const goals: Record<string, string> = {
   MAINTAIN: "Duy trì cân nặng", LOSE: "Giảm cân", GAIN: "Tăng cân", MUSCLE: "Tăng cơ",
 };
 
-export function ProfileForm({ current, account, onSave, onDelete, onReload, calculator = false }: {
+export function ProfileForm({ current, account, onSave, onDelete, onReload, onAccountChange, calculator = false }: {
   current: ProfileView | null; account: Account; onSave: (p: ProfileView) => void;
-  onDelete: () => void; onReload: () => Promise<void>; calculator?: boolean;
+  onDelete: () => void; onReload: () => Promise<void>; onAccountChange?: (account: Account) => void; calculator?: boolean;
 }) {
   const p = current?.profile;
   const birthDate = p?.birthDate ?? account.birthDate;
@@ -46,6 +57,42 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
   const [targetWeightDraft, setTargetWeightDraft] = useState(p?.targetWeightKg != null ? String(p.targetWeightKg) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState<unknown>(null);
+  const avatarInput = useRef<HTMLInputElement>(null);
+  async function uploadAvatar(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      setAvatarError(new ApiError(400, "AVATAR_TOO_LARGE", "Ảnh đại diện vượt quá 2 MB. Vui lòng chọn ảnh nhỏ hơn."));
+      return;
+    }
+    setAvatarBusy(true);
+    setAvatarError(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const updated = await api<Account>("/me/avatar", "POST", form);
+      onAccountChange?.(updated);
+    } catch (e) {
+      setAvatarError(e);
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+  async function removeAvatar() {
+    setAvatarBusy(true);
+    setAvatarError(null);
+    try {
+      const updated = await api<Account>("/me/avatar", "DELETE");
+      onAccountChange?.(updated);
+    } catch (e) {
+      setAvatarError(e);
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
   const errors = error instanceof ApiError ? error.fieldErrors : {};
   const invalid = (name: string) => ({ "aria-invalid": !!errors[name], "aria-describedby": errors[name] ? `${name}-error` : undefined });
   const isMaintain = goal === "MAINTAIN";
@@ -81,9 +128,27 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, calc
     <aside className="profile-summary">
       <section className="panel profile-identity" aria-labelledby="account-info-heading">
         <div className="profile-identity-header">
-          <span className="avatar" aria-hidden="true">{account.displayName.slice(0, 1).toUpperCase()}</span>
-          <h2 id="account-info-heading">Thông tin tài khoản</h2>
+          <button type="button" className="avatar-trigger" onClick={() => avatarInput.current?.click()}
+            disabled={avatarBusy} title="Đổi ảnh đại diện" aria-label="Đổi ảnh đại diện">
+            <UserAvatar name={account.displayName} avatarUrl={account.avatarUrl} />
+          </button>
+          <div>
+            <h2 id="account-info-heading">Thông tin tài khoản</h2>
+            <div className="avatar-actions">
+              <button type="button" className="text-button" disabled={avatarBusy} onClick={() => avatarInput.current?.click()}>
+                {avatarBusy ? "Đang tải ảnh…" : account.avatarUrl ? "Đổi ảnh đại diện" : "Tải ảnh đại diện"}
+              </button>
+              {account.avatarUrl && (
+                <button type="button" className="text-button danger-text" disabled={avatarBusy} onClick={() => void removeAvatar()}>
+                  Xóa ảnh
+                </button>
+              )}
+            </div>
+          </div>
+          <input ref={avatarInput} type="file" accept="image/png,image/jpeg,image/webp" hidden
+            aria-label="Chọn tệp ảnh đại diện" onChange={uploadAvatar} />
         </div>
+        <Notice error={avatarError} />
         <dl>
           <div><dt>Tên người dùng</dt><dd>{account.displayName}</dd></div>
           <div><dt>Ngày sinh</dt><dd>{birthDate ? <time dateTime={birthDate}>{birthDate.split("-").reverse().join("/")}</time> : "Chưa cập nhật"}</dd></div>

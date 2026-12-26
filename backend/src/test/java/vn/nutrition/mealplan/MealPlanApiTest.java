@@ -457,6 +457,39 @@ class MealPlanApiTest {
             .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("code").value("MEAL_AI_NOT_CONFIGURED"));
     }
 
+    @Test void manualSaveFromCandidateEditClearsPendingReview() throws Exception {
+        Session user = login("resolve-edit@example.com");
+        saveProfile(user, 30);
+        var date = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(3);
+        String calendar = PLANS + "/calendar";
+        when(ai.generate(any())).thenReturn(
+            new OpenAiMealPlanner.Answer(VALID, 1, 1),
+            new OpenAiMealPlanner.Answer(VALID.replace("1.5", "2"), 1, 1));
+        for (int i = 0; i < 2; i++) {
+            var response = mvc.perform(post(JOBS).cookie(user.cookie()).header("X-Session-Context", user.context()).with(csrf())
+                .contentType("application/json").content(json.writeValueAsString(Map.of("startDate", date, "dayCount", 1))))
+                .andExpect(status().isAccepted()).andReturn().getResponse();
+            assertThat(finished(user, json.readTree(response.getContentAsString()).path("jobId").asText())
+                .path("status").asText()).isEqualTo("SUCCEEDED");
+        }
+        String dayJson = mvc.perform(get(calendar).param("startDate", date.toString()).param("dayCount", "1").cookie(user.cookie()))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        var day = json.readTree(dayJson).get(0);
+        String savedId = day.at("/saved/id").asText();
+        String candidateId = day.at("/candidate/id").asText();
+        assertThat(candidateId).isNotBlank();
+
+        var manualEdit = json.createObjectNode()
+            .put("expectedSavedId", savedId)
+            .put("resolveCandidateId", candidateId);
+        manualEdit.set("meals", json.readTree(VALID.replace("1.5", "2")).path("meals"));
+        mvc.perform(put(calendar + "/" + date + "/manual").cookie(user.cookie())
+            .header("X-Session-Context", user.context()).with(csrf())
+            .contentType("application/json").content(manualEdit.toString()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.candidate").isEmpty());
+    }
+
     private Session login(String email) throws Exception {
         var credentials = Map.of("email", email, "password", "SecurePassword1!");
         mvc.perform(post("/api/v1/auth/register").with(csrf()).contentType("application/json")

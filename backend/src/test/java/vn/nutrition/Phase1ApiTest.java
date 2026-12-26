@@ -371,4 +371,27 @@ class Phase1ApiTest {
         assertThat(node.path("profile").path("weightKg").decimalValue()).isEqualByComparingTo("64.5");
         assertThat(node.path("profile").path("targetWeightKg").decimalValue()).isEqualByComparingTo("65");
     }
+    @Test void avatar_upload_fetch_validation_and_delete() throws Exception {
+        register("avatar@example.com");Cookie c=login("avatar@example.com","SecurePassword1!");
+        String ctx=sessionContexts.get(c.getValue());
+        mvc.perform(get("/api/v1/me/avatar").cookie(c)).andExpect(status().isNotFound());
+        // Reject non-image payload even if named .png
+        var fake=new org.springframework.mock.web.MockMultipartFile("file","fake.png","image/png","<svg>bad</svg>".getBytes());
+        mvc.perform(multipart("/api/v1/me/avatar").file(fake).cookie(c).header("X-Session-Context",ctx).with(csrf()))
+            .andExpect(status().isBadRequest()).andExpect(jsonPath("code").value("INVALID_AVATAR"));
+        // Valid 1x1 PNG header bytes
+        byte[] png=new byte[]{(byte)0x89,'P','N','G',0x0D,0x0A,0x1A,0x0A,0,0,0,0x0D,'I','H','D','R'};
+        var valid=new org.springframework.mock.web.MockMultipartFile("file","avatar.png","image/png",png);
+        var uploaded=mvc.perform(multipart("/api/v1/me/avatar").file(valid).cookie(c).header("X-Session-Context",ctx).with(csrf()))
+            .andExpect(status().isOk()).andExpect(jsonPath("avatarUrl").isString()).andReturn();
+        assertThat(json.readTree(uploaded.getResponse().getContentAsString()).path("avatarUrl").asText())
+            .startsWith("/api/v1/me/avatar?v=");
+        mvc.perform(get("/api/v1/me/avatar").cookie(c)).andExpect(status().isOk())
+            .andExpect(header().string("Content-Type","image/png")).andExpect(content().bytes(png));
+        mvc.perform(get("/api/v1/auth/me").cookie(c)).andExpect(status().isOk())
+            .andExpect(jsonPath("avatarUrl").isString());
+        mvc.perform(delete("/api/v1/me/avatar").cookie(c).header("X-Session-Context",ctx).with(csrf()))
+            .andExpect(status().isOk()).andExpect(jsonPath("avatarUrl").isEmpty());
+        mvc.perform(get("/api/v1/me/avatar").cookie(c)).andExpect(status().isNotFound());
+    }
 }
