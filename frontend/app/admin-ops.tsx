@@ -201,7 +201,7 @@ export function AdminOpsScreen({
         </button>
         <button type="button" className={tab === "users" ? "primary-btn" : "secondary-btn"}
           onClick={() => { setTab("users"); setError(null); setNotice(""); }}>
-          <Icon name="person" />Tài khoản ({overview ? overview.totalUsers : "…"})
+          <Icon name="users" />Tài khoản ({overview ? overview.totalUsers : "…"})
         </button>
         <button type="button" className={tab === "foods" ? "primary-btn" : "secondary-btn"}
           onClick={() => { setTab("foods"); setError(null); setNotice(""); }}>
@@ -303,7 +303,7 @@ export function AdminOpsScreen({
                           className={user.status === "ACTIVE" ? "secondary-btn" : "primary-btn"}
                           disabled={busy}
                           onClick={() => toggleUserStatus(user)}>
-                          <Icon name="lock" />{user.status === "ACTIVE" ? "Khóa tài khoản" : "Mở khóa"}
+                          <Icon name={user.status === "ACTIVE" ? "lock" : "lock_open"} />{user.status === "ACTIVE" ? "Khóa tài khoản" : "Mở khóa"}
                         </button>
                       )}
                     </div>

@@ -83,9 +83,7 @@ export function AuthForm({ onLogin, notice, loadError, loading }: {
       <header className={styles.header}>
         <LandingBrand href="/" />
         <Link href="/" className={styles.back}>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M20 12H5m6-6-6 6 6 6" />
-          </svg>
+          <Icon name="arrow_back" />
           Trang chủ
         </Link>
       </header>
@@ -125,9 +123,7 @@ export function AuthForm({ onLogin, notice, loadError, loading }: {
               </Field>}
               <button type="submit" className={`primary ${styles.submit}`} disabled={busy}>
                 {busy ? "Đang xử lý…" : registering ? "Đăng ký" : "Đăng nhập"}
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M4 12h15m-6-6 6 6-6 6" />
-                </svg>
+                <Icon name="arrow_forward" />
               </button>
             </form>
             <p className={styles.switch}>

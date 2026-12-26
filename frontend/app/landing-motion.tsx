@@ -1,7 +1,9 @@
 "use client";
 
 import Lenis from "lenis";
+import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { LUCIDE_STROKE } from "./icons";
 import styles from "./landing.module.css";
 
 export function LandingMotion({ workspace = false }: { workspace?: boolean }) {
@@ -60,9 +62,7 @@ export function LandingMotion({ workspace = false }: { workspace?: boolean }) {
     </div>
     {!workspace && !unavailable && <button type="button" className={`${styles.cut} ${styles.glass} ${styles.motion} ${styles.enter}`}
       aria-label={playing ? "Tạm dừng video nền" : "Phát video nền"} onClick={togglePlayback}>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {playing ? <path d="M9 5v14m6-14v14" /> : <path d="m9 5 11 7-11 7V5Z" />}
-      </svg>
+      {playing ? <Pause size={18} strokeWidth={LUCIDE_STROKE} aria-hidden="true" /> : <Play size={18} strokeWidth={LUCIDE_STROKE} aria-hidden="true" />}
     </button>}
   </>;
 }

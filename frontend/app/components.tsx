@@ -2,6 +2,8 @@
 import Image from "next/image";
 import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { api, ApiError, type Account, type Profile, type ProfileView } from "../lib/api";
+import { BellIcon, Icon } from "./icons";
+export { BellIcon, Icon };
 
 export function Notice({ error }: { error: unknown }) {
   if (!error) return null;
@@ -12,16 +14,6 @@ export function Field({ name, label, errors, children, hint }: { name: string; l
   return <div className="field"><label htmlFor={name}>{label}</label>{children}{hint && <small id={`${name}-hint`}>{hint}</small>}
     {errors?.[name] && <span className="field-error" id={`${name}-error`}>{errors[name]}</span>}</div>;
 }
-export function Icon({ name }: { name: string }) {
-  return <span className="stitch-icon" aria-hidden="true">{name}</span>;
-}
-
-export function BellIcon() {
-  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-    <path d="M6 10a6 6 0 0 1 12 0v4l2 3H4l2-3zM10 20a2 2 0 0 0 4 0M12 2v2" />
-  </svg>;
-}
-
 export function BotAvatar({ size = 48 }: { size?: number }) {
   return <Image className="assistant-avatar" src="/image.png" alt="" width={size} height={size} />;
 }

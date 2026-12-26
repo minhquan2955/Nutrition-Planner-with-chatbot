@@ -160,7 +160,7 @@ textarea { resize:vertical }
   background:linear-gradient(130deg,#fff,#e7fff5e0); color:#104739; font-weight:700;
   box-shadow:0 6px 14px #09263829,inset 0 1px 1px #fff;
 }
-.nav-item.active .stitch-icon { font-variation-settings:"FILL" 1; }
+.nav-item.active .stitch-icon svg { stroke-width:2.1; }
 .sidebar nav .logout { margin-block-start:auto; }
 .sidebar .nav-item.logout:hover { color:white; background:#902b3999; }
 .menu-toggle { display:none; }
@@ -343,10 +343,11 @@ textarea { resize:vertical }
 .skip-link:focus { top:10px }
 @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; transition:none!important } }
 .stitch-icon {
-  display:inline-block; font:normal 20px/1 "Material Symbols Outlined";
-  font-feature-settings:"liga"; letter-spacing:normal; white-space:nowrap;
-  width:1em; overflow:hidden; vertical-align:text-bottom; flex-shrink:0;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:20px; width:1em; height:1em; line-height:1;
+  vertical-align:middle; flex-shrink:0;
 }
+.stitch-icon svg { width:1em; height:1em; display:block; flex-shrink:0; }
 .icon-well {
   display:grid; place-items:center; flex:none; width:44px; height:44px;
   background:var(--surface-soft); color:var(--accent); border-radius:var(--radius);

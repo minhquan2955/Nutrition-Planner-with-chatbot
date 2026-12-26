@@ -202,11 +202,7 @@ export function Dashboard({ accountId, view, edit, openMeals, openDiary, openCha
       {header}
       <div className="tour-trigger-wrap">
         <button type="button" className="tour-trigger" onClick={startTour} data-fresh={!tourSeen}>
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-            <circle cx="12" cy="17" r=".6" fill="currentColor" />
-          </svg>
+          <Icon name="help" />
           Hướng dẫn
           {!tourSeen && <i className="tour-pulse-dot" aria-hidden="true" />}
         </button>
@@ -317,9 +313,7 @@ export function Dashboard({ accountId, view, edit, openMeals, openDiary, openCha
           <div role="status">{!current ? "Đang tải thực đơn…" : !day && !current.error ? "Chưa có thực đơn cho ngày này." : null}</div>
           {(day || target != null) && <div className="energy">
             <span><Icon name="local_fire_department"/><b>{day ? number.format(day.totalKcal) : "—"} kcal</b> dự kiến</span>
-            {target != null && <span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="var(--green)" strokeWidth="2" aria-hidden="true">
-              <circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="4"/><path d="M11 13 22 2m-4 0v4h4"/>
-            </svg>Mục tiêu <b>{number.format(target)} kcal</b></span>}
+            {target != null && <span><Icon name="target" />Mục tiêu <b>{number.format(target)} kcal</b></span>}
           </div>}
           <p className="muted">Gợi ý mang tính tham khảo và không kiểm tra dị ứng, thực phẩm loại trừ hoặc ngân sách.</p>
         </section>

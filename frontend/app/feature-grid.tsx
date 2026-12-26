@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "./icons";
 import styles from "./landing.module.css";
 
 export type FeatureItem = {
@@ -74,9 +75,7 @@ function FeatureCard({ slot, slotIndex }: { slot: FeatureSlot; slotIndex: number
             <div key={item.title} className={styles.featureSlide} aria-hidden={idx !== activeIdx}>
               <div className={styles.featureCopy}>
                 <div className={styles.featureIcon} aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                    <path d={item.icon} />
-                  </svg>
+                  <Icon name={item.icon} />
                 </div>
                 <h3>{item.title}</h3>
                 <p>{item.description}</p>
