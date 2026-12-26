@@ -294,7 +294,7 @@
 @media(max-width:620px) {
   .home-screen .page-heading { flex-wrap:wrap; gap:10px; margin-bottom:14px }
   .home-screen .page-heading p { font-size:14px }
-  .home-screen .account-menu { margin-left:0 }
+  .home-screen .account { margin-left:0 }
   .tour-trigger-wrap { margin-left:auto }
   .tour-trigger { min-height:42px; padding:8px 12px; font-size:13px }
   .tour-nudge { display:none }

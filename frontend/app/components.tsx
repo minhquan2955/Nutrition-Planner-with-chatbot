@@ -37,9 +37,9 @@ export const goals: Record<string, string> = {
   MAINTAIN: "Duy trì cân nặng", LOSE: "Giảm cân", GAIN: "Tăng cân", MUSCLE: "Tăng cơ",
 };
 
-export function ProfileForm({ current, account, onSave, onDelete, onReload, onAccountChange, calculator = false }: {
+export function ProfileForm({ current, account, onSave, onDelete, onReload }: {
   current: ProfileView | null; account: Account; onSave: (p: ProfileView) => void;
-  onDelete: () => void; onReload: () => Promise<void>; onAccountChange?: (account: Account) => void; calculator?: boolean;
+  onDelete: () => void; onReload: () => Promise<void>;
 }) {
   const p = current?.profile;
   const birthDate = p?.birthDate ?? account.birthDate;
@@ -49,42 +49,6 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, onAc
   const [targetWeightDraft, setTargetWeightDraft] = useState(p?.targetWeightKg != null ? String(p.targetWeightKg) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const [avatarBusy, setAvatarBusy] = useState(false);
-  const [avatarError, setAvatarError] = useState<unknown>(null);
-  const avatarInput = useRef<HTMLInputElement>(null);
-  async function uploadAvatar(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setAvatarError(new ApiError(400, "AVATAR_TOO_LARGE", "Ảnh đại diện vượt quá 5 MB. Vui lòng chọn ảnh nhỏ hơn."));
-      return;
-    }
-    setAvatarBusy(true);
-    setAvatarError(null);
-    try {
-      const form = new FormData();
-      form.append("file", file);
-      const updated = await api<Account>("/me/avatar", "POST", form);
-      onAccountChange?.(updated);
-    } catch (e) {
-      setAvatarError(e);
-    } finally {
-      setAvatarBusy(false);
-    }
-  }
-  async function removeAvatar() {
-    setAvatarBusy(true);
-    setAvatarError(null);
-    try {
-      const updated = await api<Account>("/me/avatar", "DELETE");
-      onAccountChange?.(updated);
-    } catch (e) {
-      setAvatarError(e);
-    } finally {
-      setAvatarBusy(false);
-    }
-  }
   const errors = error instanceof ApiError ? error.fieldErrors : {};
   const invalid = (name: string) => ({ "aria-invalid": !!errors[name], "aria-describedby": errors[name] ? `${name}-error` : undefined });
   const isMaintain = goal === "MAINTAIN";
@@ -115,50 +79,10 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, onAc
       onDelete();
     } catch (e) { setError(e); } finally { setBusy(false); }
   }
-  return <div className={calculator ? "calculator-form" : "profile-layout"}>
-    {!calculator &&
-    <aside className="profile-summary">
-      <section className="panel profile-identity" aria-labelledby="account-info-heading">
-        <div className="profile-identity-header">
-          <button type="button" className="avatar-trigger" onClick={() => avatarInput.current?.click()}
-            disabled={avatarBusy} title="Đổi ảnh đại diện" aria-label="Đổi ảnh đại diện">
-            <UserAvatar name={account.displayName} avatarUrl={account.avatarUrl} />
-          </button>
-          <div>
-            <h2 id="account-info-heading">Thông tin tài khoản</h2>
-            <div className="avatar-actions">
-              <button type="button" className="text-button" disabled={avatarBusy} onClick={() => avatarInput.current?.click()}>
-                {avatarBusy ? "Đang tải ảnh…" : account.avatarUrl ? "Đổi ảnh đại diện" : "Tải ảnh đại diện"}
-              </button>
-              {account.avatarUrl && (
-                <button type="button" className="text-button danger-text" disabled={avatarBusy} onClick={() => void removeAvatar()}>
-                  Xóa ảnh
-                </button>
-              )}
-            </div>
-          </div>
-          <input ref={avatarInput} type="file" accept="image/png,image/jpeg,image/webp" hidden
-            aria-label="Chọn tệp ảnh đại diện" onChange={uploadAvatar} />
-        </div>
-        <Notice error={avatarError} />
-        <dl>
-          <div><dt>Tên người dùng</dt><dd>{account.displayName}</dd></div>
-          <div><dt>Ngày sinh</dt><dd>{birthDate ? <time dateTime={birthDate}>{birthDate.split("-").reverse().join("/")}</time> : "Chưa cập nhật"}</dd></div>
-          <div><dt>Email đăng nhập</dt><dd>{account.email}</dd></div>
-        </dl>
-      </section>
-      <section className="panel profile-current">
-        <h2>Chỉ số hiện tại</h2>
-        {current?.metrics ? <dl>
-          <div><dt>BMI</dt><dd>{fmt(current.metrics.bmi, 2)} kg/m²</dd></div>
-          <div><dt>TDEE ước tính</dt><dd>{fmt(current.metrics.tdee)} kcal/ngày</dd></div>
-          <div><dt>Nước</dt><dd>{fmt(current.metrics.waterMl / 1000, 1)} lít/ngày</dd></div>
-        </dl> : <p className="muted">{current && !current.adult ? "Chỉ số được tính cho người từ 18 tuổi." : "Chưa có kết quả tính."}</p>}
-      </section>
-    </aside>}
+  return <div className="metrics-form-wrap">
     <form onSubmit={submit} className="profile-form"><Notice error={error} />
       {error instanceof ApiError && error.code === "PROFILE_CONFLICT" && <button type="button" className="secondary" onClick={async () => { try { await onReload(); setError(null); } catch (e) { setError(e); } }}>Tải lại hồ sơ</button>}
-      <section className="panel"><div className="section-title"><span className="icon-well"><Icon name={calculator ? "monitoring" : "person"} /></span><div><h2>{calculator ? "Thông số cơ thể" : "Hồ sơ dinh dưỡng"}</h2><p>Chỉ số được tính từ thông tin bạn tự khai báo.</p></div></div>
+      <section className="panel"><div className="section-title"><span className="icon-well"><Icon name="monitoring" /></span><div><h2>Thông số cơ thể</h2><p>Chỉ số được tính từ thông tin bạn tự khai báo.</p></div></div>
         <div className="form-grid">
           <Field name="birthDate" label="Ngày sinh" errors={errors}><input {...invalid("birthDate")} id="birthDate" name="birthDate" type="date" defaultValue={birthDate ?? undefined} required /></Field>
           <fieldset className="field formula-field" aria-describedby="formula-hint">
@@ -193,8 +117,8 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, onAc
           </Field>
         </div>
         <div className="form-actions">
-          {current && !calculator && <button type="button" className="secondary" onClick={deleteProfile} disabled={busy}>Xóa hồ sơ hiện tại</button>}
-          <button className="primary" disabled={busy}>{calculator ? "Tính BMI & TDEE" : "Lưu hồ sơ và tính chỉ số"}<Icon name="arrow_forward" /></button>
+          {current && <button type="button" className="secondary" onClick={deleteProfile} disabled={busy}>Xóa hồ sơ hiện tại</button>}
+          <button className="primary" disabled={busy}>{current ? "Lưu và tính lại chỉ số" : "Lưu hồ sơ và tính chỉ số"}<Icon name="arrow_forward" /></button>
         </div>
       </section>
     </form></div>;
@@ -307,17 +231,57 @@ export function MetricsDetails({ view, openMeals }: { view: ProfileView | null; 
 
 type AccountDetails = { account: Account; profile: ProfileView | null };
 
-export function AccountDetailsForm({ account, profile, onSaved, onReload }: {
+export function AccountDetailsForm({ account, profile, onSaved, onReload, onAccountChange }: {
   account: Account;
   profile: ProfileView | null;
   onSaved: (details: AccountDetails) => void;
   onReload: () => Promise<void>;
+  onAccountChange?: (account: Account) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState<unknown>(null);
+  const avatarInput = useRef<HTMLInputElement>(null);
   const birthDate = profile?.profile.birthDate ?? account.birthDate;
   const fields = error instanceof ApiError ? error.fieldErrors : {};
   const invalid = (name: string) => ({ "aria-invalid": !!fields[name], "aria-describedby": fields[name] ? `${name}-error` : undefined });
+
+  async function uploadAvatar(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarError(new ApiError(400, "AVATAR_TOO_LARGE", "Ảnh đại diện vượt quá 5 MB. Vui lòng chọn ảnh nhỏ hơn."));
+      return;
+    }
+    setAvatarBusy(true);
+    setAvatarError(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const updated = await api<Account>("/me/avatar", "POST", form);
+      onAccountChange?.(updated);
+    } catch (e) {
+      setAvatarError(e);
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
+  async function removeAvatar() {
+    setAvatarBusy(true);
+    setAvatarError(null);
+    try {
+      const updated = await api<Account>("/me/avatar", "DELETE");
+      onAccountChange?.(updated);
+    } catch (e) {
+      setAvatarError(e);
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -334,9 +298,29 @@ export function AccountDetailsForm({ account, profile, onSaved, onReload }: {
   }
 
   return <form className="panel" onSubmit={submit} aria-labelledby="account-details-heading" aria-busy={busy}>
-    <div className="section-title"><span className="icon-well"><Icon name="person" /></span>
-      <div><h2 id="account-details-heading">Thông tin tài khoản</h2><p>Email đăng nhập · {account.email}</p></div>
+    <div className="account-avatar-row">
+      <button type="button" className="avatar-trigger" onClick={() => avatarInput.current?.click()}
+        disabled={avatarBusy} title="Đổi ảnh đại diện" aria-label="Đổi ảnh đại diện">
+        <UserAvatar name={account.displayName} avatarUrl={account.avatarUrl} />
+      </button>
+      <div className="account-avatar-meta">
+        <h2 id="account-details-heading">Thông tin tài khoản</h2>
+        <p className="muted">Ảnh đại diện và thông tin cá nhân của bạn.</p>
+        <div className="avatar-actions">
+          <button type="button" className="text-button" disabled={avatarBusy} onClick={() => avatarInput.current?.click()}>
+            {avatarBusy ? "Đang tải ảnh…" : account.avatarUrl ? "Đổi ảnh đại diện" : "Tải ảnh đại diện"}
+          </button>
+          {account.avatarUrl && (
+            <button type="button" className="text-button danger-text" disabled={avatarBusy} onClick={() => void removeAvatar()}>
+              Xóa ảnh
+            </button>
+          )}
+        </div>
+      </div>
+      <input ref={avatarInput} type="file" accept="image/png,image/jpeg,image/webp" hidden
+        aria-label="Chọn tệp ảnh đại diện" onChange={uploadAvatar} />
     </div>
+    <Notice error={avatarError} />
     <Notice error={error} />
     <Field name="displayName" label="Tên hiển thị" errors={fields}>
       <input {...invalid("displayName")} id="displayName" name="displayName" defaultValue={account.displayName} autoComplete="name" required maxLength={100} />
@@ -344,12 +328,37 @@ export function AccountDetailsForm({ account, profile, onSaved, onReload }: {
     <Field name="birthDate" label="Ngày sinh" errors={fields}>
       <input {...invalid("birthDate")} id="birthDate" name="birthDate" type="date" defaultValue={birthDate ?? undefined} autoComplete="bday" required={!!birthDate} />
     </Field>
+    <Field name="accountEmail" label="Email đăng nhập" hint="Email cố định theo tài khoản và không thể thay đổi.">
+      <input id="accountEmail" type="email" value={account.email} readOnly disabled aria-readonly="true" />
+    </Field>
     {error instanceof ApiError && error.code === "PROFILE_CONFLICT" && <button type="button" className="secondary" onClick={async () => {
       setBusy(true);
       try { await onReload(); setError(null); } catch (e) { setError(e); } finally { setBusy(false); }
     }} disabled={busy}>Tải lại thông tin</button>}
     <button className="primary" disabled={busy}>{busy ? "Đang lưu…" : "Lưu thông tin tài khoản"}</button>
   </form>;
+}
+
+export function AccountMetricsSummary({ view, onOpenMetrics }: { view: ProfileView | null; onOpenMetrics: () => void }) {
+  const metrics = view?.metrics;
+  const profile = view?.profile;
+  return <section className="panel account-metrics-summary" aria-labelledby="account-metrics-heading">
+    <div className="section-title"><span className="icon-well"><Icon name="monitoring" /></span><div>
+      <h2 id="account-metrics-heading">Chỉ số cơ thể hiện tại</h2>
+      <p>Xem nhanh từ mục Chỉ số · chỉnh sửa chiều cao, cân nặng và mục tiêu tại đó.</p>
+    </div></div>
+    {metrics && profile ? <dl className="account-metrics-grid">
+      <div><dt>BMI</dt><dd>{fmt(metrics.bmi, 2)} kg/m²</dd></div>
+      <div><dt>TDEE ước tính</dt><dd>{fmt(metrics.tdee)} kcal/ngày</dd></div>
+      <div><dt>Nước ước tính</dt><dd>{fmt(metrics.waterMl / 1000, 1)} lít/ngày</dd></div>
+      <div><dt>Mục tiêu</dt><dd>{goals[profile.goal] ?? profile.goal}{profile.targetWeightKg ? ` · ${fmt(profile.targetWeightKg, 1)} kg` : ""}</dd></div>
+    </dl> : <p className="muted">
+      {view && !view.adult ? "Công thức ước tính hiện áp dụng cho người từ 18 tuổi." : "Chưa có thông số cơ thể để tính chỉ số."}
+    </p>}
+    <button type="button" className="secondary" onClick={onOpenMetrics}>
+      {view ? "Cập nhật thông số ở mục Chỉ số" : "Thiết lập thông số cơ thể"}<Icon name="arrow_forward" />
+    </button>
+  </section>;
 }
 
 export function PasswordForm({ onChanged }: { onChanged: () => void }) {

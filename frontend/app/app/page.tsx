@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, ApiError, type Account, type ProfileView } from "../../lib/api";
 import { AuthForm } from "../auth-form";
-import { AccountDetailsForm, Icon, MetricsDetails, Notice, PasswordForm, ProfileForm, UserAvatar } from "../components";
+import { AccountDetailsForm, AccountMetricsSummary, Icon, MetricsDetails, Notice, PasswordForm, ProfileForm, UserAvatar } from "../components";
 import { LandingBrand } from "../landing-chrome";
 import { AdminOpsScreen } from "../admin-ops";
 import { LandingMotion } from "../landing-motion";
@@ -24,15 +24,15 @@ const navigation = [
   ["meals", "restaurant_menu", "Thực đơn"], ["metrics", "monitor_weight", "Chỉ số"],
   ["admin", "admin", "Quản trị"], ["documents", "picture_as_pdf", "Tài liệu RAG"],
 ] as const;
-const accountSections = [["profile", "person", "Hồ sơ"], ["account", "lock", "Tài khoản"]] as const;
-type AccountSection = typeof accountSections[number][0];
-type Screen = typeof navigation[number][0] | AccountSection;
-const validScreens = new Set<string>([...navigation.map(([id]) => id), ...accountSections.map(([id]) => id)]);
+type Screen = typeof navigation[number][0] | "account";
+const validScreens = new Set<string>([...navigation.map(([id]) => id), "account"]);
 
 function screenFromUrl(role: Account["role"]): Screen | null {
   if (typeof window === "undefined") return null;
   const tab = new URLSearchParams(window.location.search).get("tab");
-  if (!tab || !validScreens.has(tab)) return null;
+  if (!tab) return null;
+  if (tab === "profile") return "metrics";
+  if (!validScreens.has(tab)) return null;
   if ((tab === "admin" || tab === "documents") && role !== "ADMIN") return "dashboard";
   return tab as Screen;
 }
@@ -49,59 +49,18 @@ const headings: Record<Screen, [string, string]> = {
   catalog: ["Tra cứu dinh dưỡng", "Tìm thực phẩm và xem thành phần dinh dưỡng."],
   chat: ["Greenie · Trợ lý dinh dưỡng", "Hỏi đáp thành phần món ăn, tính khẩu phần và xem tài liệu tham khảo."],
   meals: ["Thực đơn", "Xem và tạo gợi ý bữa ăn theo ngày."],
-  metrics: ["BMI & TDEE", "Cập nhật thông số cơ thể để tính mức năng lượng và dinh dưỡng theo mục tiêu."],
-  profile: ["Hồ sơ cá nhân", "Cập nhật thông số cơ thể, mức độ vận động và mục tiêu dinh dưỡng của bạn."],
-  account: ["Tài khoản", "Quản lý thông tin cá nhân và bảo mật tài khoản."],
+  metrics: ["Chỉ số & Hồ sơ dinh dưỡng", "Cập nhật thông số cơ thể, mức vận động và mục tiêu để tính BMI, BMR, TDEE và lộ trình cân nặng."],
+  account: ["Tài khoản", "Quản lý ảnh đại diện, thông tin cá nhân, bảo mật và giờ nhắc checklist."],
   admin: ["Quản trị hệ thống", "Thống kê vận hành, quản lý tài khoản và danh mục thực phẩm tra cứu."],
   documents: ["Quản lý tài liệu RAG", "Nạp PDF, đối chiếu đoạn trích với bản gốc, rồi kích hoạt tài liệu cho Greenie."],
 };
 
-function AccountMenu({ name, avatarUrl, screen, onSelect }: { name: string; avatarUrl?: string | null; screen: Screen; onSelect: (section: AccountSection) => void }) {
-  const [mode, setMode] = useState<"closed" | "hover" | "open">("closed");
-  const container = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const expanded = mode !== "closed";
-
-  useEffect(() => {
-    if (!expanded) return;
-    function closeOutside(event: PointerEvent) {
-      if (event.target instanceof Node && !container.current?.contains(event.target)) setMode("closed");
-    }
-    document.addEventListener("pointerdown", closeOutside);
-    return () => document.removeEventListener("pointerdown", closeOutside);
-  }, [expanded]);
-
-  return <div ref={container} className="account-menu"
-    onPointerEnter={event => {
-      if (event.pointerType === "mouse") setMode(previous => previous === "open" ? "open" : "hover");
-    }}
-    onPointerLeave={event => {
-      if (event.pointerType === "mouse" && !event.currentTarget.contains(document.activeElement)) {
-        setMode(previous => previous === "hover" ? "closed" : previous);
-      }
-    }}
-    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setMode("closed"); }}
-    onKeyDown={event => {
-      if (event.key === "Escape" && expanded) {
-        setMode("closed");
-        trigger.current?.focus();
-      }
-    }}>
-    <button ref={trigger} type="button" className="account" aria-label={`Tài khoản của ${name}`}
-      aria-expanded={expanded} aria-controls="account-navigation"
-      onClick={() => setMode(previous => previous === "open" ? "closed" : "open")}>
-      <UserAvatar name={name} avatarUrl={avatarUrl} />
-      <strong>{name}</strong><Icon name="chevron_right" />
-    </button>
-    <nav id="account-navigation" className="account-dropdown" aria-label="Menu tài khoản" hidden={!expanded}>
-      {accountSections.map(([id, icon, label]) => <button key={id} type="button" className="nav-item"
-        aria-current={screen === id ? "page" : undefined} onClick={() => {
-          setMode("closed");
-          onSelect(id);
-          trigger.current?.focus();
-        }}><Icon name={icon} />{label}</button>)}
-    </nav>
-  </div>;
+function AccountButton({ name, avatarUrl, active, onOpen }: { name: string; avatarUrl?: string | null; active: boolean; onOpen: () => void }) {
+  return <button type="button" className="account" aria-label={`Tài khoản của ${name}`}
+    aria-current={active ? "page" : undefined} onClick={onOpen}>
+    <UserAvatar name={name} avatarUrl={avatarUrl} />
+    <strong>{name}</strong>
+  </button>;
 }
 
 async function fetchProfile() {
@@ -135,7 +94,7 @@ export default function Page() {
         setAccount(user);
         const p = await fetchProfile();
         if (active) {
-          const initial = screenFromUrl(user.role) ?? (p || window.location.hash === "#checklist" ? "dashboard" : "profile");
+          const initial = screenFromUrl(user.role) ?? (p || window.location.hash === "#checklist" ? "dashboard" : "metrics");
           setProfile(p);
           setScreen(initial);
           const targetUrl = window.location.hash === "#checklist" && initial === "dashboard" ? "/app#checklist" : screenUrl(initial);
@@ -169,7 +128,7 @@ export default function Page() {
   }
   async function login(user: Account) {
     const p = await loadProfile();
-    const initial = p ? "dashboard" : "profile";
+    const initial = p ? "dashboard" : "metrics";
     setAccount(user);
     setScreen(initial);
     window.history.replaceState({ nutriScreen: initial }, "", screenUrl(initial));
@@ -235,49 +194,48 @@ export default function Page() {
       <main id="content" className="content">
         {screen !== "dashboard" && <header className="page-heading">
           <div><h1>{title}</h1><p className="muted">{description}</p></div>
-          <AccountMenu name={account.displayName} avatarUrl={account.avatarUrl} screen={screen} onSelect={navigate} />
+          <AccountButton name={account.displayName} avatarUrl={account.avatarUrl} active={screen === "account"} onOpen={() => navigate("account")} />
         </header>}
         <Notice error={error} />{notice && <div className="notice" role="status">{notice}</div>}
-        {(screen === "profile" || screen === "account") && <nav className="account-sections" aria-label="Các mục tài khoản">
-          {accountSections.map(([id, icon, label]) => <button key={id} type="button" className="nav-item"
-            aria-current={screen === id ? "page" : undefined} onClick={() => navigate(id)}><Icon name={icon} />{label}</button>)}
-        </nav>}
-        {screen === "dashboard" && <Dashboard accountId={account.id} view={profile} edit={() => navigate("profile")} onSave={saveProfile}
+        {screen === "dashboard" && <Dashboard accountId={account.id} view={profile} edit={() => navigate("metrics")} onSave={saveProfile}
           header={<div><h1>{title}</h1><p>{description}</p></div>}
-          account={<AccountMenu name={account.displayName} avatarUrl={account.avatarUrl} screen={screen} onSelect={navigate} />}
+          account={<AccountButton name={account.displayName} avatarUrl={account.avatarUrl} active={false} onOpen={() => navigate("account")} />}
           openMeals={(date, dayCount = 1) => navigate("meals", date ? { startDate: date, dayCount } : undefined)}
           openDiary={() => navigate("diary")} openChat={openChat}
           openCatalog={query => { navigate("catalog"); setSearch(query); }} openMetrics={() => navigate("metrics")} />}
         {screen === "diary" && <FoodDiaryScreen profile={profile} />}
         {screen === "grocery" && <GroceryListScreen accountId={account.id}
           openMeals={(date, dayCount = 7) => navigate("meals", date ? { startDate: date, dayCount } : undefined)} />}
-        {screen === "reports" && <ReportsScreen profile={profile} openDiary={() => navigate("diary")} openProfile={() => navigate("profile")} />}
+        {screen === "reports" && <ReportsScreen profile={profile} openDiary={() => navigate("diary")} openProfile={() => navigate("metrics")} />}
         {screen === "catalog" && <Catalog initialQuery={search} />}
         {screen === "metrics" &&
           <div className="metrics-layout">
-            <ProfileForm key={profile?.version || 0} current={profile} account={account} calculator
-              onSave={p => { saveProfile(p); setNotice("Đã cập nhật chỉ số."); }}
-              onDelete={() => undefined} onReload={async () => { await loadProfile(); }} />
+            <ProfileForm key={profile?.version || 0} current={profile} account={account}
+              onSave={p => {
+                const hadProfile = !!profile;
+                saveProfile(p);
+                if (!hadProfile) navigate("dashboard");
+                setNotice(hadProfile ? "Đã cập nhật chỉ số." : "Đã lưu hồ sơ.");
+              }}
+              onDelete={() => { setProfile(null); setNotice("Đã xóa hồ sơ hiện tại."); }}
+              onReload={async () => { await loadProfile(); }} />
             <MetricsDetails view={profile} openMeals={() => navigate("meals")} />
           </div>
         }
-        {screen === "profile" && <ProfileForm key={profile?.version || 0} current={profile} account={account}
-          onAccountChange={updated => { setAccount(updated); setNotice(updated.avatarUrl ? "Đã cập nhật ảnh đại diện." : "Đã xóa ảnh đại diện."); }}
-          onSave={p => { saveProfile(p); if (!profile) navigate("dashboard"); setNotice("Đã lưu hồ sơ."); }}
-          onDelete={() => { setProfile(null); setNotice("Đã xóa hồ sơ hiện tại."); }}
-          onReload={async () => { await loadProfile(); }} />}
         {screen === "meals" && <MealPlanScreen initialRange={mealRange} targetKcal={profile?.metrics?.targetKcal}
-          hasProfile={!!profile} editProfile={() => navigate("profile")} openChat={openChat} />}
-        {screen === "chat" && <ChatScreen initialDraft={chatDraft} openProfile={() => navigate("profile")}
+          hasProfile={!!profile} editProfile={() => navigate("metrics")} openChat={openChat} />}
+        {screen === "chat" && <ChatScreen initialDraft={chatDraft} openProfile={() => navigate("metrics")}
           openMeals={(date, dayCount = 1) => navigate("meals", date ? { startDate: date, dayCount } : undefined)} />}
         {screen === "admin" && account.role === "ADMIN" && <AdminOpsScreen currentUserId={account.id} openDocuments={() => navigate("documents")} />}
         {screen === "documents" && account.role === "ADMIN" && <RagDocumentsScreen />}
         {screen === "account" && <div className="account-settings">
           <AccountDetailsForm key={JSON.stringify([account.displayName, account.birthDate, profile?.version])} account={account} profile={profile}
+            onAccountChange={updated => { setAccount(updated); setNotice(updated.avatarUrl ? "Đã cập nhật ảnh đại diện." : "Đã xóa ảnh đại diện."); }}
             onSaved={details => { setAccount(details.account); setProfile(details.profile); setNotice("Đã lưu thông tin tài khoản."); }}
             onReload={async () => { const [user, p] = await Promise.all([api<Account>("/auth/me"), fetchProfile()]); setAccount(user); setProfile(p); }} />
           <PasswordForm onChanged={() => signedOut("Đã đổi mật khẩu và đăng xuất tất cả phiên. Vui lòng đăng nhập lại.")} />
           <ChecklistReminderSettings />
+          <AccountMetricsSummary view={profile} onOpenMetrics={() => navigate("metrics")} />
         </div>}
         <footer className="content-footer">NutriPlan · Thông tin dinh dưỡng mang tính tham khảo, không thay thế tư vấn y tế chuyên môn.</footer>
       </main>
