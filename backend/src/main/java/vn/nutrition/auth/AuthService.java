@@ -17,7 +17,7 @@ import java.util.UUID;
 
 @Service
 public class AuthService {
-    public static final int MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+    public static final int MAX_AVATAR_BYTES = 5 * 1024 * 1024;
     private final JdbcTemplate db;
     private final PasswordEncoder passwords;
     private final SessionService sessions;
@@ -76,7 +76,7 @@ public class AuthService {
             throw ApiException.field("file", "Vui lòng chọn tệp ảnh đại diện.");
         }
         if (data.length > MAX_AVATAR_BYTES) {
-            throw new ApiException(400, "AVATAR_TOO_LARGE", "Ảnh đại diện vượt quá 2 MB.", java.util.Map.of("file", "Chọn ảnh tối đa 2 MB."));
+            throw new ApiException(400, "AVATAR_TOO_LARGE", "Ảnh đại diện vượt quá 5 MB.", java.util.Map.of("file", "Chọn ảnh tối đa 5 MB."));
         }
         String contentType = detectImageType(data);
         if (contentType == null) {

@@ -15,7 +15,11 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   }
   const response = await fetch(`/api/v1${path}`, { method, headers, credentials: "same-origin", cache: "no-store", body: multipart ? body : JSON.stringify(body) });
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Không kết nối được máy chủ. Vui lòng thử lại." }));
+    const error = await response.json().catch(() => ({
+      message: response.status === 413
+        ? "Tệp tải lên vượt quá dung lượng cho phép."
+        : "Không kết nối được máy chủ. Vui lòng thử lại.",
+    }));
     if (error.code === "SESSION_CHANGED" || (response.status === 401 && path !== "/auth/login" && sessionContext)) {
       sessionContext = "";
       window.dispatchEvent(new Event("nutrition-session-changed"));

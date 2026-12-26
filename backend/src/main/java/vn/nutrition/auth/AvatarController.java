@@ -46,7 +46,7 @@ public class AvatarController {
             throw ApiException.field("file", "Vui lòng chọn tệp ảnh đại diện.");
         }
         if (file.getSize() > AuthService.MAX_AVATAR_BYTES) {
-            throw new ApiException(400, "AVATAR_TOO_LARGE", "Ảnh đại diện vượt quá 2 MB.", java.util.Map.of("file", "Chọn ảnh tối đa 2 MB."));
+            throw new ApiException(400, "AVATAR_TOO_LARGE", "Ảnh đại diện vượt quá 5 MB.", java.util.Map.of("file", "Chọn ảnh tối đa 5 MB."));
         }
         try {
             return auth.uploadAvatar(account, file.getBytes());

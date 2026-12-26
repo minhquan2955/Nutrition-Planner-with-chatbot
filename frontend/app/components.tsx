@@ -64,8 +64,8 @@ export function ProfileForm({ current, account, onSave, onDelete, onReload, onAc
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      setAvatarError(new ApiError(400, "AVATAR_TOO_LARGE", "Ảnh đại diện vượt quá 2 MB. Vui lòng chọn ảnh nhỏ hơn."));
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarError(new ApiError(400, "AVATAR_TOO_LARGE", "Ảnh đại diện vượt quá 5 MB. Vui lòng chọn ảnh nhỏ hơn."));
       return;
     }
     setAvatarBusy(true);
