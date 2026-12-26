@@ -400,6 +400,8 @@
   background: var(--ice), #102f325c;
   backdrop-filter: blur(26px) saturate(130%);
   box-shadow: var(--rim);
+  transform: translateZ(0);
+  backface-visibility: hidden;
   scroll-margin-top: var(--frame-padding);
 }
 .featureCard:target { border-color: var(--accent); }
@@ -464,13 +466,13 @@
 .featureViewport {
   flex: 1;
   overflow: hidden;
+  contain: paint;
 }
 .featureTrack {
   display: flex;
   width: 200%;
   height: 100%;
   transition: transform .68s cubic-bezier(.22, 1, .36, 1);
-  will-change: transform;
 }
 .featureSlide {
   flex: 0 0 50%;
@@ -503,17 +505,17 @@
 .previewWindow {
   overflow: hidden;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: #f7f4ec;
-  box-shadow: 0 14px 32px rgba(7, 14, 6, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: #f3faf8;
+  box-shadow: 0 14px 32px rgba(7, 22, 26, 0.38);
 }
 .previewWindowBar {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: linear-gradient(180deg, #ede7da, #e5dece);
-  border-bottom: 1px solid rgba(40, 56, 33, 0.12);
+  background: linear-gradient(180deg, #e7f4f1, #dceee9);
+  border-bottom: 1px solid rgba(14, 82, 58, 0.12);
 }
 .windowDots {
   display: inline-flex;
@@ -524,11 +526,11 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: rgba(40, 56, 33, 0.24);
+  background: rgba(14, 82, 58, 0.24);
 }
 .windowLabel {
   margin-left: auto;
-  color: #46573f;
+  color: #1c4c42;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: .02em;
@@ -540,7 +542,7 @@
   position: relative;
   aspect-ratio: 16 / 11;
   overflow: hidden;
-  background: #f7f4ec;
+  background: #f3faf8;
 }
 .previewImage {
   display: block;
