@@ -32,11 +32,12 @@ function servingAmount(value: string) {
   return /^(?:\d+(?:[.,]\d{1,3})?|[.,]\d{1,3})$/.test(value) && amount >= 0.25 && amount <= 3 ? amount : null;
 }
 
-export function ManualMealEditor({ date, label, saved, initial, targetKcal, onCancel, onSaved }: {
+export function ManualMealEditor({ date, label, saved, initial, resolveCandidateId, targetKcal, onCancel, onSaved }: {
   date: string;
   label: string;
   saved: CalendarPlan | null;
   initial?: CalendarPlan;
+  resolveCandidateId?: string;
   targetKcal?: number;
   onCancel: () => void;
   onSaved: (day: CalendarDay) => void;
@@ -131,6 +132,7 @@ export function ManualMealEditor({ date, label, saved, initial, targetKcal, onCa
     try {
       const result = await api<CalendarDay>(`/meal-plans/calendar/${date}/manual`, "PUT", {
         expectedSavedId: (latest === undefined ? saved : latest)?.id ?? null,
+        ...(resolveCandidateId ? { resolveCandidateId } : {}),
         meals: slots.filter(slot => draft[slot].length).map(slot => ({ slot, items: draft[slot].map(item => ({
           recipeId: item.recipeId, servings: servingAmount(item.servings),
         })) })),

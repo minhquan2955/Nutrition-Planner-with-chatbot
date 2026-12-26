@@ -146,7 +146,12 @@ export function ReportsScreen({
 
           {report.loggedDays === 0 ? (
             <section className="panel track-empty">
-              <p>Chưa có bản ghi Nhật ký ăn uống nào trong khoảng {fullDate(report.startDate)} – {fullDate(report.endDate)}.</p>
+              <p>
+                Chưa có bản ghi Nhật ký ăn uống nào{" "}
+                {report.startDate === report.endDate
+                  ? `trong ngày ${fullDate(report.startDate)}`
+                  : `trong khoảng ${fullDate(report.startDate)} – ${fullDate(report.endDate)}`}.
+              </p>
               <small>Báo cáo chỉ tổng hợp từ dữ liệu ăn uống thực tế, không dùng số liệu dự kiến hay số liệu giả.</small>
               <div style={{ marginTop: 12 }}>
                 <button type="button" className="primary-btn" onClick={openDiary}>

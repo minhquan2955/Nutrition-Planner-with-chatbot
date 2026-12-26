@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type Account, type ProfileView } from "../../lib/api";
 import { AuthForm } from "../auth-form";
-import { AccountDetailsForm, Icon, MetricsDetails, Notice, PasswordForm, ProfileForm } from "../components";
+import { AccountDetailsForm, Icon, MetricsDetails, Notice, PasswordForm, ProfileForm, UserAvatar } from "../components";
 import { LandingBrand } from "../landing-chrome";
 import { AdminOpsScreen } from "../admin-ops";
 import { LandingMotion } from "../landing-motion";
@@ -56,7 +56,7 @@ const headings: Record<Screen, [string, string]> = {
   documents: ["Quản lý tài liệu RAG", "Nạp PDF, đối chiếu đoạn trích với bản gốc, rồi kích hoạt tài liệu cho Greenie."],
 };
 
-function AccountMenu({ name, screen, onSelect }: { name: string; screen: Screen; onSelect: (section: AccountSection) => void }) {
+function AccountMenu({ name, avatarUrl, screen, onSelect }: { name: string; avatarUrl?: string | null; screen: Screen; onSelect: (section: AccountSection) => void }) {
   const [mode, setMode] = useState<"closed" | "hover" | "open">("closed");
   const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -90,7 +90,7 @@ function AccountMenu({ name, screen, onSelect }: { name: string; screen: Screen;
     <button ref={trigger} type="button" className="account" aria-label={`Tài khoản của ${name}`}
       aria-expanded={expanded} aria-controls="account-navigation"
       onClick={() => setMode(previous => previous === "open" ? "closed" : "open")}>
-      <span className="avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
+      <UserAvatar name={name} avatarUrl={avatarUrl} />
       <strong>{name}</strong><Icon name="chevron_right" />
     </button>
     <nav id="account-navigation" className="account-dropdown" aria-label="Menu tài khoản" hidden={!expanded}>
@@ -235,7 +235,7 @@ export default function Page() {
       <main id="content" className="content">
         {screen !== "dashboard" && <header className="page-heading">
           <div><h1>{title}</h1><p className="muted">{description}</p></div>
-          <AccountMenu name={account.displayName} screen={screen} onSelect={navigate} />
+          <AccountMenu name={account.displayName} avatarUrl={account.avatarUrl} screen={screen} onSelect={navigate} />
         </header>}
         <Notice error={error} />{notice && <div className="notice" role="status">{notice}</div>}
         {(screen === "profile" || screen === "account") && <nav className="account-sections" aria-label="Các mục tài khoản">
@@ -244,7 +244,7 @@ export default function Page() {
         </nav>}
         {screen === "dashboard" && <Dashboard accountId={account.id} view={profile} edit={() => navigate("profile")} onSave={saveProfile}
           header={<div><h1>{title}</h1><p>{description}</p></div>}
-          account={<AccountMenu name={account.displayName} screen={screen} onSelect={navigate} />}
+          account={<AccountMenu name={account.displayName} avatarUrl={account.avatarUrl} screen={screen} onSelect={navigate} />}
           openMeals={(date, dayCount = 1) => navigate("meals", date ? { startDate: date, dayCount } : undefined)}
           openDiary={() => navigate("diary")} openChat={openChat}
           openCatalog={query => { navigate("catalog"); setSearch(query); }} openMetrics={() => navigate("metrics")} />}
@@ -262,6 +262,7 @@ export default function Page() {
           </div>
         }
         {screen === "profile" && <ProfileForm key={profile?.version || 0} current={profile} account={account}
+          onAccountChange={updated => { setAccount(updated); setNotice(updated.avatarUrl ? "Đã cập nhật ảnh đại diện." : "Đã xóa ảnh đại diện."); }}
           onSave={p => { saveProfile(p); if (!profile) navigate("dashboard"); setNotice("Đã lưu hồ sơ."); }}
           onDelete={() => { setProfile(null); setNotice("Đã xóa hồ sơ hiện tại."); }}
           onReload={async () => { await loadProfile(); }} />}

@@ -170,9 +170,18 @@ textarea { resize:vertical }
 .page-heading h1 { color:white; font-size:clamp(24px,2.4vw,36px); font-weight:650; letter-spacing:-.035em; text-shadow:0 2px 16px #12354540; }
 .page-heading p { margin-top:5px; color:#f6fcff; text-shadow:0 1px 6px #00253480; }
 .avatar {
-  display:grid; place-items:center; flex:none; width:36px; height:36px;
+  display:grid; place-items:center; flex:none; width:36px; height:36px; overflow:hidden;
   border-radius:50%; background:var(--surface-raised); color:var(--accent); font-weight:700;
 }
+.avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+.avatar-trigger {
+  position:relative; padding:0; border:0; border-radius:50%; background:none; cursor:pointer;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.avatar-trigger:hover { transform:scale(1.04); box-shadow:0 0 0 3px #16756038; }
+.avatar-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:4px; }
+.avatar-actions .text-button { font-size:13px; padding:2px 0; }
+.avatar-actions .danger-text { color:var(--danger); }
 .account {
   display:flex; align-items:center; flex:none; gap:8px; padding:5px 10px 5px 5px;
   border:1px solid var(--line); border-radius:999px; background:var(--surface); box-shadow:var(--lift);
@@ -556,9 +565,13 @@ textarea { resize:vertical }
 }
 .content-footer {
   width:fit-content; margin:28px auto 0; padding:10px 18px;
-  color:white; background:#092f36ad; border:1px solid #ffffff47; border-radius:22px;
+  color:white; background:#092f36c9; border:1px solid #ffffff47; border-radius:22px;
   font-size:12px; text-align:center; backdrop-filter:blur(14px);
 }
+.content-footer a {
+  color:#c8fff0; font-weight:700; text-decoration:underline; text-underline-offset:3px;
+}
+.content-footer a:hover { color:#ffffff; }
 .rag-item[aria-current=true] { box-shadow:inset 3px 0 var(--accent); }
 .food-placeholder { background:radial-gradient(ellipse at 15% 0,var(--surface),transparent 72%),var(--surface-raised); }
 .food-placeholder .stitch-icon { font-size:32px; }

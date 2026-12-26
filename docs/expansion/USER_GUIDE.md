@@ -75,10 +75,10 @@ docker compose ps
    - **Theo dõi sức khỏe:** Chuyển nhanh 2 tab **Cân nặng** (hiển thị tiến độ tới cân nặng mục tiêu) và **Lượng nước uống** (có nút cộng nhanh `+250 ml`, `+500 ml`), kèm 3 nút chọn ngày nhanh (`Ngày trước`, `Hôm nay`, `Ngày sau`).
    - **Checklist hôm nay:** Tích hoàn thành thói quen hằng ngày, theo dõi chuỗi ngày liên tiếp và cài đặt giờ nhắc.
 3. **Nhật ký ăn (`/app?tab=diary`):** Thêm món đã ăn theo 4 bữa (Sáng, Trưa, Tối, Phụ), chỉnh khẩu phần theo gam, sửa/xóa bản ghi hoặc bấm **Ghi nhanh từ thực đơn đã lưu**.
-4. **Thực đơn (`/app?tab=meals`):** Xem lịch 1 ngày hoặc 7 ngày, bấm **Tạo thực đơn với AI** hoặc **Chỉnh thực đơn** thủ công. Ngày đã có thực đơn cũ sẽ giữ bản so sánh để người dùng quyết định áp dụng hay giữ lại.
+4. **Thực đơn (`/app?tab=meals`):** Xem lịch 1 ngày hoặc 7 ngày, bấm **Tạo thực đơn với AI** hoặc **Chỉnh thực đơn** thủ công. Ngày đã có thực đơn cũ sẽ giữ bản so sánh để người dùng quyết định **Dùng gợi ý mới**, **Giữ thực đơn cũ** hoặc **Chỉnh gợi ý mới** (lưu xong sẽ tự hoàn tất trạng thái *Cần xem lại*).
 5. **Đi chợ (`/app?tab=grocery`):** Tự động gom khối lượng nguyên liệu (`g`/`kg`) từ thực đơn 1 ngày hoặc 7 ngày, đánh dấu đã mua, lọc theo tên và sao chép danh sách.
 6. **Báo cáo (`/app?tab=reports`):** Xem thống kê thực nạp theo **1 ngày / 7 ngày / 30 ngày**, tỷ lệ tuân thủ mục tiêu (±10%), biểu đồ phân bổ Protein–Carb–Fat, tiến độ cân nặng mục tiêu và lượng nước trung bình.
-7. **Tra cứu (`/app?tab=catalog`) & Chỉ số (`/app?tab=metrics`):** Tra cứu 180 thực phẩm và cập nhật lại thông số/mục tiêu để tính lại lộ trình.
+7. **Tra cứu (`/app?tab=catalog`), Chỉ số (`/app?tab=metrics`) & Hồ sơ (`/app?tab=profile`):** Tra cứu 180 thực phẩm, tải lên/đổi/xóa **ảnh đại diện** (PNG/JPG/WebP ≤ 5 MB) và cập nhật thông số/mục tiêu để tính lại lộ trình.
 8. **Greenie (`/app?tab=chat`):** Đặt câu hỏi dinh dưỡng tiếng Việt, mở trực tiếp đúng trang PDF trích dẫn hoặc yêu cầu tạo thực đơn 1/7 ngày trong hội thoại (hội thoại tự động đặt tên theo câu hỏi đầu tiên; thực đơn 1 ngày từ chat yêu cầu bấm **Chấp nhận** / **Từ chối** trước khi lưu vào lịch, thực đơn 7 ngày tự lưu ngày trống và giữ bản so sánh cho ngày đã có thực đơn, kèm nút **Mở lịch Thực đơn →**).
 9. **Điều hướng trình duyệt:** Tất cả tab đều đồng bộ URL `?tab=...`, hỗ trợ đầy đủ nút **Trở về (`<`)**, **Tiến tới (`>`)** và **F5 tải lại trang**.
 

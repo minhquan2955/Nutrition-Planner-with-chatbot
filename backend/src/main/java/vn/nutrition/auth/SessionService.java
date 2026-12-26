@@ -14,6 +14,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
@@ -44,12 +45,12 @@ public class SessionService {
         String token = token(request);
         if (token == null || token.isBlank()) return Optional.empty();
         return jwt.verify(token).flatMap(claims -> db.query("""
-            SELECT u.id, u.email, u.display_name, u.role, u.birth_date, s.id AS session_context
+            SELECT u.id, u.email, u.display_name, u.role, u.birth_date, u.avatar_updated_at, s.id AS session_context
             FROM sessions s JOIN users u ON u.id = s.user_id
             WHERE s.token_hash = ? AND s.revoked_at IS NULL AND s.expires_at > now() AND u.status = 'ACTIVE'
             """, (rs, n) -> new Account(rs.getObject("id", UUID.class), rs.getString("email"),
                 rs.getString("display_name"), rs.getString("role"), rs.getObject("session_context", UUID.class),
-                rs.getObject("birth_date", LocalDate.class)), hash(token)).stream()
+                rs.getObject("birth_date", LocalDate.class), Account.avatarUrl(rs.getObject("avatar_updated_at", OffsetDateTime.class))), hash(token)).stream()
             .filter(account -> account.id().toString().equals(claims.getSubject())
                 && account.sessionContext().toString().equals(claims.getId()))
             .findFirst());

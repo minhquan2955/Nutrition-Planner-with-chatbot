@@ -63,7 +63,7 @@ flowchart LR
 | Nhóm endpoint | Quyền | Mô tả |
 | :--- | :--- | :--- |
 | `/api/v1/public/foods`, `/api/v1/public/calculator` | Công khai | Tra cứu 180 thực phẩm và máy tính BMI/BMR/TDEE không cần đăng nhập (miễn kiểm tra `X-Session-Context`). |
-| `/api/v1/auth/**` | Công khai / User | Đăng ký, đăng nhập, đăng xuất, CSRF token, thông tin tài khoản, đổi mật khẩu. |
+| `/api/v1/auth/**`, `/api/v1/me/avatar` | Công khai / User | Đăng ký, đăng nhập, đăng xuất, CSRF token, thông tin tài khoản, đổi mật khẩu, tải lên/xóa ảnh đại diện (`PNG/JPG/WebP ≤ 5 MB`). |
 | `/api/v1/me/profile`, `/me/metric-history`, `/me/checklists/**` | User | Hồ sơ + Cân nặng mục tiêu (optimistic lock `expectedVersion`), nhật ký cân nặng/nước, checklist theo chuỗi. |
 | `/api/v1/me/food-diary/**` | User | CRUD nhật ký ăn uống thực tế, tổng hợp theo ngày/tuần, ghi nhanh từ thực đơn đã lưu. |
 | `/api/v1/me/grocery-list` | User | Tự động gom khối lượng nguyên liệu từ thực đơn đã lưu (1 ngày / 7 ngày). |
@@ -74,7 +74,7 @@ flowchart LR
 
 ---
 
-## 6. Các Migration mở rộng (`V28`–`V33`)
+## 6. Các Migration mở rộng (`V28`–`V34`)
 
 | Phiên bản | Tệp migration | Thay đổi chính |
 | :--- | :--- | :--- |
@@ -83,3 +83,4 @@ flowchart LR
 | **V31** | `V31__polish_recipe_names.sql` | Chuẩn hóa tên món `"Bánh chưng mẫu"` → `"Bánh chưng"` trong `recipes` và `meal_plan_items`. |
 | **V32** | `V32__profile_target_weight.sql` | Thêm cột `target_weight_kg` vào `nutrition_profiles` (tự gán bằng `weight_kg` cho hồ sơ `MAINTAIN`). |
 | **V33** | `V33__food_diary.sql` | Tạo bảng `food_diary_entries` lưu nhật ký ăn uống thực tế tách bạch với thực đơn dự kiến. |
+| **V34** | `V34__user_avatar.sql` | Thêm cột `avatar_data`, `avatar_content_type`, `avatar_updated_at` vào `users` để hỗ trợ đổi/xóa ảnh đại diện người dùng. |
