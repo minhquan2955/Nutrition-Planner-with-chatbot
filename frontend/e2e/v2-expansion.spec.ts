@@ -178,14 +178,14 @@ test.describe("NutriPlan v2 — Kiểm thử toàn diện 5 tính năng mở r�
     await assertNoHorizontalOverflow(page, 360);
     await assertNoHorizontalOverflow(page, 1440);
 
-    // Navigate to Grocery List (defaults to 1 day from today, supports 1/2/3 days + custom 1-14 days)
+    // Navigate to Grocery List (defaults to 1 day from today, supports 1/2/3/7 days)
     await page.getByRole("button", { name: "Đi chợ" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Danh sách đi chợ" })).toBeVisible();
     await expect(page.getByText(/Chưa có thực đơn đã lưu/)).toBeVisible();
     await page.getByRole("button", { name: "2 ngày" }).click();
     await page.getByRole("button", { name: "3 ngày" }).click();
-    await page.getByLabel(/Số ngày tùy chọn/).fill("5");
-    await expect(page.getByText(/\/5 ngày đã lưu thực đơn/)).toBeVisible();
+    await page.getByRole("button", { name: "7 ngày" }).click();
+    await expect(page.getByText(/\/7 ngày đã lưu thực đơn/)).toBeVisible();
     await assertCleanIcons(page);
 
     // Button "Mở lịch thực đơn" navigates cleanly to Meals screen

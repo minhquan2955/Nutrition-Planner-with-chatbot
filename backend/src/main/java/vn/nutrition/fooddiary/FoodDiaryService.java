@@ -222,6 +222,19 @@ public class FoodDiaryService {
             throw new ApiException(404, "MEAL_PLAN_NOT_FOUND", "Không có món ăn nào trong thực đơn đã lưu cho lựa chọn này.");
         }
 
+        // Replace previous quick-logged MEAL_PLAN entries for the same date/slot while preserving manual FOOD_LOOKUP entries.
+        if (slotFilter != null) {
+            db.update("""
+                DELETE FROM food_diary_entries
+                WHERE user_id = ? AND entry_date = ? AND source_type = 'MEAL_PLAN' AND meal_slot = ?
+                """, account.id(), date, slotFilter.name());
+        } else {
+            db.update("""
+                DELETE FROM food_diary_entries
+                WHERE user_id = ? AND entry_date = ? AND source_type = 'MEAL_PLAN'
+                """, account.id(), date);
+        }
+
         for (MealPlanImportRow row : rows) {
             MealSlot slot = MealSlot.valueOf(row.mealSlot());
             BigDecimal qty = row.servingMultiplier().setScale(3, RoundingMode.HALF_UP);

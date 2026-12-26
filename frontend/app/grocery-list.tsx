@@ -8,6 +8,8 @@ import { searchKey } from "../lib/vietnamese-search";
 
 const num = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 const fullDate = (date: string) => date.split("-").reverse().join("/");
+const shortDay = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+const slotShort: Record<string, string> = { BREAKFAST: "Sáng", LUNCH: "Trưa", DINNER: "Tối", SNACK: "Phụ" };
 
 function formatWeight(grams: number) {
   if (grams >= 1000) {
@@ -36,8 +38,7 @@ export function GroceryListScreen({
   accountId: string;
   openMeals: (date?: string, dayCount?: 1 | 7) => void;
 }) {
-  const [dayCount, setDayCount] = useState<number>(1);
-  const [customDraft, setCustomDraft] = useState<string>("");
+  const [dayCount, setDayCount] = useState<1 | 2 | 3 | 7>(1);
   const [startDate, setStartDate] = useState(() => vietnamDate.format(new Date()));
   const [data, setData] = useState<GroceryList | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -70,20 +71,10 @@ export function GroceryListScreen({
     try { localStorage.removeItem(key); } catch { /* ignore */ }
   }
 
-  function switchRange(nextCount: number) {
+  function switchRange(nextCount: 1 | 2 | 3 | 7) {
     const today = vietnamDate.format(new Date());
     setDayCount(nextCount);
-    setCustomDraft(nextCount > 3 ? String(nextCount) : "");
     setStartDate(today);
-  }
-
-  function handleCustomDays(raw: string) {
-    setCustomDraft(raw);
-    const parsed = Number.parseInt(raw, 10);
-    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 14) {
-      setDayCount(parsed);
-      setStartDate(vietnamDate.format(new Date()));
-    }
   }
 
   const items: GroceryItem[] = useMemo(() => data?.items ?? [], [data]);
@@ -108,9 +99,12 @@ export function GroceryListScreen({
     const header = dayCount === 1
       ? `Danh sách đi chợ ngày ${fullDate(data.startDate)}`
       : `Danh sách đi chợ ${fullDate(data.startDate)} – ${fullDate(data.endDate)} (${data.daysCovered} ngày có thực đơn)`;
-    const lines = items.map(item =>
-      `${checked[item.ingredientId] ? "[x]" : "[ ]"} ${item.name} (${item.preparationState}): ${formatWeight(item.totalGrams)}`,
-    );
+    const lines = items.map(item => {
+      const detail = item.usages && item.usages.length > 0
+        ? ` (${item.usages.map(u => `${dayCount > 1 ? `${shortDay(u.date)} ` : ""}${slotShort[u.mealSlot] ?? u.mealSlot} ${u.recipeName}: ${num.format(u.grams)} g`).join("; ")})`
+        : "";
+      return `${checked[item.ingredientId] ? "[x]" : "[ ]"} ${item.name} (${item.preparationState}): ${formatWeight(item.totalGrams)}${detail}`;
+    });
     try {
       await navigator.clipboard.writeText(`${header}\n${lines.join("\n")}`);
       setCopied(true);
@@ -147,24 +141,10 @@ export function GroceryListScreen({
             Hôm nay
           </button>
           <div className="grocery-mode-toggle" role="group" aria-label="Phạm vi ngày đi chợ">
-            {([1, 2, 3] as const).map(n => (
+            {([1, 2, 3, 7] as const).map(n => (
               <button key={n} type="button" className={dayCount === n ? "primary-btn" : "secondary-btn"}
                 onClick={() => switchRange(n)}>{n} ngày</button>
             ))}
-            <label className="grocery-custom-days" data-active={dayCount > 3}>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={14}
-                step={1}
-                value={customDraft}
-                placeholder="Khác"
-                aria-label="Số ngày tùy chọn (1 đến 14)"
-                onChange={e => handleCustomDays(e.target.value)}
-              />
-              <span>ngày</span>
-            </label>
           </div>
         </div>
         <div className="grocery-actions">
@@ -244,10 +224,25 @@ export function GroceryListScreen({
                       <label className="grocery-row-label">
                         <input type="checkbox" checked={isDone} onChange={() => toggleItem(item.ingredientId)} />
                         <span className="grocery-row-main">
-                          <strong>{item.name}</strong>
-                          <small>
-                            {item.preparationState} · Dùng cho: {item.recipeNames.join(", ")}
-                          </small>
+                          <span className="grocery-row-head">
+                            <strong>{item.name}</strong>
+                            <small className="grocery-state">{item.preparationState}</small>
+                          </span>
+                          {item.usages && item.usages.length > 0 ? (
+                            <span className="grocery-usages">
+                              {item.usages.map((u, idx) => (
+                                <span key={`${u.date}-${u.mealSlot}-${u.recipeName}-${idx}`} className="grocery-usage-row">
+                                  <span className="grocery-usage-tag">
+                                    {dayCount > 1 ? `${shortDay(u.date)} · ` : ""}{slotShort[u.mealSlot] ?? u.mealSlot}
+                                  </span>
+                                  <span className="grocery-usage-dish">{u.recipeName}</span>
+                                  <strong className="grocery-usage-grams">{num.format(u.grams)} g</strong>
+                                </span>
+                              ))}
+                            </span>
+                          ) : (
+                            <small>Dùng cho: {item.recipeNames.join(", ")}</small>
+                          )}
                         </span>
                         <span className="grocery-weight">{formatWeight(item.totalGrams)}</span>
                       </label>

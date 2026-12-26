@@ -175,6 +175,16 @@ class FoodDiaryApiTest {
         String aliceEntryId = imported.get("entries").get(0).get("id").asText();
         assertThat(new BigDecimal(imported.get("totals").get("kcal").asText())).isPositive();
 
+        // Calling quick-log a second time replaces previous MEAL_PLAN entries instead of duplicating them
+        String reimportedBody = mvc.perform(post(DIARY + "/import-meal-plan")
+                .cookie(alice.cookie()).header("X-Session-Context", alice.ctx()).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("date", today.toString()))))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.entryCount").value(1))
+            .andReturn().getResponse().getContentAsString();
+        aliceEntryId = json.readTree(reimportedBody).get("entries").get(0).get("id").asText();
+
         // Bob cannot see, edit, or delete Alice's entry
         mvc.perform(get(DIARY).param("date", today.toString()).cookie(bob.cookie()))
             .andExpect(status().isOk())

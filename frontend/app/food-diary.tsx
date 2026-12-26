@@ -131,14 +131,23 @@ export function FoodDiaryScreen({ profile }: { profile: ProfileView | null }) {
     }
   }
 
+  const hasMealPlanEntries = (diary?.entries ?? []).some(e => e.sourceType === "MEAL_PLAN");
+
   async function importFromMealPlan() {
+    if (hasMealPlanEntries && !window.confirm(
+      `Thay thế các món đã ghi nhanh từ thực đơn ngày ${fullDate(date)} bằng thực đơn mới nhất?\nCác món bạn tự thêm thủ công vẫn được giữ nguyên.`,
+    )) {
+      return;
+    }
     setBusy(true);
     setError(null);
     setNotice("");
     try {
       const updated = await api<DayDiary>("/me/food-diary/import-meal-plan", "POST", { date });
       setDiary(updated);
-      setNotice(`Đã ghi nhanh các món từ thực đơn đã lưu ngày ${fullDate(date)}.`);
+      setNotice(hasMealPlanEntries
+        ? `Đã đồng bộ lại các món từ thực đơn đã lưu ngày ${fullDate(date)}.`
+        : `Đã ghi nhanh các món từ thực đơn đã lưu ngày ${fullDate(date)}.`);
     } catch (err) {
       setError(err);
     } finally {
@@ -222,7 +231,7 @@ export function FoodDiaryScreen({ profile }: { profile: ProfileView | null }) {
           </button>
         </div>
         <button type="button" className="secondary-btn" disabled={busy} onClick={importFromMealPlan}>
-          <Icon name="zap" />Ghi nhanh từ thực đơn đã lưu
+          <Icon name="zap" />{hasMealPlanEntries ? "Đồng bộ lại từ thực đơn" : "Ghi nhanh từ thực đơn đã lưu"}
         </button>
       </div>
 

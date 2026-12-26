@@ -429,17 +429,6 @@
 /* Grocery List */
 .grocery-screen { display:grid; gap:16px }
 .grocery-mode-toggle,.grocery-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
-.grocery-custom-days {
-  display:inline-flex; align-items:center; gap:5px; padding:4px 10px 4px 8px;
-  min-height:38px; border-radius:999px; border:1px solid var(--line);
-  background:var(--surface); color:var(--ink); font-size:.9em; font-weight:600;
-}
-.grocery-custom-days[data-active=true] { border-color:var(--accent); background:var(--surface-raised); color:var(--accent); }
-.grocery-custom-days input {
-  width:52px; min-height:28px; padding:2px 6px; border:none; background:transparent;
-  color:inherit; font:inherit; text-align:center; outline:none;
-}
-.grocery-custom-days input::placeholder { color:var(--muted); font-weight:500; }
 .grocery-summary { display:grid; gap:12px; padding:16px 18px }
 .grocery-summary-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px }
 .grocery-summary h2 { display:flex; align-items:center; gap:8px; font-size:1.2em; font-weight:800 }
@@ -470,9 +459,24 @@
   display:flex; align-items:center; gap:12px; padding:12px 14px; cursor:pointer; min-height:54px;
 }
 .grocery-row-label input[type=checkbox] { width:20px; height:20px; flex:none; accent-color:var(--accent); cursor:pointer }
-.grocery-row-main { flex:1; min-width:0; display:grid; gap:2px }
+.grocery-row-main { flex:1; min-width:0; display:grid; gap:6px }
+.grocery-row-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px }
 .grocery-row-main strong { overflow-wrap:anywhere }
-.grocery-row-main small { color:var(--muted); font-size:.82em; overflow-wrap:anywhere }
+.grocery-state { color:var(--muted); font-size:.82em }
+.grocery-usages { display:grid; gap:4px; margin-top:2px }
+.grocery-usage-row {
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px;
+  font-size:.84em; line-height:1.35; color:var(--ink);
+}
+.grocery-usage-tag {
+  display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px;
+  background:var(--surface-raised); color:var(--accent); font-size:.85em; font-weight:700;
+  white-space:nowrap;
+}
+.grocery-usage-dish { color:var(--muted); overflow-wrap:anywhere }
+.grocery-usage-grams {
+  font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap;
+}
 .grocery-weight {
   flex:none; padding:6px 12px; border-radius:10px; background:var(--surface-raised);
   color:var(--accent); font-weight:800; font-size:.94em; white-space:nowrap;

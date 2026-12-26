@@ -66,7 +66,7 @@ flowchart LR
 | `/api/v1/auth/**`, `/api/v1/me/avatar` | Công khai / User | Đăng ký, đăng nhập, đăng xuất, CSRF token, thông tin tài khoản, đổi mật khẩu, tải lên/xóa ảnh đại diện (`PNG/JPG/WebP ≤ 5 MB`). |
 | `/api/v1/me/profile`, `/me/metric-history`, `/me/checklists/**` | User | Hồ sơ + Cân nặng mục tiêu (optimistic lock `expectedVersion`), nhật ký cân nặng/nước, checklist theo chuỗi. |
 | `/api/v1/me/food-diary/**` | User | CRUD nhật ký ăn uống thực tế, tổng hợp theo ngày/tuần, ghi nhanh từ thực đơn đã lưu. |
-| `/api/v1/me/grocery-list` | User | Tự động gom khối lượng nguyên liệu từ thực đơn đã lưu (1, 2, 3 ngày hoặc tùy chọn 1–14 ngày từ hôm nay). |
+| `/api/v1/me/grocery-list` | User | Tự động gom khối lượng nguyên liệu từ thực đơn đã lưu (1 / 2 / 3 / 7 ngày từ hôm nay, kèm chi tiết phân bổ từng ngày/bữa/món). |
 | `/api/v1/me/reports/nutrition` | User | Báo cáo 1 / 7 / 30 ngày: kcal trung bình, tuân thủ ±10%, tỷ lệ Macro, cân nặng & nước. |
 | `/api/v1/meal-plans/**`, `/api/v1/meal-plan-jobs/**`, `/api/v1/food-lookup` | User | Tạo thực đơn AI bất đồng bộ (1 & 7 ngày), chỉnh sửa thủ công, tra cứu thực phẩm. |
 | `/api/v1/chat/**` | User | Hội thoại Greenie RAG, mở trang PDF trích dẫn, tạo thực đơn trong hội thoại. |
