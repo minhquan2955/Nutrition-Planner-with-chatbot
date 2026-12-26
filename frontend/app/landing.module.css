@@ -394,17 +394,32 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  overflow: hidden;
+  overflow: clip;
   border-radius: 24px;
-  border: 1px solid #ffffff45;
-  background: var(--ice), #102f325c;
-  backdrop-filter: blur(26px) saturate(130%);
-  box-shadow: var(--rim);
-  transform: translateZ(0);
-  backface-visibility: hidden;
   scroll-margin-top: var(--frame-padding);
 }
-.featureCard:target { border-color: var(--accent); }
+.featureCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ice), #102f325c;
+  backdrop-filter: blur(26px) saturate(130%);
+  -webkit-backdrop-filter: blur(26px) saturate(130%);
+  pointer-events: none;
+}
+.featureCard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  border: 1px solid #ffffff45;
+  box-shadow: var(--rim);
+  pointer-events: none;
+}
+.featureCard:target::after { border-color: var(--accent); }
 .featureCard:nth-child(2) {
   --card-accent: #efe6d6;
 }
@@ -465,8 +480,7 @@
 }
 .featureViewport {
   flex: 1;
-  overflow: hidden;
-  contain: paint;
+  overflow: clip;
 }
 .featureTrack {
   display: flex;
