@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, type GroceryItem, type GroceryList } from "../lib/api";
 import { Icon, Notice } from "./components";
-import { calendarRange, shiftDate, vietnamDate } from "./meal-calendar";
+import { shiftDate, vietnamDate } from "./meal-calendar";
 import { searchKey } from "../lib/vietnamese-search";
 
 const num = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 const fullDate = (date: string) => date.split("-").reverse().join("/");
+const shortDay = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+const slotShort: Record<string, string> = { BREAKFAST: "Sáng", LUNCH: "Trưa", DINNER: "Tối", SNACK: "Phụ" };
 
 function formatWeight(grams: number) {
   if (grams >= 1000) {
@@ -36,8 +38,8 @@ export function GroceryListScreen({
   accountId: string;
   openMeals: (date?: string, dayCount?: 1 | 7) => void;
 }) {
-  const [dayCount, setDayCount] = useState<1 | 7>(7);
-  const [startDate, setStartDate] = useState(() => calendarRange(vietnamDate.format(new Date()), 7).startDate);
+  const [dayCount, setDayCount] = useState<1 | 2 | 3 | 7>(1);
+  const [startDate, setStartDate] = useState(() => vietnamDate.format(new Date()));
   const [data, setData] = useState<GroceryList | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [filter, setFilter] = useState("");
@@ -69,10 +71,10 @@ export function GroceryListScreen({
     try { localStorage.removeItem(key); } catch { /* ignore */ }
   }
 
-  function switchRange(nextCount: 1 | 7) {
+  function switchRange(nextCount: 1 | 2 | 3 | 7) {
     const today = vietnamDate.format(new Date());
     setDayCount(nextCount);
-    setStartDate(nextCount === 7 ? calendarRange(today, 7).startDate : today);
+    setStartDate(today);
   }
 
   const items: GroceryItem[] = useMemo(() => data?.items ?? [], [data]);
@@ -97,9 +99,12 @@ export function GroceryListScreen({
     const header = dayCount === 1
       ? `Danh sách đi chợ ngày ${fullDate(data.startDate)}`
       : `Danh sách đi chợ ${fullDate(data.startDate)} – ${fullDate(data.endDate)} (${data.daysCovered} ngày có thực đơn)`;
-    const lines = items.map(item =>
-      `${checked[item.ingredientId] ? "[x]" : "[ ]"} ${item.name} (${item.preparationState}): ${formatWeight(item.totalGrams)}`,
-    );
+    const lines = items.map(item => {
+      const detail = item.usages && item.usages.length > 0
+        ? ` (${item.usages.map(u => `${dayCount > 1 ? `${shortDay(u.date)} ` : ""}${slotShort[u.mealSlot] ?? u.mealSlot} ${u.recipeName}: ${num.format(u.grams)} g`).join("; ")})`
+        : "";
+      return `${checked[item.ingredientId] ? "[x]" : "[ ]"} ${item.name} (${item.preparationState}): ${formatWeight(item.totalGrams)}${detail}`;
+    });
     try {
       await navigator.clipboard.writeText(`${header}\n${lines.join("\n")}`);
       setCopied(true);
@@ -113,30 +118,33 @@ export function GroceryListScreen({
     <div className="grocery-screen">
       <div className="diary-toolbar panel">
         <div className="diary-date-nav">
-          <button type="button" className="icon-btn" aria-label={dayCount === 7 ? "Tuần trước" : "Ngày trước"}
+          <button type="button" className="icon-btn" aria-label={dayCount === 1 ? "Ngày trước" : `${dayCount} ngày trước`}
             onClick={() => setStartDate(d => shiftDate(d, -dayCount))}>
             <Icon name="chevron_left" />
           </button>
           <label className="date-control">
             <Icon name="calendar_today" />
-            {dayCount === 1 ? fullDate(startDate) : `${fullDate(startDate)} – ${fullDate(shiftDate(startDate, 6))}`}
+            {dayCount === 1 ? fullDate(startDate) : `${fullDate(startDate)} – ${fullDate(shiftDate(startDate, dayCount - 1))}`}
             <Icon name="chevron_right" />
             <input aria-label="Chọn ngày bắt đầu đi chợ" type="date" min="0001-01-01" max="9999-12-31" value={startDate}
               onChange={e => {
                 if (e.target.validity.valid && e.target.value) {
-                  setStartDate(dayCount === 7 ? calendarRange(e.target.value, 7).startDate : e.target.value);
+                  setStartDate(e.target.value);
                 }
               }} />
           </label>
-          <button type="button" className="icon-btn" aria-label={dayCount === 7 ? "Tuần sau" : "Ngày sau"}
+          <button type="button" className="icon-btn" aria-label={dayCount === 1 ? "Ngày sau" : `${dayCount} ngày sau`}
             onClick={() => setStartDate(d => shiftDate(d, dayCount))}>
             <Icon name="chevron_right" />
           </button>
-          <div className="grocery-mode-toggle" role="group" aria-label="Phạm vi ngày">
-            <button type="button" className={dayCount === 1 ? "primary-btn" : "secondary-btn"}
-              onClick={() => switchRange(1)}>1 ngày</button>
-            <button type="button" className={dayCount === 7 ? "primary-btn" : "secondary-btn"}
-              onClick={() => switchRange(7)}>7 ngày</button>
+          <button type="button" className="text-button" onClick={() => setStartDate(vietnamDate.format(new Date()))}>
+            Hôm nay
+          </button>
+          <div className="grocery-mode-toggle" role="group" aria-label="Phạm vi ngày đi chợ">
+            {([1, 2, 3, 7] as const).map(n => (
+              <button key={n} type="button" className={dayCount === n ? "primary-btn" : "secondary-btn"}
+                onClick={() => switchRange(n)}>{n} ngày</button>
+            ))}
           </div>
         </div>
         <div className="grocery-actions">
@@ -181,7 +189,7 @@ export function GroceryListScreen({
             <p>Chưa có thực đơn đã lưu trong khoảng thời gian này.</p>
             <small>Hãy tạo hoặc lưu thực đơn trước để hệ thống tự động gom danh sách đi chợ theo gam.</small>
             <div style={{ marginTop: 12 }}>
-              <button type="button" className="primary-btn" onClick={() => openMeals(startDate, dayCount)}>
+              <button type="button" className="primary-btn" onClick={() => openMeals(startDate, dayCount > 1 ? 7 : 1)}>
                 <Icon name="restaurant_menu" />Mở lịch thực đơn
               </button>
             </div>
@@ -216,10 +224,25 @@ export function GroceryListScreen({
                       <label className="grocery-row-label">
                         <input type="checkbox" checked={isDone} onChange={() => toggleItem(item.ingredientId)} />
                         <span className="grocery-row-main">
-                          <strong>{item.name}</strong>
-                          <small>
-                            {item.preparationState} · Dùng cho: {item.recipeNames.join(", ")}
-                          </small>
+                          <span className="grocery-row-head">
+                            <strong>{item.name}</strong>
+                            <small className="grocery-state">{item.preparationState}</small>
+                          </span>
+                          {item.usages && item.usages.length > 0 ? (
+                            <span className="grocery-usages">
+                              {item.usages.map((u, idx) => (
+                                <span key={`${u.date}-${u.mealSlot}-${u.recipeName}-${idx}`} className="grocery-usage-row">
+                                  <span className="grocery-usage-tag">
+                                    {dayCount > 1 ? `${shortDay(u.date)} · ` : ""}{slotShort[u.mealSlot] ?? u.mealSlot}
+                                  </span>
+                                  <span className="grocery-usage-dish">{u.recipeName}</span>
+                                  <strong className="grocery-usage-grams">{num.format(u.grams)} g</strong>
+                                </span>
+                              ))}
+                            </span>
+                          ) : (
+                            <small>Dùng cho: {item.recipeNames.join(", ")}</small>
+                          )}
                         </span>
                         <span className="grocery-weight">{formatWeight(item.totalGrams)}</span>
                       </label>

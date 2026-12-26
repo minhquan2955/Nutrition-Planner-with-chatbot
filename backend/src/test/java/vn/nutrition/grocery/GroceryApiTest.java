@@ -94,6 +94,12 @@ class GroceryApiTest {
         BigDecimal firstIngredientThreeServings = new BigDecimal(sevenDays.get("items").get(0).get("totalGrams").asText());
         assertThat(firstIngredientThreeServings).isEqualByComparingTo(firstIngredientOneDay.multiply(BigDecimal.valueOf(3)));
         assertThat(sevenDays.get("items").get(0).get("recipeNames").size()).isGreaterThanOrEqualTo(1);
+        JsonNode usages = sevenDays.get("items").get(0).get("usages");
+        assertThat(usages.size()).isEqualTo(2);
+        assertThat(usages.get(0).get("date").asText()).isEqualTo(day1.toString());
+        assertThat(usages.get(0).get("mealSlot").asText()).isEqualTo("BREAKFAST");
+        assertThat(new BigDecimal(usages.get(0).get("grams").asText())).isEqualByComparingTo(firstIngredientOneDay);
+        assertThat(new BigDecimal(usages.get(1).get("grams").asText())).isEqualByComparingTo(firstIngredientOneDay.multiply(BigDecimal.valueOf(2)));
 
         // Bob sees 0 items
         mvc.perform(get(GROCERY).param("startDate", day1.toString()).param("dayCount", "7").cookie(bob.cookie()))

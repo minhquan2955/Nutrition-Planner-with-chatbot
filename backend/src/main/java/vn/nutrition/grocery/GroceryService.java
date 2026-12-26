@@ -7,25 +7,36 @@ import vn.nutrition.common.ApiException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.sql.Array;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class GroceryService {
     public static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
+    public record GroceryUsage(
+        LocalDate date,
+        String mealSlot,
+        String recipeName,
+        BigDecimal grams
+    ) {}
+
     public record GroceryItem(
         UUID ingredientId,
         String name,
         String preparationState,
         BigDecimal totalGrams,
-        List<String> recipeNames
+        List<String> recipeNames,
+        List<GroceryUsage> usages
     ) {}
 
     public record GroceryListResponse(
@@ -60,12 +71,15 @@ public class GroceryService {
             """, Integer.class, account.id(), startDate, endDate);
         int covered = daysCovered != null ? daysCovered : 0;
 
-        List<GroceryItem> items = db.query("""
+        record RawRow(UUID ingredientId, String name, String preparationState, LocalDate date, String mealSlot, String recipeName, BigDecimal grams) {}
+        List<RawRow> rawRows = db.query("""
             SELECT ing.id AS ingredient_id,
                    ing.name,
                    ing.preparation_state,
-                   ROUND(SUM(ri.quantity_g * mpi.serving_multiplier / r.standard_servings), 1) AS total_grams,
-                   ARRAY_AGG(DISTINCT mpi.recipe_name_snapshot ORDER BY mpi.recipe_name_snapshot) AS recipe_names
+                   c.date AS meal_date,
+                   m.meal_slot,
+                   mpi.recipe_name_snapshot AS recipe_name,
+                   SUM(ri.quantity_g * mpi.serving_multiplier / r.standard_servings) AS grams
             FROM meal_plan_calendar c
             JOIN meals m ON m.plan_day_id = c.saved_day_id
             JOIN meal_plan_items mpi ON mpi.meal_id = m.id
@@ -75,20 +89,45 @@ public class GroceryService {
             WHERE c.user_id = ?
               AND c.date BETWEEN ? AND ?
               AND c.saved_day_id IS NOT NULL
-            GROUP BY ing.id, ing.name, ing.preparation_state
-            ORDER BY ing.name, ing.id
-            """, (rs, rowNum) -> {
-            Array arr = rs.getArray("recipe_names");
-            List<String> recipes = arr != null ? Arrays.asList((String[]) arr.getArray()) : List.of();
-            BigDecimal grams = rs.getBigDecimal("total_grams");
-            return new GroceryItem(
+            GROUP BY ing.id, ing.name, ing.preparation_state, c.date, m.sequence_number, m.meal_slot, mpi.recipe_name_snapshot
+            ORDER BY ing.name, ing.id, c.date, m.sequence_number, mpi.recipe_name_snapshot
+            """, (rs, rowNum) -> new RawRow(
                 rs.getObject("ingredient_id", UUID.class),
                 rs.getString("name"),
                 rs.getString("preparation_state"),
-                grams != null ? grams.setScale(1, RoundingMode.HALF_UP) : BigDecimal.ZERO,
-                recipes
-            );
-        }, account.id(), startDate, endDate);
+                rs.getObject("meal_date", LocalDate.class),
+                rs.getString("meal_slot"),
+                rs.getString("recipe_name"),
+                rs.getBigDecimal("grams") != null ? rs.getBigDecimal("grams") : BigDecimal.ZERO
+            ), account.id(), startDate, endDate);
+
+        class Acc {
+            final UUID id;
+            final String name;
+            final String state;
+            BigDecimal total = BigDecimal.ZERO;
+            final Set<String> recipes = new LinkedHashSet<>();
+            final List<GroceryUsage> usages = new ArrayList<>();
+            Acc(UUID id, String name, String state) { this.id = id; this.name = name; this.state = state; }
+        }
+        Map<UUID, Acc> grouped = new LinkedHashMap<>();
+        for (RawRow r : rawRows) {
+            Acc acc = grouped.computeIfAbsent(r.ingredientId(), id -> new Acc(id, r.name(), r.preparationState()));
+            acc.total = acc.total.add(r.grams());
+            acc.recipes.add(r.recipeName());
+            acc.usages.add(new GroceryUsage(r.date(), r.mealSlot(), r.recipeName(), r.grams().setScale(1, RoundingMode.HALF_UP)));
+        }
+
+        List<GroceryItem> items = grouped.values().stream()
+            .map(a -> new GroceryItem(
+                a.id,
+                a.name,
+                a.state,
+                a.total.setScale(1, RoundingMode.HALF_UP),
+                List.copyOf(a.recipes),
+                List.copyOf(a.usages)
+            ))
+            .toList();
 
         return new GroceryListResponse(startDate, endDate, dayCount, covered, items.size(), items);
     }
