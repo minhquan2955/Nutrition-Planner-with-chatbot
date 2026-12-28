@@ -319,6 +319,9 @@ textarea { resize:vertical }
 .weekly-plan details[open] summary { margin-bottom:10px; }
 .chat-role { display:flex; align-items:center; gap:6px; margin-bottom:4px; font-size:12px; color:var(--accent) }
 .rag-text { white-space:pre-wrap; overflow-wrap:anywhere }
+.chat-source-note { width:fit-content; max-width:100%; margin-top:4px; color:var(--muted); font-size:12px }
+.chat-source-note button { min-height:24px; padding:0; border:0; background:none; color:inherit; font:inherit; text-decoration:underline dotted; text-underline-offset:3px }
+.chat-source-note p { margin:4px 0 0; overflow-wrap:anywhere }
 .chat-sources,.rag-chunks { list-style:none; padding:0; margin:12px 0 0; display:grid; gap:8px }
 .chat-source { background:var(--input-surface); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13px }
 .chat-source>small { display:block; color:var(--muted); margin:3px 0 5px }

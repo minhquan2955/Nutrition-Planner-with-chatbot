@@ -13,7 +13,7 @@ Tài liệu này mô tả rõ **nhiệm vụ của hệ thống**, **kiến trú
 1. **Ước tính nhu cầu dinh dưỡng cá nhân:** Tính chỉ số BMI, BMR/REE (Mifflin–St Jeor), TDEE, mức kcal mục tiêu, tỷ lệ Protein–Carb–Fat, lượng nước khuyến nghị và **lộ trình cân nặng mục tiêu** (số kg còn lại + ước tính số tuần theo `1 kg ≈ 7.700 kcal`).
 2. **Lập thực đơn & chuẩn bị nguyên liệu:** Gợi ý thực đơn AI 1 ngày hoặc 7 ngày theo mục tiêu kcal, cho phép chỉnh sửa thủ công từng bữa và **tự động gom khối lượng nguyên liệu thành Danh sách đi chợ**.
 3. **Theo dõi thực tế & đánh giá tuân thủ:** Tách bạch hoàn toàn giữa **Thực đơn dự kiến** và **Nhật ký ăn uống thực tế** (ghi theo gam từ 180 thực phẩm Việt Nam có ảnh thật), theo dõi cân nặng & lượng nước hằng ngày, tổng hợp **Báo cáo dinh dưỡng 1 / 7 / 30 ngày** (tỷ lệ tuân thủ ±10%).
-4. **Tra cứu kiến thức dinh dưỡng có căn cứ:** Trợ lý AI **Greenie** trả lời dựa trên kho tài liệu PDF đã được quản trị viên đối chiếu & kích hoạt, kèm đường dẫn mở đúng trang PDF gốc; báo thiếu căn cứ thay vì suy đoán, không chẩn đoán y khoa hay kê đơn.
+4. **Tra cứu kiến thức dinh dưỡng có căn cứ:** Trợ lý AI **Greenie** trả lời dựa trên kho tài liệu PDF đã được quản trị viên đối chiếu & kích hoạt, kèm tên các tài liệu được trích dẫn; báo thiếu căn cứ thay vì suy đoán, không chẩn đoán y khoa hay kê đơn.
 
 ---
 
@@ -69,7 +69,7 @@ flowchart LR
 | `/api/v1/me/grocery-list` | User | Tự động gom khối lượng nguyên liệu từ thực đơn đã lưu (1 / 2 / 3 / 7 ngày từ hôm nay, kèm chi tiết phân bổ từng ngày/bữa/món). |
 | `/api/v1/me/reports/nutrition` | User | Báo cáo 1 / 7 / 30 ngày: kcal trung bình, tuân thủ ±10%, tỷ lệ Macro, cân nặng & nước. |
 | `/api/v1/meal-plans/**`, `/api/v1/meal-plan-jobs/**`, `/api/v1/food-lookup` | User | Tạo thực đơn AI bất đồng bộ (1 & 7 ngày), chỉnh sửa thủ công, tra cứu thực phẩm. |
-| `/api/v1/chat/**` | User | Hội thoại Greenie RAG, mở trang PDF trích dẫn, tạo thực đơn trong hội thoại. |
+| `/api/v1/conversations/**` | User | Hội thoại Greenie RAG, hiển thị tên tài liệu trích dẫn, tạo thực đơn trong hội thoại. |
 | `/api/v1/admin/**`, `/api/v1/admin/rag-documents/**` | Admin | Thống kê hệ thống, khóa/mở tài khoản, CRUD `food_lookup`, quản lý vòng đời PDF RAG. |
 
 ---
@@ -90,6 +90,8 @@ flowchart LR
 `ChatIntentResolver` nhận diện cục bộ các mẫu câu tiếng Việt phổ biến và dùng bộ phân loại có schema cho câu khác. `PersonalChat` đọc theo tài khoản đã xác thực từ ProfileService, metric_diary, food_diary_entries, lịch MealPlans và tác vụ thành công trong hội thoại. Mốc nước và kcal hiện tại lấy từ hồ sơ, kcal lúc lập lấy từ thực đơn. Câu trả lời cá nhân nằm trong lịch sử chat. V35 bổ sung read_context có thể để trống cho lượt cũ, chứa chủ đề và ngày ISO cho lượt mới. Bộ định tuyến nhận câu người dùng đã lọc cùng mã kết quả, không nhận bản ghi sức khỏe từ truy vấn.
 
 Câu kết hợp tra cứu cá nhân và kiến thức có hai phần trả lời. Chỉ phần kiến thức sử dụng bằng chứng PDF. Sau RRF, Hybrid lọc ứng viên theo mã đơn trong câu gốc. Bộ truy xuất xét tối đa 50 ứng viên đã xếp hạng và chọn tối đa 5 nội dung khác nhau. Mỗi trích dẫn giữ ID của đoạn được chọn.
+
+API hội thoại trả nguồn của câu trả lời trực tiếp từ danh mục trong trường `catalogSource`. Giao diện hiển thị trường này trong chú thích **Nguồn** dưới câu trả lời, kể cả khi mở lại hội thoại cũ.
 
 ### Phân tích chỉ số
 

@@ -27,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.startsWith;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -39,7 +40,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
@@ -91,6 +91,25 @@ class ChatApiTest {
         verifyNoInteractions(ai);
     }
 
+    @Test void ricePortionKeepsCatalogSourceSeparateInNewAndSavedReplies() throws Exception {
+        Session user = login();
+        String id = conversation(user);
+        String source = "danh mục thực đơn NutriPlan · USDA SR28 (2015), Cereal Grains and Pasta, "
+            + "NDB 20045/20037, PDF pages 325/277.";
+        mvc.perform(send(user, id, "Một khẩu phần cơm nên dùng bao nhiêu?")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("150 g cơm đã nấu chín")))
+            .andExpect(jsonPath("$.messages[1].content").value(not(containsString("Nguồn:"))))
+            .andExpect(jsonPath("$.messages[1].catalogSource").value(source));
+
+        db.update("UPDATE chat_messages SET content=? WHERE conversation_id=? AND role='ASSISTANT'",
+            "Một khẩu phần là 150 g.\n\nNguồn: " + source.substring(0, source.length() - 1) + " · khẩu phần mẫu Phase 1.",
+            UUID.fromString(id));
+        mvc.perform(get(CHAT + "/" + id).cookie(user.cookie())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[1].content").value("Một khẩu phần là 150 g."))
+            .andExpect(jsonPath("$.messages[1].catalogSource").value(source));
+        verifyNoInteractions(ai);
+    }
+
     @Test void metricAnalysisIgnoresMissingDaysAndOtherAccountsAndKeepsPeriod() throws Exception {
         Session user = login();
         Session other = login();
@@ -136,7 +155,7 @@ class ChatApiTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.messages[1].content").value(containsString("875 ml")))
             .andExpect(jsonPath("$.messages[1].content").value(containsString("143 kcal")))
-            .andExpect(jsonPath("$.messages[1].sources[0].pageStart").value(26));
+            .andExpect(jsonPath("$.messages[1].sources[0].title").value("Bảng thực phẩm"));
         verify(ai).embed(org.mockito.ArgumentMatchers.eq(List.of(knowledge)), any());
     }
 
@@ -152,7 +171,7 @@ class ChatApiTest {
         mvc.perform(request(user, CHAT + "/" + conversation + "/messages", Map.of(
             "content", "Tạo thực đơn bảy ngày và cho biết bánh phở có bao nhiêu kcal",
             "requestId", UUID.randomUUID().toString()))).andExpect(status().isOk())
-            .andExpect(jsonPath("$.messages[1].sources[0].pageStart").value(26))
+            .andExpect(jsonPath("$.messages[1].sources[0].title").value("Bảng thực phẩm"))
             .andExpect(jsonPath("$.messages[1].mealNotice").value("PROFILE_REQUIRED"));
         assertThat(db.queryForObject("SELECT count(*) FROM meal_plan_jobs", Integer.class)).isZero();
     }
@@ -268,7 +287,7 @@ class ChatApiTest {
         verify(ai, never()).embed(anyList(), any());
     }
 
-    @Test void US07_TC10_verified_source_uses_physical_page_and_revocation_blocks_new_access() throws Exception {
+    @Test void US07_TC10_chat_exposes_only_the_source_title_and_blocks_pdf_access() throws Exception {
         Document document = document("ACTIVE", MODEL, 1);
         document("READY", MODEL, 1);
         document("ACTIVE", "old-model", 1);
@@ -297,21 +316,21 @@ class ChatApiTest {
                     "Người dùng thử, " + user.email() + ", bánh phở bao nhiêu kcal?\n"
                         + user.userId() + " / " + user.context() + "\nmật khẩu: PrivateKey188!"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.messages[1].sources[0].title").value("Bảng thực phẩm"))
-                .andExpect(jsonPath("$.messages[1].sources[0].pageStart").value(26))
-                .andExpect(jsonPath("$.messages[1].sources[0].available").value(true)).andReturn().getResponse();
+                .andReturn().getResponse();
+            assertThat(json.readTree(response.getContentAsString()).at("/messages/1/sources/0"))
+                .isEqualTo(json.createObjectNode().put("title", "Bảng thực phẩm"));
             assertThat(db.queryForObject("SELECT trace_id FROM chat_messages WHERE role='ASSISTANT'", UUID.class))
                 .isNotNull();
-            String source = json.readTree(response.getContentAsString()).at("/messages/1/sources/0/id").asText();
+            UUID source = db.queryForObject("SELECT id FROM chat_sources WHERE chunk_id=?", UUID.class, document.chunk());
             String file = CHAT + "/" + conversation + "/sources/" + source + "/file";
-            mvc.perform(get(file).cookie(user.cookie())).andExpect(status().isOk())
-                .andExpect(header().string("Content-Type", "application/pdf"))
-                .andExpect(header().string("Cache-Control", "no-store"));
-            mvc.perform(get(file).cookie(other.cookie())).andExpect(status().isNotFound());
+            mvc.perform(get(file).cookie(user.cookie())).andExpect(status().isGone());
+            mvc.perform(get(file).cookie(other.cookie())).andExpect(status().isGone());
+            mvc.perform(get("/api/v1/admin/rag-documents/" + document.id() + "/file").cookie(user.cookie()))
+                .andExpect(status().isForbidden());
             db.update("UPDATE rag_documents SET status='REVOKED' WHERE id=?", document.id());
-            mvc.perform(get(file).cookie(user.cookie())).andExpect(status().isNotFound());
+            mvc.perform(get(file).cookie(user.cookie())).andExpect(status().isGone());
             mvc.perform(send(user, conversation, "Còn giá trị đó?")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.messages[1].sources[0].available").value(false))
-                .andExpect(jsonPath("$.messages[1].sources[0].quotedText").value("Bánh phở tươi, 143 kcal/100 g."))
+                .andExpect(jsonPath("$.messages[1].sources[0].title").value("Bảng thực phẩm"))
                 .andExpect(jsonPath("$.messages[3].sources").isEmpty());
         } finally {
             Files.deleteIfExists(copy);
@@ -368,7 +387,7 @@ class ChatApiTest {
         });
         Session user = login();
         mvc.perform(send(user, conversation(user), question)).andExpect(status().isOk())
-            .andExpect(jsonPath("$.messages[1].sources[0].pageStart").value(2));
+            .andExpect(jsonPath("$.messages[1].sources[0].title").value("Bảng thực phẩm"));
         verify(ai).embed(anyList(), any());
     }
 
@@ -407,7 +426,7 @@ class ChatApiTest {
         mvc.perform(send(user, conversation, "phở bò có bao nhiêu calo?"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.messages[1].content").value(containsString("73 kcal trên 100 g")))
-            .andExpect(jsonPath("$.messages[1].content").value(containsString("trang 148, mã 15065")))
+            .andExpect(jsonPath("$.messages[1].catalogSource").value(containsString("trang 148, mã 15065")))
             .andExpect(jsonPath("$.messages[1].sources").isEmpty());
         mvc.perform(send(user, conversation, "Một khẩu phần cơm nên dùng bao nhiêu?"))
             .andExpect(status().isOk())
@@ -424,7 +443,7 @@ class ChatApiTest {
         mvc.perform(send(user, id, "250g"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.messages[3].content").value(containsString("182,5 kcal")))
-            .andExpect(jsonPath("$.messages[3].content").value(containsString("trang 148, mã 15065")));
+            .andExpect(jsonPath("$.messages[3].catalogSource").value(containsString("trang 148, mã 15065")));
         mvc.perform(send(user, id, "250 gam pho bo bn protein?"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.messages[5].content").value(containsString("13 g đạm")));

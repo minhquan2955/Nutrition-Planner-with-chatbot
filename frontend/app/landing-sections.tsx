@@ -22,7 +22,7 @@ export function LandingSections() {
         </li>
         <li>
           <h3>Đặt câu hỏi và kiểm chứng nguồn PDF</h3>
-          <p>Mở mục Greenie để hỏi đáp dinh dưỡng. Khi câu trả lời kèm trích dẫn, chọn nguồn để mở đúng trang trong tài liệu PDF gốc.</p>
+          <p>Mở mục Greenie để hỏi đáp dinh dưỡng. Khi câu trả lời kèm trích dẫn, Greenie hiển thị tên tài liệu đã dùng.</p>
         </li>
       </ol>
       <Link className={styles.start} href="/app">Mở ứng dụng →</Link>

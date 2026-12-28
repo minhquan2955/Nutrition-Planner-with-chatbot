@@ -47,7 +47,7 @@ const headings: Record<Screen, [string, string]> = {
   grocery: ["Danh sách đi chợ", "Tự động gom khối lượng nguyên liệu từ thực đơn đã lưu theo ngày hoặc theo tuần."],
   reports: ["Báo cáo dinh dưỡng", "Theo dõi lượng năng lượng thực nạp, cân bằng Macro, mức độ tuân thủ mục tiêu và xu hướng cân nặng."],
   catalog: ["Tra cứu dinh dưỡng", "Tìm thực phẩm và xem thành phần dinh dưỡng."],
-  chat: ["Greenie · Trợ lý dinh dưỡng", "Hỏi đáp thành phần món ăn, tính khẩu phần và xem tài liệu tham khảo."],
+  chat: ["Greenie · Trợ lý dinh dưỡng", "Hỏi đáp thành phần món ăn, tính khẩu phần và xem tên tài liệu tham khảo."],
   meals: ["Thực đơn", "Xem và tạo gợi ý bữa ăn theo ngày."],
   metrics: ["Chỉ số & Hồ sơ dinh dưỡng", "Cập nhật thông số cơ thể, mức vận động và mục tiêu để tính BMI, BMR, TDEE và lộ trình cân nặng."],
   account: ["Tài khoản", "Quản lý ảnh đại diện, thông tin cá nhân, bảo mật và giờ nhắc checklist."],

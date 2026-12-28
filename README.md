@@ -1,6 +1,6 @@
 # NutriPlan
 
-NutriPlan là ứng dụng web tiếng Việt do nhóm 9 xây dựng cho đồ án Thực tập cơ sở và mở rộng hoàn thiện trên nhánh `v2`. Người dùng có thể quản lý hồ sơ dinh dưỡng, đặt cân nặng mục tiêu, theo dõi thực nạp thực tế, nhận gợi ý thực đơn 1–7 ngày, tự động gom danh sách đi chợ, xem báo cáo 1/7/30 ngày và hỏi trợ lý AI Greenie có trích dẫn đến trang PDF.
+NutriPlan là ứng dụng web tiếng Việt do nhóm 9 xây dựng cho đồ án Thực tập cơ sở và mở rộng hoàn thiện trên nhánh `v2`. Người dùng có thể quản lý hồ sơ dinh dưỡng, đặt cân nặng mục tiêu, theo dõi thực nạp thực tế, nhận gợi ý thực đơn 1–7 ngày, tự động gom danh sách đi chợ, xem báo cáo 1/7/30 ngày và hỏi trợ lý AI Greenie có trích dẫn tên tài liệu.
 
 > **Tài liệu nhanh cho thầy cô, thành viên nhóm & AI:**
 > - [Nhiệm vụ & Tổng quan hệ thống (kiến trúc, API, Migration)](docs/expansion/SYSTEM_OVERVIEW.md)
@@ -18,7 +18,7 @@ NutriPlan là ứng dụng web tiếng Việt do nhóm 9 xây dựng cho đồ �
 - **Chỉ số, Hồ sơ dinh dưỡng & Tài khoản.** Mục **Chỉ số** (`/app?tab=metrics`) là nơi duy nhất nhập/sửa thông số cơ thể và tính BMI, BMR/REE, TDEE, mục tiêu kcal, phân bổ Macro cho người từ 18 tuổi; bắt buộc nhập **Cân nặng mục tiêu (kg)** theo mục tiêu (`Giảm cân`, `Tăng cân`, `Tăng cơ`; tự khớp cân hiện tại khi `Duy trì cân nặng`), hiển thị ước tính số tuần đạt mục tiêu (`1 kg ≈ 7.700 kcal`) và cảnh báo an toàn nếu BMI mục tiêu `< 18,5`. Bấm vào ảnh đại diện/tên góc trên phải mở thẳng mục **Tài khoản** (`/app?tab=account`) để tải lên/đổi/xóa **ảnh đại diện** (PNG/JPG/WebP ≤ 5 MB), cập nhật tên hiển thị/ngày sinh, đổi mật khẩu, cài giờ nhắc checklist và xem tóm tắt chỉ số hiện tại.
 - **Trang chủ & Công cụ công khai.** Trang chủ `/` giới thiệu 6 tính năng qua 3 khung trượt ảnh giao diện Glassmorphism + bộ icon `lucide-react` đồng bộ. Khách chưa đăng nhập có thể dùng trực tiếp `/foods` (tra cứu thực phẩm Việt Nam có dấu/không dấu kèm ảnh thật) và `/calculator` (tính nhanh BMI/BMR/TDEE & lộ trình cân nặng mục tiêu).
 - **Gợi ý thực đơn.** Tạo thực đơn 1 hoặc 7 ngày theo hồ sơ hoặc tự lập/chỉnh sửa thủ công (chỉnh trực tiếp từ hộp thoại *So sánh → Chỉnh gợi ý mới* và lưu sẽ tự hoàn tất trạng thái *Cần xem lại*). Mỗi ngày có ba bữa, khẩu phần và tổng kcal ước tính để so sánh với mục tiêu. Gợi ý mang tính tham khảo và chưa kiểm tra dị ứng, thực phẩm loại trừ hay ngân sách.
-- **Chatbot dinh dưỡng (Greenie).** Hỏi bằng tiếng Việt và mở trang PDF được trích dẫn; hội thoại tự động đặt tiêu đề theo câu hỏi đầu tiên ở cột **Chủ đề gần đây**. Chatbot báo thiếu căn cứ khi tài liệu hiện có chưa đủ để trả lời. Người dùng cũng có thể yêu cầu tạo thực đơn trong hội thoại (thực đơn 1 ngày yêu cầu bấm **Chấp nhận** / **Từ chối** trước khi lưu vào lịch; thực đơn 7 ngày tự lưu ngày trống và giữ bản so sánh cho ngày đã có thực đơn, kèm nút **Mở lịch Thực đơn →**).
+- **Chatbot dinh dưỡng (Greenie).** Hỏi bằng tiếng Việt và xem tên tài liệu được trích dẫn; hội thoại tự động đặt tiêu đề theo câu hỏi đầu tiên ở cột **Chủ đề gần đây**. Chatbot báo thiếu căn cứ khi tài liệu hiện có chưa đủ để trả lời. Người dùng cũng có thể yêu cầu tạo thực đơn trong hội thoại (thực đơn 1 ngày yêu cầu bấm **Chấp nhận** / **Từ chối** trước khi lưu vào lịch; thực đơn 7 ngày tự lưu ngày trống và giữ bản so sánh cho ngày đã có thực đơn, kèm nút **Mở lịch Thực đơn →**).
 - **Quản trị hệ thống (ROLE_ADMIN).** Thống kê tổng quan vận hành, quản lý tài khoản (`ACTIVE`/`LOCKED` kèm thu hồi phiên tức thì), thêm/sửa/xóa thực phẩm trong `food_lookup` và quản lý kho tài liệu PDF RAG. Quản trị viên không truy cập hồ sơ sức khỏe hay hội thoại cá nhân của người dùng.
 
 ## Kiến trúc
@@ -44,6 +44,8 @@ flowchart LR
 **Thực đơn.** Backend lưu yêu cầu thành tác vụ và xử lý bất đồng bộ. Model đề xuất món và khẩu phần theo JSON Schema. Backend kiểm tra đầu ra, tính lại kcal từ dữ liệu danh mục rồi lưu thực đơn.
 
 **Chatbot RAG.** Backend chia PDF đã duyệt thành các đoạn theo trang và lập chỉ mục bằng embedding. Khi nhận câu hỏi, backend tìm theo câu gốc và các bản viết lại song ngữ, rồi gộp kết quả bằng Reciprocal Rank Fusion (RRF). Backend đối chiếu mã trích dẫn với các đoạn đã truy xuất trước khi hiển thị câu trả lời.
+
+Với câu trả lời trực tiếp từ danh mục NutriPlan, rê chuột hoặc chọn **Nguồn** dưới câu trả lời để xem thông tin tham chiếu.
 
 **Hybrid Search.** Đặt `RAG_HYBRID_ENABLED=true` ở backend để kết hợp tìm kiếm vector và tìm từ khóa bằng PostgreSQL. Nhánh từ khóa chuẩn hóa dấu tiếng Việt và hỗ trợ khớp mã thực phẩm. Sau khi đổi biến trong Compose, chạy `docker compose up -d --build backend`. Flyway lập chỉ mục từ nội dung đã lưu, giữ nguyên embedding và trích dẫn. Dùng `RAG_HYBRID_ENABLED=false` để quay lại truy xuất vector. Xem [kết quả và cách chạy lại phép đo](docs/rag-hybrid-eval.md).
 
@@ -79,7 +81,7 @@ Compose khởi động dịch vụ với kho trống trên máy mới. Nếu đ�
 
 Dùng số trang tính từ đầu tệp PDF. Trang 14 và 26 của sách tương ứng trang in 1 và 13. Bản chép giúp tránh lỗi mã chữ và lẫn cột khi đọc bảng tự động.
 
-Đăng nhập bằng tài khoản người dùng, hỏi về năng lượng của gạo nếp cái mã 1001 và mở trích dẫn tới trang PDF 14. Hỏi thêm về cách ghi dị nguyên trên nhãn theo FDA và kiểm tra trang 2. Với câu hỏi về lượng iốt trong món canh tự nấu, chatbot cần báo thiếu căn cứ.
+Đăng nhập bằng tài khoản người dùng, hỏi về năng lượng của gạo nếp cái mã 1001 và kiểm tra tên nguồn. Hỏi thêm về cách ghi dị nguyên trên nhãn theo FDA và kiểm tra tên tài liệu FDA. Quản trị viên có thể đối chiếu các trang PDF 14 và 2 trong mục **Tài liệu RAG**. Với câu hỏi về lượng iốt trong món canh tự nấu, chatbot cần báo thiếu căn cứ.
 
 Khi đổi model embedding, lập chỉ mục và duyệt lại nguồn dưới phiên bản mới trước khi thu hồi bản cũ. Giữ các bản ghi đã được trích dẫn. Đổi số chiều vector cần migration và lập lại chỉ mục.
 
@@ -131,7 +133,7 @@ docker compose exec -T db createdb -U nutrition nutrition_restore_check
 docker compose exec -T db pg_restore -U nutrition -d nutrition_restore_check --no-owner /tmp/nutrition.dump
 ```
 
-Trỏ môi trường kiểm tra vào database và kho PDF đã khôi phục. Đối chiếu checksum của tệp và mở lại trích dẫn từ một hội thoại mẫu. Giữ bản sao lưu ngoài Git vì có thể chứa dữ liệu tài khoản.
+Trỏ môi trường kiểm tra vào database và kho PDF đã khôi phục. Đối chiếu checksum của tệp và kiểm tra tên nguồn trong một hội thoại mẫu. Giữ bản sao lưu ngoài Git vì có thể chứa dữ liệu tài khoản.
 
 ### Greenie và dữ liệu cá nhân
 

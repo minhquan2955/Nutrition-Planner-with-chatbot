@@ -1,6 +1,6 @@
 # NutriPlan — hướng dẫn làm việc trong repo
 
-NutriPlan là ứng dụng web tiếng Việt của nhóm 9, đồ án Thực tập cơ sở. Luồng demo đi từ đăng nhập, lưu hồ sơ, xem chỉ số ước tính và tạo thực đơn một ngày đến hỏi chatbot, mở đúng trang PDF và xem lại gợi ý. Quản trị viên chuẩn bị kho tài liệu trước buổi demo.
+NutriPlan là ứng dụng web tiếng Việt của nhóm 9, đồ án Thực tập cơ sở. Luồng demo đi từ đăng nhập, lưu hồ sơ, xem chỉ số ước tính và tạo thực đơn một ngày đến hỏi chatbot, xem tên tài liệu được trích dẫn và xem lại gợi ý. Quản trị viên chuẩn bị kho tài liệu trước buổi demo.
 
 ## Phạm vi và nguồn đối chiếu
 
@@ -63,8 +63,9 @@ Bắt đầu ở [trang đăng nhập và không gian người dùng](frontend/a
 
 - Phân biệt câu hỏi kiến thức với yêu cầu tạo thực đơn. Lấy kiến thức từ PDF đã duyệt, số liệu thực đơn từ backend. Chỉ tạo tác vụ khi ý định đã rõ. Gửi lại cùng lượt dùng cùng `requestId` và nội dung để tránh ghi trùng. Kiểm tra cả câu hỏi nối tiếp và yêu cầu kết hợp.
 - Chỉ tìm trong nguồn đang hoạt động với embedding tương thích. Gộp kết quả truy vấn gốc và bản viết lại song ngữ bằng RRF. Đối chiếu từng mã trích dẫn với tối đa 5 đoạn đã chọn cho lượt đó. Nếu thiếu bằng chứng hoặc có mã lạ, trả thông báo thiếu căn cứ. Nội dung PDF không được ra lệnh thay đổi dữ liệu. Tránh chẩn đoán và kê đơn.
+- Nguồn của câu trả lời trực tiếp từ danh mục được trả qua `catalogSource` và hiển thị trong chú thích **Nguồn** dưới câu trả lời. Khi đọc lịch sử, tách chân đoạn nguồn cũ và bỏ nhãn nội bộ “khẩu phần mẫu Phase 1” khỏi chú thích.
 - Khi sửa Hybrid Search, kiểm tra nhánh theo từ khóa tiếng Việt không dấu, quy tắc khớp mã thực phẩm và chế độ vector qua `RAG_HYBRID_ENABLED`. Dùng [quy trình eval](docs/rag-hybrid-eval.md) để đo truy xuất và đối chiếu câu trả lời với nguồn.
-- Kiểm tra riêng mã trích dẫn, trang PDF vật lý và nội dung thực sự hỗ trợ câu trả lời. Khi thu hồi, loại nguồn khỏi tìm kiếm và chặn tải tệp cũ, giữ bản chụp trích dẫn trong lịch sử. Xem [cách chuẩn bị kho](README.md#chuẩn-bị-kho-pdf) khi đổi model, nạp nguồn hoặc chạy demo.
+- Kiểm tra riêng mã trích dẫn, trang PDF vật lý và nội dung thực sự hỗ trợ câu trả lời. API hội thoại chỉ trả tên tài liệu. Quyền mở PDF thuộc API quản trị. Khi thu hồi, loại nguồn khỏi tìm kiếm và giữ bản chụp trích dẫn trong lịch sử. Xem [cách chuẩn bị kho](README.md#chuẩn-bị-kho-pdf) khi đổi model, nạp nguồn hoặc chạy demo.
 - Giữ khóa và cấu hình OpenAI ở backend. Chỉ gửi ngữ cảnh cần cho từng thao tác. Giữ bí mật, thông tin đăng nhập, hồ sơ và hội thoại nguyên văn khỏi log chung và Git. Dùng trace ID để tra lỗi.
 
 ## Kiểm tra trước khi bàn giao

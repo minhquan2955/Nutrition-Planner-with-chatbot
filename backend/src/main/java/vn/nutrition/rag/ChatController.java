@@ -1,9 +1,5 @@
 package vn.nutrition.rag;
 
-import org.springframework.core.io.Resource;
-import org.springframework.http.CacheControl;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vn.nutrition.auth.Account;
+import vn.nutrition.common.ApiException;
 
 import java.net.URI;
 import java.util.List;
@@ -22,15 +19,13 @@ import java.util.UUID;
 @RequestMapping("/api/v1/conversations")
 class ChatController {
     private final ChatConversations conversations;
-    private final RagDocuments documents;
 
     record NewConversation(String title) {}
     record Question(String content, UUID requestId, UUID mealReviewMessageId) {}
     record MealRetry(UUID assistantMessageId, UUID requestId) {}
 
-    ChatController(ChatConversations conversations, RagDocuments documents) {
+    ChatController(ChatConversations conversations) {
         this.conversations = conversations;
-        this.documents = documents;
     }
 
     @GetMapping
@@ -63,11 +58,7 @@ class ChatController {
     }
 
     @GetMapping("/{id}/sources/{sourceId}/file")
-    public ResponseEntity<Resource> file(@AuthenticationPrincipal Account account, @PathVariable UUID id,
-                                         @PathVariable UUID sourceId) {
-        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).cacheControl(CacheControl.noStore())
-            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"source.pdf\"")
-            .header("X-Content-Type-Options", "nosniff")
-            .body(documents.original(conversations.sourceFile(account.id(), id, sourceId)));
+    public void retiredSourceFile() {
+        throw new ApiException(410, "CHAT_SOURCE_FILE_UNAVAILABLE", "Liên kết PDF trong hội thoại đã hết hiệu lực.");
     }
 }

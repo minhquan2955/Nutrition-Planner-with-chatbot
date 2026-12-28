@@ -9,9 +9,10 @@ import { isPending, MealCards, PlanDays, planDays, type ChatMealDecision, type J
 import type { CalendarDay, CalendarPlan } from "./manual-meal-editor";
 
 type Conversation = { id: string; title: string; createdAt: string };
-type Source = { id: string; title: string; version: string; pageStart: number; pageEnd: number; quotedText: string; available: boolean };
+type Source = { title: string };
 type MealAction = { kind: "CREATED" | "ALREADY_ACTIVE"; jobId: string };
 type Message = { id: string; role: "USER" | "ASSISTANT"; content: string; createdAt: string; sources: Source[];
+  catalogSource?: string | null;
   mealAction?: MealAction | null; mealNotice?: string | null; mealReviewDate?: string | null };
 type Thread = Conversation & { messages: Message[] };
 
@@ -20,6 +21,27 @@ const confirmOverwrite = "Xác nhận ghi đè";
 const keepCurrent = "Giữ thực đơn hiện tại";
 const threadPath = (id: string) => `${conversationsPath}/${encodeURIComponent(id)}`;
 const date = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
+
+function CatalogSourceNote({ id, source }: { id: string; source: string }) {
+  const [hovered, setHovered] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const visible = hovered || expanded;
+
+  return <div className="chat-source-note"
+    onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }}
+    onPointerLeave={() => setHovered(false)}>
+    <button type="button" aria-expanded={visible} aria-controls={id}
+      onClick={() => setExpanded(value => !value)}
+      onBlur={() => setExpanded(false)}
+      onKeyDown={event => {
+        if (event.key === "Escape") {
+          setHovered(false);
+          setExpanded(false);
+        }
+      }}>Nguồn</button>
+    <p id={id} hidden={!visible}>{source}</p>
+  </div>;
+}
 
 export function ChatScreen({ initialDraft = "", openProfile, openMeals }: {
   initialDraft?: string;
@@ -170,14 +192,10 @@ export function ChatScreen({ initialDraft = "", openProfile, openMeals }: {
               {message.role === "USER" ? "Bạn" : <><BotAvatar size={28} />Greenie</>}
             </strong>
             <p className="rag-text">{message.content}</p>
+            {message.catalogSource && <CatalogSourceNote id={`chat-catalog-source-${message.id}`} source={message.catalogSource} />}
             {message.sources.length > 0 && <ul className="chat-sources" aria-label="Nguồn trích dẫn">
-              {message.sources.map(source => <li key={source.id} className="chat-source">
+              {message.sources.map(source => <li key={source.title} className="chat-source">
                 <strong>{source.title}</strong>
-                <small>Phiên bản {source.version} · Trang PDF {source.pageStart}{source.pageEnd > source.pageStart && `–${source.pageEnd}`}</small>
-                <blockquote className="rag-text">{source.quotedText}</blockquote>
-                {source.available
-                  ? <a href={`/api/v1${threadPath(thread.id)}/sources/${encodeURIComponent(source.id)}/file#page=${source.pageStart}`} target="_blank" rel="noreferrer">Mở PDF · trang {source.pageStart} ↗</a>
-                  : <p className="muted">PDF không còn mở được.</p>}
               </li>)}
             </ul>}
             {(message.mealNotice === "PROFILE_REQUIRED" || message.mealNotice === "METRICS_REQUIRED") && openProfile &&

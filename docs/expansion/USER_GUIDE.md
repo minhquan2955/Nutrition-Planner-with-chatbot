@@ -82,7 +82,8 @@ docker compose ps
    - **Tra cứu:** Tìm nhanh 180 thực phẩm Việt Nam có dấu/không dấu.
    - **Chỉ số:** Nơi duy nhất nhập/sửa thông số cơ thể, cân nặng mục tiêu (hoặc xóa hồ sơ hiện tại) và xem ngay bảng phân tích BMI, BMR, TDEE, Macro cùng số tuần lộ trình.
    - **Tài khoản** *(bấm trực tiếp vào ảnh đại diện/tên ở góc trên phải)*: Quản lý **ảnh đại diện** (PNG/JPG/WebP ≤ 5 MB), tên hiển thị, ngày sinh, đổi mật khẩu, giờ nhắc checklist và xem thẻ tóm tắt chỉ số hiện tại kèm nút mở nhanh sang mục **Chỉ số**.
-8. **Greenie (`/app?tab=chat`):** Đặt câu hỏi dinh dưỡng tiếng Việt, mở trực tiếp đúng trang PDF trích dẫn hoặc yêu cầu tạo thực đơn 1/7 ngày trong hội thoại (hội thoại tự động đặt tên theo câu hỏi đầu tiên; thực đơn 1 ngày từ chat yêu cầu bấm **Chấp nhận** / **Từ chối** trước khi lưu vào lịch, thực đơn 7 ngày tự lưu ngày trống và giữ bản so sánh cho ngày đã có thực đơn, kèm nút **Mở lịch Thực đơn →**).
+8. **Greenie (`/app?tab=chat`):** Đặt câu hỏi dinh dưỡng tiếng Việt, xem tên tài liệu được trích dẫn hoặc yêu cầu tạo thực đơn 1/7 ngày trong hội thoại (hội thoại tự động đặt tên theo câu hỏi đầu tiên; thực đơn 1 ngày từ chat yêu cầu bấm **Chấp nhận** / **Từ chối** trước khi lưu vào lịch, thực đơn 7 ngày tự lưu ngày trống và giữ bản so sánh cho ngày đã có thực đơn, kèm nút **Mở lịch Thực đơn →**).
+   Với câu trả lời từ danh mục NutriPlan, rê chuột hoặc chạm vào chú thích **Nguồn** ở bên dưới để xem tham chiếu. Khi dùng bàn phím, chuyển tiêu điểm đến **Nguồn** rồi nhấn Enter.
 9. **Điều hướng trình duyệt:** Tất cả tab đều đồng bộ URL `?tab=...`, hỗ trợ đầy đủ nút **Trở về (`<`)**, **Tiến tới (`>`)** và **F5 tải lại trang**.
 
 ---

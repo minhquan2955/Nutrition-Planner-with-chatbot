@@ -65,7 +65,7 @@ const featureSlots: readonly FeatureSlot[] = [
     items: [
       {
         title: "Greenie trả lời có dẫn nguồn",
-        description: "Hỏi Greenie về dinh dưỡng và mở đúng trang PDF được trích dẫn trong câu trả lời.",
+        description: "Hỏi Greenie về dinh dưỡng và xem tên tài liệu được trích dẫn trong câu trả lời.",
         icon: "smart_toy",
         image: "/landing/previews/greenie.png",
         windowLabel: "NutriPlan · Trợ lý Greenie",
@@ -93,7 +93,7 @@ export default function LandingPage() {
             <h1 className={`${styles.title} ${styles.enter}`} id="landing-title">
               Dinh dưỡng <span>theo cách của bạn.</span>
             </h1>
-            <p className={`${styles.intro} ${styles.enter}`}>Lên thực đơn theo nhu cầu năng lượng của bạn. Hỏi Greenie và xem tài liệu được trích dẫn.</p>
+            <p className={`${styles.intro} ${styles.enter}`}>Lên thực đơn theo nhu cầu năng lượng của bạn. Hỏi Greenie và xem tên tài liệu được trích dẫn.</p>
             <Link href="/app" className={`${styles.cut} ${styles.light} ${styles.cta} ${styles.enter}`}>
               <span>Bắt đầu với NutriPlan</span>
               <ArrowRight size={19} strokeWidth={LUCIDE_STROKE} aria-hidden="true" />

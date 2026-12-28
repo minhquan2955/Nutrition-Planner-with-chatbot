@@ -20,6 +20,10 @@ class CatalogChatAnswers {
     private static final Pattern RICE_SERVING = Pattern.compile(
         "^(?:mot )?khau phan com(?: trang)? (?:nen dung )?bao nhieu(?: gam| g)?[?.!]*$");
     private static final String WHITE_RICE = "Cơm gạo trắng hạt dài";
+    private static final String RECIPE_SOURCE = "Nguồn: danh mục thực đơn NutriPlan · ";
+    private static final String LOOKUP_SOURCE = "Nguồn tra cứu: ";
+    private static final String SAMPLE_PORTION_LOCATOR = "khẩu phần mẫu Phase 1";
+    private static final String LEGACY_SAMPLE_SUFFIX = " · " + SAMPLE_PORTION_LOCATOR + ".";
 
     private final JdbcTemplate db;
 
@@ -75,7 +79,7 @@ class CatalogChatAnswers {
         } else if (portion.group("serving") != null) {
             reply += " Phần bạn ăn nặng khoảng bao nhiêu gam để mình tính cho bạn?";
         }
-        return reply + "\n\nNguồn tra cứu: " + food.source() + " · " + food.locator() + ".";
+        return reply + "\n\n" + LOOKUP_SOURCE + food.source() + " · " + food.locator() + ".";
     }
 
     private static String number(BigDecimal value) {
@@ -89,13 +93,38 @@ class CatalogChatAnswers {
             JOIN ingredients i ON i.id=ri.ingredient_id
             JOIN data_sources s ON s.id=r.source_id
             WHERE r.name=? AND r.status='ACTIVE' AND i.status='ACTIVE'
-            """, (row, index) ->
-            "Trong danh mục NutriPlan, một khẩu phần mẫu cơm trắng là %s g cơm đã nấu chín. "
+            """, (row, index) -> {
+            String locator = row.getString("source_locator");
+            String source = row.getString("title");
+            if (locator != null && !locator.isBlank() && !SAMPLE_PORTION_LOCATOR.equals(locator)) {
+                source += " · " + locator;
+            }
+            return "Trong danh mục NutriPlan, một khẩu phần mẫu cơm trắng là %s g cơm đã nấu chín. "
                 .formatted(row.getBigDecimal("grams").stripTrailingZeros().toPlainString())
                 + "Đây là định lượng của món mẫu. Lượng cơm phù hợp với bạn còn tùy mục tiêu năng lượng và các món ăn cùng bữa.\n\n"
-                + "Nguồn: danh mục thực đơn NutriPlan · " + row.getString("title") + " · " + row.getString("source_locator") + ".",
-            WHITE_RICE).stream().findFirst().orElse(null);
+                + RECIPE_SOURCE + source + ".";
+        }, WHITE_RICE).stream().findFirst().orElse(null);
     }
+
+    static Reply readReply(String content) {
+        // Existing conversations store catalog provenance as the final paragraph.
+        int separator = content.lastIndexOf("\n\n");
+        if (separator < 0) return new Reply(content, null);
+        String footer = content.substring(separator + 2);
+        if (footer.startsWith(RECIPE_SOURCE)) {
+            String source = footer.substring("Nguồn: ".length());
+            if (source.endsWith(LEGACY_SAMPLE_SUFFIX)) {
+                source = source.substring(0, source.length() - LEGACY_SAMPLE_SUFFIX.length()) + ".";
+            }
+            return new Reply(content.substring(0, separator), source);
+        }
+        if (footer.startsWith(LOOKUP_SOURCE)) {
+            return new Reply(content.substring(0, separator), footer.substring(LOOKUP_SOURCE.length()));
+        }
+        return new Reply(content, null);
+    }
+
+    record Reply(String content, String source) {}
 
     private static String fold(String value) {
         return Normalizer.normalize(value.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)

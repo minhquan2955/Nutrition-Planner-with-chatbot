@@ -15,10 +15,10 @@ async function mockApi(page: Page, role: "USER" | "ADMIN", handle: (route: Route
   });
 }
 
-test("US07 TC-11 TC-14 TC-15 retries a question and reopens the preserved source after revocation", async ({ page }) => {
+test("US07 TC-11 TC-14 TC-15 retries a question and restores the source title without a PDF link", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(crypto, "randomUUID", { value: undefined }));
   const summary = { id: "conversation", title: "Hội thoại mới", createdAt: "2026-11-25T09:00:00Z" };
-  const source = { id: "source", title: "<img src=x>", version: "2007", pageStart: 14, pageEnd: 14, quotedText: "Gạo nếp cái", available: true };
+  const source = { title: "<img src=x>" };
   const messages = [
     { id: "question", role: "USER", content: "Gạo nếp cái có gì?", createdAt: summary.createdAt, sources: [] },
     { id: "answer", role: "ASSISTANT", content: "Có trong <b>bảng thành phần</b>.", createdAt: summary.createdAt, sources: [source] },
@@ -73,22 +73,49 @@ test("US07 TC-11 TC-14 TC-15 retries a question and reopens the preserved source
   await expect(page.getByText("Có trong <b>bảng thành phần</b>.", { exact: true })).toBeVisible();
   await expect(questionBubble).toHaveCount(1);
   await expect(page.getByText("<img src=x>", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Mở PDF/ })).toHaveAttribute("href", "/api/v1/conversations/conversation/sources/source/file#page=14");
+  await expect(page.getByRole("list", { name: "Nguồn trích dẫn" }).getByRole("link")).toHaveCount(0);
   expect(await page.locator("body").evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(360);
 
-  source.available = false;
   await page.reload();
   await page.getByRole("button", { name: "Điều hướng", exact: true }).click();
   await page.getByRole("button", { name: "Greenie", exact: true }).click();
   await page.getByRole("button", { name: /Hội thoại mới/ }).click();
-  await expect(page.getByText("Gạo nếp cái", { exact: true })).toBeVisible();
-  await expect(page.getByText(/PDF không còn mở được/)).toBeVisible();
+  await expect(questionBubble).toHaveCount(1);
+  await expect(page.getByRole("list", { name: "Nguồn trích dẫn" })).toHaveText("<img src=x>");
   await expect(page.getByRole("link", { name: /Mở PDF/ })).toHaveCount(0);
+});
+
+test("Greenie reveals catalog provenance below the message on hover and keyboard activation", async ({ page }) => {
+  const summary = { id: "catalog", title: "Khẩu phần cơm", createdAt: "2026-11-25T09:00:00Z" };
+  const catalogSource = "danh mục thực đơn NutriPlan · USDA SR28 (2015), Cereal Grains and Pasta, NDB 20045/20037, PDF pages 325/277.";
+  await mockApi(page, "USER", async (route, path) => {
+    if (path === "/conversations") return route.fulfill({ json: [summary] });
+    if (path === "/conversations/catalog") return route.fulfill({ json: { ...summary, messages: [{
+      id: "rice", role: "ASSISTANT", content: "Một khẩu phần là 150 g.", createdAt: summary.createdAt, sources: [], catalogSource,
+    }] } });
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto("/app?tab=chat");
+  await page.getByRole("button", { name: /Khẩu phần cơm/ }).click();
+  const answer = page.getByRole("article").filter({ hasText: "Một khẩu phần là 150 g." });
+  const trigger = answer.getByRole("button", { name: "Nguồn", exact: true });
+  const source = answer.getByText(catalogSource, { exact: true });
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(source).toBeHidden();
+  await trigger.hover();
+  await expect(source).toBeVisible();
+  await answer.getByText("Một khẩu phần là 150 g.").hover();
+  await expect(source).toBeHidden();
+  await trigger.focus();
+  await trigger.press("Enter");
+  await expect(source).toBeVisible();
+  await trigger.press("Escape");
+  await expect(source).toBeHidden();
 });
 
 test("US07 shows a cited answer alongside its seven-day plan and restores both", async ({ page }) => {
   const summary = { id: "weekly-chat", title: "Thực đơn tuần", createdAt: "2026-12-06T09:00:00Z" };
-  const source = { id: "pdf", title: "Bảng thành phần", version: "2007", pageStart: 26, pageEnd: 26, quotedText: "Bánh phở tươi", available: true };
+  const source = { title: "Bảng thành phần" };
   const messages = [{ id: "answer", role: "ASSISTANT", createdAt: summary.createdAt, content: "Bánh phở có 143 kcal trên 100 g.",
     sources: [source], mealAction: { kind: "CREATED", jobId: "weekly-job" } }];
   const days = Array.from({ length: 7 }, (_, index) => ({ date: `2026-12-${String(index + 6).padStart(2, "0")}`,
@@ -117,14 +144,14 @@ test("US07 shows a cited answer alongside its seven-day plan and restores both",
   await openChat();
   await page.getByRole("textbox", { name: "Câu hỏi", exact: true }).fill("Tạo thực đơn bảy ngày và cho biết kcal của bánh phở");
   await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
-  await expect(page.getByRole("link", { name: /Mở PDF/ })).toHaveAttribute("href", /#page=26$/);
+  await expect(page.getByRole("list", { name: "Nguồn trích dẫn" })).toHaveText("Bảng thành phần");
   await expect(page.getByText("Đang tạo gợi ý…", { exact: true })).toBeVisible();
   finished = true;
   await expect(page.locator(".weekly-plan details")).toHaveCount(7);
   await page.reload();
   await openChat();
   await expect(page.locator(".weekly-plan details")).toHaveCount(7);
-  await expect(page.getByRole("link", { name: /Mở PDF/ })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Nguồn trích dẫn" })).toHaveText("Bảng thành phần");
   await page.getByRole("button", { name: "Tổng quan", exact: true }).click();
   await page.getByLabel("Ngày thực đơn").fill("2026-12-06");
   await expect(page.getByRole("heading", { name: "Thực đơn dự kiến ngày 06/12/2026" })).toBeVisible();

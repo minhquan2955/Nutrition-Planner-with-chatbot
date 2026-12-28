@@ -57,11 +57,10 @@ class ChatConversations {
 
     record Summary(UUID id, String title, OffsetDateTime createdAt) {}
     record Detail(UUID id, String title, OffsetDateTime createdAt, List<Message> messages) {}
-    record Message(UUID id, String role, String content, OffsetDateTime createdAt, List<Source> sources,
+    record Message(UUID id, String role, String content, OffsetDateTime createdAt, List<Source> sources, String catalogSource,
                    MealAction mealAction, String mealNotice, LocalDate mealReviewDate) {}
     record MealAction(String kind, UUID jobId) {}
-    record Source(UUID id, String title, String version, int pageStart, int pageEnd, String quotedText,
-                  boolean available) {}
+    record Source(String title) {}
     private record MessageRow(UUID id, String role, String content, OffsetDateTime createdAt,
                               MealAction mealAction, String mealNotice, LocalDate mealReviewDate) {}
     private record StoredRequest(String content, UUID retryOf, UUID reviewOf) {}
@@ -138,30 +137,24 @@ class ChatConversations {
                 rs.getObject("meal_job_id", UUID.class)), rs.getString("meal_notice"),
             rs.getObject("meal_review_date", LocalDate.class)), id, owner);
         Map<UUID, List<Source>> sources = db.query("""
-            SELECT s.id,s.message_id,d.title,d.version,c.page_start,c.page_end,s.quoted_text_snapshot,
-                   d.status='ACTIVE' AS available
+            SELECT s.message_id,d.title
             FROM chat_sources s JOIN chat_messages m ON m.id=s.message_id
             JOIN rag_chunks c ON c.id=s.chunk_id JOIN rag_documents d ON d.id=c.document_id
-            WHERE m.conversation_id=? ORDER BY m.turn_index,s.citation_index
+            WHERE m.conversation_id=?
+            GROUP BY s.message_id,d.title
+            ORDER BY MIN(s.citation_index)
             """, (rs, row) -> Map.entry(rs.getObject("message_id", UUID.class),
-            new Source(rs.getObject("id", UUID.class), rs.getString("title"), rs.getString("version"),
-                rs.getInt("page_start"), rs.getInt("page_end"), rs.getString("quoted_text_snapshot"),
-                rs.getBoolean("available"))), id)
+            new Source(rs.getString("title"))), id)
             .stream().collect(Collectors.groupingBy(Map.Entry::getKey, Collectors.mapping(Map.Entry::getValue, Collectors.toList())));
         return new Detail(conversation.id(), conversation.title(), conversation.createdAt(), messages.stream()
-            .map(m -> new Message(m.id(), m.role(), m.content(), m.createdAt(), sources.getOrDefault(m.id(), List.of()),
-                m.mealAction(), m.mealNotice(), m.mealReviewDate()))
+            .map(m -> {
+                var citations = sources.getOrDefault(m.id(), List.of());
+                var reply = "ASSISTANT".equals(m.role()) && citations.isEmpty()
+                    ? CatalogChatAnswers.readReply(m.content()) : new CatalogChatAnswers.Reply(m.content(), null);
+                return new Message(m.id(), m.role(), reply.content(), m.createdAt(), citations, reply.source(),
+                    m.mealAction(), m.mealNotice(), m.mealReviewDate());
+            })
             .toList());
-    }
-
-    String sourceFile(UUID owner, UUID conversationId, UUID sourceId) {
-        return db.query("""
-            SELECT d.file_path FROM chat_sources s JOIN chat_messages m ON m.id=s.message_id
-            JOIN chat_conversations conv ON conv.id=m.conversation_id JOIN rag_chunks c ON c.id=s.chunk_id
-            JOIN rag_documents d ON d.id=c.document_id
-            WHERE conv.id=? AND conv.user_id=? AND s.id=? AND d.status='ACTIVE'
-            """, (rs, row) -> rs.getString("file_path"), conversationId, owner, sourceId).stream().findFirst()
-            .orElseThrow(() -> new ApiException(404, "CHAT_SOURCE_NOT_FOUND", "Nguồn PDF hiện không mở được."));
     }
 
     Detail send(Account account, UUID id, String content, UUID requestId, UUID reviewOf) {
