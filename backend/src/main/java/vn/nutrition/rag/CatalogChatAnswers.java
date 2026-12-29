@@ -40,7 +40,8 @@ class CatalogChatAnswers {
         if (!portion.matches()) return null;
         String term = switch (portion.group("food").strip()) {
             case "pho bo" -> "pho bo chin";
-            case "com trang" -> fold(WHITE_RICE);
+            case "com", "com trang", "com gao trang", "com gao trang hat dai" -> "com trang";
+            case "com lut", "com gao lut" -> "com gao lut";
             default -> portion.group("food").strip();
         };
         String column = switch (portion.group("nutrient")) {

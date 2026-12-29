@@ -16,7 +16,7 @@ NutriPlan là ứng dụng web tiếng Việt do nhóm 9 xây dựng cho đồ �
 - **Báo cáo dinh dưỡng.** Tổng hợp dữ liệu ăn uống thực tế theo **1 ngày / 7 ngày / 30 ngày**: trung bình kcal thực nạp vs mục tiêu, mức độ tuân thủ mục tiêu (±10%), tỷ lệ % năng lượng Protein–Carb–Fat, tiến độ cân nặng mục tiêu và lượng nước uống.
 - **Checklist hôm nay.** Chọn danh sách trong **Quản lý checklist** và đánh dấu từng việc. Mỗi checklist có chuỗi riêng và hiển thị lời chúc mừng khi hoàn thành hôm nay. Sửa danh sách sẽ bắt đầu lại chuỗi của checklist đó. Chuông và mục **Tài khoản → Nhắc checklist** cho phép đổi giờ nhắc hoặc tắt nhắc (mặc định 20:00 giờ Việt Nam).
 - **Chỉ số, Hồ sơ dinh dưỡng & Tài khoản.** Mục **Chỉ số** (`/app?tab=metrics`) là nơi duy nhất nhập/sửa thông số cơ thể và tính BMI, BMR/REE, TDEE, mục tiêu kcal, phân bổ Macro cho người từ 18 tuổi; bắt buộc nhập **Cân nặng mục tiêu (kg)** theo mục tiêu (`Giảm cân`, `Tăng cân`, `Tăng cơ`; tự khớp cân hiện tại khi `Duy trì cân nặng`), hiển thị ước tính số tuần đạt mục tiêu (`1 kg ≈ 7.700 kcal`) và cảnh báo an toàn nếu BMI mục tiêu `< 18,5`. Bấm vào ảnh đại diện/tên góc trên phải mở thẳng mục **Tài khoản** (`/app?tab=account`) để tải lên/đổi/xóa **ảnh đại diện** (PNG/JPG/WebP ≤ 5 MB), cập nhật tên hiển thị/ngày sinh, đổi mật khẩu, cài giờ nhắc checklist và xem tóm tắt chỉ số hiện tại.
-- **Trang chủ & Công cụ công khai.** Trang chủ `/` giới thiệu 6 tính năng qua 3 khung trượt ảnh giao diện Glassmorphism + bộ icon `lucide-react` đồng bộ. Khách chưa đăng nhập có thể dùng trực tiếp `/foods` (tra cứu thực phẩm Việt Nam có dấu/không dấu kèm ảnh thật) và `/calculator` (tính nhanh BMI/BMR/TDEE & lộ trình cân nặng mục tiêu).
+- **Trang chủ & Công cụ công khai.** Trang chủ `/` giới thiệu 6 tính năng qua 3 khung trượt ảnh giao diện Glassmorphism + bộ icon `lucide-react` đồng bộ. Khách chưa đăng nhập có thể dùng trực tiếp `/foods` (tra cứu **187 thực phẩm Việt Nam** có dấu/không dấu kèm ảnh thật, gồm *Cơm trắng*, *Cơm gạo lứt* và các món Việt hằng ngày trong `V36`) và `/calculator` (tính nhanh BMI/BMR/TDEE & lộ trình cân nặng mục tiêu).
 - **Gợi ý thực đơn.** Tạo thực đơn 1 hoặc 7 ngày theo hồ sơ hoặc tự lập/chỉnh sửa thủ công (chỉnh trực tiếp từ hộp thoại *So sánh → Chỉnh gợi ý mới* và lưu sẽ tự hoàn tất trạng thái *Cần xem lại*). Mỗi ngày có ba bữa, khẩu phần và tổng kcal ước tính để so sánh với mục tiêu. Gợi ý mang tính tham khảo và chưa kiểm tra dị ứng, thực phẩm loại trừ hay ngân sách.
 - **Chatbot dinh dưỡng (Greenie).** Hỏi bằng tiếng Việt và xem tên tài liệu được trích dẫn; hội thoại tự động đặt tiêu đề theo câu hỏi đầu tiên ở cột **Chủ đề gần đây**. Chatbot báo thiếu căn cứ khi tài liệu hiện có chưa đủ để trả lời. Người dùng cũng có thể yêu cầu tạo thực đơn trong hội thoại (thực đơn 1 ngày yêu cầu bấm **Chấp nhận** / **Từ chối** trước khi lưu vào lịch; thực đơn 7 ngày tự lưu ngày trống và giữ bản so sánh cho ngày đã có thực đơn, kèm nút **Mở lịch Thực đơn →**).
 - **Quản trị hệ thống (ROLE_ADMIN).** Thống kê tổng quan vận hành, quản lý tài khoản (`ACTIVE`/`LOCKED` kèm thu hồi phiên tức thì), thêm/sửa/xóa thực phẩm trong `food_lookup` và quản lý kho tài liệu PDF RAG. Quản trị viên không truy cập hồ sơ sức khỏe hay hội thoại cá nhân của người dùng.
@@ -72,7 +72,19 @@ Chế độ tài khoản mẫu dùng `DEMO_ENABLED` cùng các biến mật kh�
 
 ## Chuẩn bị kho PDF
 
-Compose khởi động dịch vụ với kho trống trên máy mới. Nếu đã có bản sao, [khôi phục cả PostgreSQL và kho PDF](#sao-lưu-và-khôi-phục). Để tạo kho demo với hai nguồn mẫu, thực hiện các bước sau.
+Compose khởi động dịch vụ với kho trống trên máy mới. Nếu đã có bản sao, [khôi phục cả PostgreSQL và kho PDF](#sao-lưu-và-khôi-phục).
+
+### Nạp nhanh tự động bằng 1 lệnh (khuyên dùng cho thành viên mới)
+
+Khi Docker đang chạy tại `http://localhost:3000` và `.env` đã cấu hình OpenAI hoặc Gemini key, chạy:
+
+```powershell
+node scripts/ingest-rag-corpus.mjs
+```
+
+Script tự đăng nhập Admin, nạp và kích hoạt đồng bộ **Hướng dẫn Dinh dưỡng Nền tảng (WHO & Viện Dinh dưỡng)** (`docs/fixtures/huong-dan-dinh-duong-nen-tang-who-vndd.pdf`), **40 trang thực phẩm Việt Nam phổ biến** trong `docs/corpus/bangthanhphanthucphamVN.pdf` (chia 4 nhóm để an toàn với giới hạn TPM), **FDA Food Allergies** và **Bảng Tổng Hợp Dị Ứng Thực Phẩm**.
+
+### Nạp thủ công từng tài liệu qua giao diện Admin
 
 1. Cấu hình `OPENAI_API_KEY`, `OPENAI_MODEL` hỗ trợ JSON Schema và `OPENAI_EMBEDDING_MODEL=text-embedding-3-small` ở backend. Vector dùng 1.536 chiều. Khởi động ứng dụng rồi đăng nhập Admin và mở **Tài liệu RAG**.
 2. Nạp [Bảng thành phần thực phẩm Việt Nam (2007)](docs/corpus/bangthanhphanthucphamVN.pdf). Nhập đơn vị **Bộ Y tế · Viện Dinh dưỡng**, năm và phiên bản **2007**, trang **14,26**. Mở mục **Bản chép đối chiếu** và dán [JSON chép lại các hàng đã đối chiếu](docs/corpus/phase3-transcriptions.json) vào ô **Bản chép theo trang**. Giữ nguyên tệp PDF gốc.

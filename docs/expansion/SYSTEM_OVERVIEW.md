@@ -74,7 +74,7 @@ flowchart LR
 
 ---
 
-## 6. Các Migration mở rộng (`V28`–`V34`)
+## 6. Các Migration mở rộng (`V28`–`V36`)
 
 | Phiên bản | Tệp migration | Thay đổi chính |
 | :--- | :--- | :--- |
@@ -84,6 +84,8 @@ flowchart LR
 | **V32** | `V32__profile_target_weight.sql` | Thêm cột `target_weight_kg` vào `nutrition_profiles` (tự gán bằng `weight_kg` cho hồ sơ `MAINTAIN`). |
 | **V33** | `V33__food_diary.sql` | Tạo bảng `food_diary_entries` lưu nhật ký ăn uống thực tế tách bạch với thực đơn dự kiến. |
 | **V34** | `V34__user_avatar.sql` | Thêm cột `avatar_data`, `avatar_content_type`, `avatar_updated_at` vào `users` để hỗ trợ đổi/xóa ảnh đại diện người dùng. |
+| **V35** | `V35__chat_read_context.sql` | Thêm cột `read_context` vào `chat_messages` để ghi nhận ngữ cảnh truy xuất cá nhân và phân tích chỉ số trong Greenie. |
+| **V36** | `V36__seed_everyday_vn_foods.sql` | Bổ sung 7 món Việt quen thuộc hằng ngày (*Cơm trắng*, *Cơm gạo lứt*, *Cơm tấm sườn nướng*, *Bún chả Hà Nội*, *Thịt kho tàu*, *Canh chua cá*, *Đậu phụ rán*) kèm ảnh thật `480×480` vào `food_lookup` (nâng tổng lên 187 thực phẩm). |
 
 ### Truy xuất cá nhân trong Greenie (V35)
 

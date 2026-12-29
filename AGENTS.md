@@ -53,7 +53,7 @@ Bắt đầu ở [trang đăng nhập và không gian người dùng](frontend/a
 
 ### Tra cứu và thực đơn
 
-- Tra cứu theo **100 g phần ăn được**. Thực đơn dùng **kcal mỗi khẩu phần** từ danh mục công thức. Khi thêm món, lưu nguồn, trạng thái sống/chín, định lượng và số phần. Tránh đổi ml sang g khi thiếu hệ số. Kiểm tra tên có dấu và không dấu. Xem [dữ liệu tra cứu](docs/Du_lieu_100_mon_tra_cuu.md) và [dữ liệu mẫu](docs/fixtures/README.md).
+- Tra cứu theo **100 g phần ăn được** (187 thực phẩm có ảnh thật, bao gồm *Cơm trắng*, *Cơm gạo lứt* và các món Việt quen thuộc trong `V36`). Thực đơn dùng **kcal mỗi khẩu phần** từ danh mục công thức. Khi thêm món, lưu nguồn, trạng thái sống/chín, định lượng và số phần. Tránh đổi ml sang g khi thiếu hệ số. Kiểm tra tên có dấu và không dấu. Xem [dữ liệu tra cứu](docs/Du_lieu_100_mon_tra_cuu.md) và [dữ liệu mẫu](docs/fixtures/README.md).
 - Tạo bằng AI cần hồ sơ có chỉ số. `POST /meal-plan-jobs` trả `202` và `jobId`. Mỗi người chỉ có một tác vụ chờ hoặc đang chạy. Worker thử tối đa 3 lượt trong 180 giây kể từ khi gửi, bỏ kết quả muộn. Chỉ đọc `mealPlanId` khi tác vụ thành công.
 - Khi đổi JSON Schema ở `OpenAiMealPlanner`, kiểm tra đồng thời `MealSuggestion`. Backend xác minh mã món, khẩu phần và tính lại kcal trước khi lưu toàn bộ trong một giao dịch. Bữa sáng có 2 món, trưa và tối mỗi bữa có 3–4 món gồm đúng một món tráng miệng. Lịch 7 ngày cần tổ hợp món khác nhau giữa các ngày.
 - Ngày trống tự nhận gợi ý. Ngày đã có bản lưu giữ cả bản hiện tại và đề xuất chờ so sánh. Dùng `expectedSavedId` để tránh ghi đè thay đổi từ tab khác. Khi gặp `409`, tải lại ngày để người dùng quyết định. Lưu thủ công vẫn dùng được khi thiếu kcal mục tiêu và giữ đề xuất đang chờ.
