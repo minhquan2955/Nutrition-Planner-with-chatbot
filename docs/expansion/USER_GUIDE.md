@@ -94,7 +94,10 @@ docker compose ps
    - **Tổng quan hệ thống:** Xem số liệu tài khoản, hồ sơ, thực đơn, nhật ký, thực phẩm và tài liệu RAG.
    - **Tài khoản:** Tìm kiếm người dùng, chuyển trạng thái `ACTIVE` ↔ `LOCKED` (khi khóa sẽ thu hồi toàn bộ phiên đăng nhập ngay lập tức; hệ thống chặn tự khóa chính mình hoặc khóa Admin cuối cùng).
    - **Thực phẩm:** Thêm, sửa, xóa thực phẩm trong danh mục `food_lookup` (ảnh chỉ chấp nhận đường dẫn `/foods/...` hoặc `https://...`).
-2. **Tài liệu RAG (`/app?tab=documents`):** Nạp tệp PDF (≤ 20 MB), dán bản chép đối chiếu nếu cần, kiểm tra từng đoạn trích với trang PDF gốc rồi **Kích hoạt** cho Greenie sử dụng hoặc **Thu hồi** khi cần ngừng nguồn cũ.
+2. **Tài liệu RAG (`/app?tab=documents`):** Nạp tệp PDF (≤ 20 MB), dán bản chép đối chiếu nếu cần, kiểm tra từng đoạn trích với trang PDF gốc rồi **Kích hoạt** cho Greenie sử dụng hoặc **Thu hồi** khi cần ngừng nguồn cũ. Có thể chạy nhanh 1 lệnh nạp tự động toàn bộ kho tri thức (Hướng dẫn Dinh dưỡng Nền tảng WHO/Viện Dinh dưỡng + 40 trang Bảng thành phần thực phẩm Việt Nam + FDA + Dị ứng):
+   ```powershell
+   node scripts/ingest-rag-corpus.mjs
+   ```
 
 ### Hỏi Greenie về dữ liệu của bạn
 
