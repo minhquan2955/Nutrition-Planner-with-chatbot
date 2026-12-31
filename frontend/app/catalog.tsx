@@ -37,11 +37,11 @@ function FoodThumb({ src, onError }: { src: string | null; onError: () => void }
   );
 }
 
-export function Catalog({ initialQuery = "", endpoint = "/food-lookup" }: { initialQuery?: string; endpoint?: string }) {
+export function Catalog({ endpoint = "/food-lookup" }: { endpoint?: string }) {
   const [foods, setFoods] = useState<Food[]>();
   const [error, setError] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
-  const [query, setQuery] = useState(initialQuery);
+  const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const search = searchKey(query);

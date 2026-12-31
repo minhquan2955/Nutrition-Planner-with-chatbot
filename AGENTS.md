@@ -48,12 +48,12 @@ Bắt đầu ở [trang đăng nhập và không gian người dùng](frontend/a
 - Dùng ngày theo `Asia/Ho_Chi_Minh` cho nhật ký, checklist và lịch ăn. Đổi cân nặng hôm nay cập nhật hồ sơ hiện có và tính lại chỉ số. Ghi bù chỉ đổi nhật ký. Thực đơn đã lưu giữ mục tiêu lúc tạo.
 - Mỗi mẫu checklist có chuỗi hoàn thành riêng. Sửa danh sách bắt đầu lại chuỗi của mẫu đó. Nhắc việc phụ thuộc quyền thông báo và tab đang đăng nhập.
 - Tách bạch **Thực nạp thực tế (`food_diary_entries`)** với **Thực đơn dự kiến (`meal_plan_days`)**: không lấy số liệu thực đơn dự kiến thay cho nhật ký ăn uống và không hiển thị số liệu giả khi chưa ghi. Ghi nhanh từ thực đơn sao chép bản ghi độc lập sang `food_diary_entries`.
-- Biểu đồ thực nạp 7 ngày trên Tổng quan khóa cố định theo tuần T2–CN đang xem. Hệ thống dùng bộ icon SVG **`lucide-react`** (`strokeWidth={1.8}`) tập trung qua [icons.tsx](frontend/app/icons.tsx) — khi cần thêm icon mới, đăng ký trong `iconMap` thay vì viết SVG rời.
+- Biểu đồ thực nạp 7 ngày trên Tổng quan khóa cố định theo tuần T2–CN đang xem. Chọn ngày đồng bộ thực nạp, thực đơn và ngày mở Nhật ký ăn. Tra cứu nằm trong menu chính. Hệ thống dùng bộ icon SVG **`lucide-react`** (`strokeWidth={1.8}`) tập trung qua [icons.tsx](frontend/app/icons.tsx) — khi cần thêm icon mới, đăng ký trong `iconMap` thay vì viết SVG rời.
 - Trong Quản trị vận hành (`/api/v1/admin/**`), không cho phép tự khóa tài khoản đang đăng nhập hoặc khóa quản trị viên hoạt động cuối cùng; khi chuyển sang `LOCKED`, thu hồi toàn bộ phiên ngay lập tức. Khi Admin thêm/sửa `food_lookup`, kiểm tra `imageUrl` chỉ chấp nhận `/foods/...` hoặc `https://...`.
 
 ### Tra cứu và thực đơn
 
-- Tra cứu theo **100 g phần ăn được** (187 thực phẩm có ảnh thật, bao gồm *Cơm trắng*, *Cơm gạo lứt* và các món Việt quen thuộc trong `V36`). Thực đơn dùng **kcal mỗi khẩu phần** từ danh mục công thức. Khi thêm món, lưu nguồn, trạng thái sống/chín, định lượng và số phần. Tránh đổi ml sang g khi thiếu hệ số. Kiểm tra tên có dấu và không dấu. Xem [dữ liệu tra cứu](docs/Du_lieu_100_mon_tra_cuu.md) và [dữ liệu mẫu](docs/fixtures/README.md).
+- Tra cứu theo **100 g phần ăn được**. Danh mục có 207 mục khởi tạo, gồm 187 mục có ảnh đến `V36` và 20 món Việt trong `V37`. Ghi trang in và mã món từ bảng chính khi thêm dữ liệu nhóm 15 của Viện Dinh dưỡng. Kiểm tra tra cứu và câu hỏi trực tiếp qua `CatalogChatAnswers` với tên có dấu và không dấu. Thực đơn dùng **kcal mỗi khẩu phần** từ danh mục công thức. Khi thêm món, lưu nguồn, trạng thái sống/chín, định lượng và số phần. Tránh đổi ml sang g khi thiếu hệ số. Xem [dữ liệu tra cứu](docs/Du_lieu_100_mon_tra_cuu.md) và [dữ liệu mẫu](docs/fixtures/README.md).
 - Tạo bằng AI cần hồ sơ có chỉ số. `POST /meal-plan-jobs` trả `202` và `jobId`. Mỗi người chỉ có một tác vụ chờ hoặc đang chạy. Worker thử tối đa 3 lượt trong 180 giây kể từ khi gửi, bỏ kết quả muộn. Chỉ đọc `mealPlanId` khi tác vụ thành công.
 - Khi đổi JSON Schema ở `OpenAiMealPlanner`, kiểm tra đồng thời `MealSuggestion`. Backend xác minh mã món, khẩu phần và tính lại kcal trước khi lưu toàn bộ trong một giao dịch. Bữa sáng có 2 món, trưa và tối mỗi bữa có 3–4 món gồm đúng một món tráng miệng. Lịch 7 ngày cần tổ hợp món khác nhau giữa các ngày.
 - Ngày trống tự nhận gợi ý. Ngày đã có bản lưu giữ cả bản hiện tại và đề xuất chờ so sánh. Dùng `expectedSavedId` để tránh ghi đè thay đổi từ tab khác. Khi gặp `409`, tải lại ngày để người dùng quyết định. Lưu thủ công vẫn dùng được khi thiếu kcal mục tiêu và giữ đề xuất đang chờ.
@@ -69,6 +69,8 @@ Bắt đầu ở [trang đăng nhập và không gian người dùng](frontend/a
 - Giữ khóa và cấu hình OpenAI ở backend. Chỉ gửi ngữ cảnh cần cho từng thao tác. Giữ bí mật, thông tin đăng nhập, hồ sơ và hội thoại nguyên văn khỏi log chung và Git. Dùng trace ID để tra lỗi.
 
 ## Kiểm tra trước khi bàn giao
+
+Khi sửa kiểu chữ, giữ các bộ ký tự tiếng Việt trong `frontend/app/fonts.css`. Dùng Be Vietnam Pro cho giao diện, Lora 600 cho tiêu đề lớn trang chủ và `tabular-nums` cho chỉ số dinh dưỡng.
 
 Chọn kiểm thử theo phần thay đổi. Xem [README](README.md#phát-triển-và-kiểm-thử) để cấu hình môi trường và cổng.
 

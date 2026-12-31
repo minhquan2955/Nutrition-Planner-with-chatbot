@@ -102,9 +102,9 @@
   gap: 3px;
   color: var(--ink);
   font-size: 13px;
-  font-weight: 750;
-  letter-spacing: .21em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: none;
   --enter-delay: .1s;
 }
 
@@ -133,7 +133,7 @@
   justify-self: start;
   font-size: clamp(20px,1.7vw,29px);
   gap: 10px;
-  letter-spacing: -.055em;
+  letter-spacing: -.02em;
   text-transform: none;
   text-shadow: 0 2px 14px #06395738;
 }
@@ -155,7 +155,7 @@
   padding-inline: clamp(12px,1.55vw,28px);
   color: white;
   font-size: clamp(13px,1vw,16px);
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
   border-radius: inherit;
   text-shadow: 0 1px 5px #02263e55;
@@ -179,7 +179,7 @@
   min-height: 44px;
   padding: 0 18px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   white-space: nowrap;
   transition: translate .17s var(--ease), transform .17s var(--ease);
 }
@@ -240,21 +240,16 @@
   --enter-delay: .4s;
   color: var(--accent);
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .29em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: none;
   text-shadow: 0 1px 8px #08160e;
 }
 
 .title {
   --enter-delay: .5s;
   color: var(--ink);
-  font-size: clamp(48px, 7vw, 112px);
-  font-weight: 500;
-  line-height: 1.06;
-  letter-spacing: -.055em;
-  word-spacing: .025em;
-  text-shadow: 0 2px 22px #071f1473;
+  font-family: "Lora", Georgia, serif;
   text-wrap: balance;
 }
 
@@ -264,8 +259,8 @@
   --enter-delay: .12s;
   font-size: clamp(50px,min(7vw,10.2svh),124px);
   font-weight: 600;
-  letter-spacing: -.045em;
-  line-height: 1.18;
+  letter-spacing: -.015em;
+  line-height: 1.24;
   text-shadow: 0 4px 26px #00355638;
 }
 .page .title span { color: inherit; }
@@ -281,6 +276,7 @@
 }
 .page .cta, .start {
   --enter-delay: .36s;
+  font-weight: 500;
   border-radius: 100px;
   font-size: 15px;
   letter-spacing: -.02em;
@@ -369,9 +365,8 @@
   font-size: clamp(40px,4.75vw,85px);
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -.04em;
+  letter-spacing: -.015em;
 }
-.featureSection h2 span { color: var(--accent); }
 .featureSection h2 { text-align: center; }
 .featureGrid {
   display: grid;
@@ -435,9 +430,9 @@
 }
 .featureSlotTag {
   font-size: 11px;
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: .1em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--card-accent);
   opacity: .92;
 }
@@ -510,7 +505,7 @@
   color: var(--brand-ink);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
 }
-.featureCard h3 { font-size: clamp(19px, 1.85vw, 25px); font-weight: 680; line-height: 1.24; letter-spacing: -.03em; }
+.featureCard h3 { font-size: clamp(19px, 1.85vw, 25px); font-weight: 600; line-height: 1.24; letter-spacing: -.01em; }
 .featureCard p { margin-top: 8px; color: var(--muted); font-size: 14.5px; line-height: 1.58; }
 
 .featurePreview {
@@ -581,7 +576,7 @@
 .infoContent h3, .infoContent summary {
   font-size: clamp(18px,1.4vw,26px);
   font-weight: 600;
-  letter-spacing: -.03em;
+  letter-spacing: -.01em;
   line-height: 1.35;
 }
 .infoContent p { margin-top: 10px; color: var(--muted); line-height: 1.7; }
@@ -600,7 +595,7 @@
   line-height: 40px;
   text-align: center;
 }
-.start { align-self: start; justify-self: start; padding: 16px 26px; font-weight: 700; }
+.start { align-self: start; justify-self: start; padding: 16px 26px; font-weight: 500; }
 .infoContent summary {
   display: flex;
   align-items: center;
@@ -744,7 +739,6 @@
   .theme { --edge: 22px; }
   .brandMark { width: 36px; height: 36px; }
   .brand { font-size: 10px; }
-  .title { font-size: clamp(36px,10.25vw,70px); letter-spacing: -.045em; word-spacing: .015em; }
   .page { --gutter: 5vw; }
   .page .loginLink { font-size: 13px; min-height: 44px; gap: 6px; }
   .nav { width: 100%; justify-content: space-evenly; padding: 3px; }

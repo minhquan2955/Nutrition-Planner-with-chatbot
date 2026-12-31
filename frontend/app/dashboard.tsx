@@ -109,14 +109,13 @@ function readTourSeen(accountId: string): boolean {
   }
 }
 
-export function Dashboard({ accountId, view, edit, openMeals, openDiary, openChat, openCatalog, openMetrics, header, account, onSave }: {
+export function Dashboard({ accountId, view, edit, openMeals, openDiary, openChat, openMetrics, header, account, onSave }: {
   accountId: string;
   view: ProfileView | null;
   edit: () => void;
   openMeals: (date?: string, dayCount?: 1 | 7) => void;
-  openDiary: () => void;
+  openDiary: (date: string) => void;
   openChat: (draft: string) => void;
-  openCatalog: (query: string) => void;
   openMetrics: () => void;
   header: ReactNode;
   account: ReactNode;
@@ -126,8 +125,9 @@ export function Dashboard({ accountId, view, edit, openMeals, openDiary, openCha
   const [selected, setSelected] = useState("");
   const [latest, setLatest] = useState<PlanDay[]>();
   const [calendar, setCalendar] = useState<{start:string; days:PlanDay[]; error?:unknown}>();
-  const [diary, setDiary] = useState<DayDiary | null>(null);
-  const [diarySummary, setDiarySummary] = useState<DiarySummary | null>(null);
+  const [diary, setDiary] = useState<DayDiary | { date: string; failed: true }>();
+  const [diarySummary, setDiarySummary] = useState<DiarySummary | { endDate: string; failed: true }>();
+  const [intakeAttempt, setIntakeAttempt] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [tourOpen, setTourOpen] = useState(false);
   const [tourRun, setTourRun] = useState(0);
@@ -180,21 +180,37 @@ export function Dashboard({ accountId, view, edit, openMeals, openDiary, openCha
     let active = true;
     api<DayDiary>(`/me/food-diary?date=${date}`)
       .then(result => { if (active) setDiary(result); })
-      .catch(() => { if (active) setDiary(null); });
+      .catch(() => { if (active) setDiary({ date, failed: true }); });
     return () => { active = false; };
-  }, [date]);
+  }, [date, intakeAttempt]);
   useEffect(() => {
     let active = true;
     api<DiarySummary>(`/me/food-diary/summary?endDate=${weekEnd}&days=7`)
       .then(result => { if (active) setDiarySummary(result); })
-      .catch(() => { if (active) setDiarySummary(null); });
+      .catch(() => { if (active) setDiarySummary({ endDate: weekEnd, failed: true }); });
     return () => { active = false; };
-  }, [weekEnd]);
+  }, [weekEnd, intakeAttempt]);
 
-  const actualTotals = diary?.date === date ? diary.totals : null;
-  const actualKcal = actualTotals ? actualTotals.kcal : 0;
-  const remainingKcal = target != null ? target - actualKcal : null;
-  const chartSeries = diarySummary?.endDate === weekEnd ? diarySummary.series : [];
+  function selectDay(day: string) {
+    setSelected(day === today ? "" : day);
+  }
+  function retryIntake() {
+    setDiary(undefined);
+    setDiarySummary(undefined);
+    setIntakeAttempt(count => count + 1);
+  }
+  const diaryError = diary?.date === date && "failed" in diary;
+  const currentDiary = diary?.date === date && "totals" in diary ? diary : null;
+  const actualTotals = currentDiary?.entryCount ? currentDiary.totals : null;
+  const actualKcal = actualTotals?.kcal;
+  const remainingKcal = target != null && actualKcal != null ? target - actualKcal : null;
+  const macros = [
+    ["Đạm", actualTotals?.proteinG, metrics?.proteinG],
+    ["Carb", actualTotals?.carbohydrateG, metrics?.carbohydrateG],
+    ["Chất béo", actualTotals?.fatG, metrics?.fatG],
+  ] as const;
+  const summaryError = diarySummary?.endDate === weekEnd && "failed" in diarySummary;
+  const chartSeries = diarySummary?.endDate === weekEnd && "series" in diarySummary ? diarySummary.series : [];
   const chartMax = Math.max(target ?? 0, ...chartSeries.map(item => item.totals.kcal), 1);
 
   return <>
@@ -217,86 +233,82 @@ export function Dashboard({ accountId, view, edit, openMeals, openDiary, openCha
           </div>
         )}
       </div>
-      <label className="date-control">
-        <Icon name="calendar_today"/>{fullDate(date)}<Icon name="chevron_right"/>
-        <input aria-label="Ngày thực đơn" type="date" min="0001-01-01" max="9999-12-31" value={date}
-          onChange={e => { if (e.target.validity.valid && e.target.value) setSelected(e.target.value); }}/>
-      </label>
       {account}
     </header>
     <ProductTour key={tourRun} open={tourOpen} onClose={() => setTourOpen(false)} />
     <div className="overview">
-      <div className="dashboard-column">
-        <section className="panel overview-intake" aria-label="Thực nạp trong ngày">
+      <section className="panel overview-intake" aria-label="Thực nạp trong ngày">
+        <div className="intake-day">
           <div className="panel-heading">
-            <h2><Icon name="local_fire_department"/>Thực nạp trong ngày</h2>
-            <button className="text-button" onClick={openDiary}>Ghi nhật ký ăn →</button>
+            <h2>Thực nạp trong ngày</h2>
+            <label className="intake-date">
+              {fullDate(date)} <Icon name="chevron_right" />
+              <input aria-label="Ngày thực đơn" type="date" min="0001-01-01" max="9999-12-31" value={date}
+                onChange={e => { if (e.target.validity.valid && e.target.value) selectDay(e.target.value); }}/>
+            </label>
           </div>
-          <div className="intake-kpi-grid">
-            <div className="intake-kpi">
-              <span>Đã nạp (Nhật ký)</span>
-              <strong>{number.format(actualKcal)} <small>kcal</small></strong>
-            </div>
-            <div className="intake-kpi">
-              <span>Mục tiêu ngày</span>
-              <strong>{target != null ? number.format(target) : "—"} <small>kcal</small></strong>
-            </div>
-            <div className="intake-kpi" data-over={remainingKcal != null && remainingKcal < 0}>
-              <span>{remainingKcal != null && remainingKcal < 0 ? "Vượt mục tiêu" : "Còn lại"}</span>
-              <strong>{remainingKcal != null ? number.format(Math.abs(remainingKcal)) : "—"} <small>kcal</small></strong>
+          <div className="intake-total" aria-live="polite">
+            <strong>{actualKcal == null ? "—" : number.format(actualKcal)}</strong>
+            <span>{target != null && "/ " + number.format(target) + " "}kcal</span>
+          </div>
+          {target != null && target > 0 && <progress aria-label="Năng lượng đã nạp so với mục tiêu" max={target} value={actualKcal ?? 0} />}
+          <div className="intake-status">
+            {diaryError ? <button className="text-button" onClick={retryIntake}>Tải lại nhật ký</button>
+              : !currentDiary ? "Đang tải nhật ký…"
+              : !actualTotals ? "Chưa ghi món ăn trong ngày."
+              : remainingKcal == null ? "Đã ghi " + currentDiary.entryCount + " mục"
+              : (remainingKcal < 0 ? "Vượt mục tiêu " : "Còn lại ") + number.format(Math.abs(remainingKcal)) + " kcal"}
+          </div>
+          <dl className="day-macros">
+            {macros.map(([label, amount, goal]) => <div key={label}>
+              <dt>{label}</dt>
+              <dd>{amount == null ? "—" : number.format(amount)}{goal != null && <small> / {number.format(goal)}</small>} g</dd>
+            </div>)}
+          </dl>
+          <button className="primary" onClick={() => openDiary(date)}><Icon name="add"/>Ghi nhật ký ăn</button>
+        </div>
+        <div className="intake-chart">
+          <div className="intake-chart-head">
+            <h2>Thực nạp tuần <small>(kcal)</small></h2>
+            <div className="week-controls">
+              <button aria-label="Tuần trước" onClick={() => selectDay(shiftDate(date,-7))}><Icon name="chevron_left"/></button>
+              <button aria-label="Xem thực nạp hôm nay" onClick={() => setSelected("")}>Hôm nay</button>
+              <button aria-label="Tuần sau" onClick={() => selectDay(shiftDate(date,7))}><Icon name="chevron_right"/></button>
             </div>
           </div>
-          <div className="intake-macros">
-            <span>Protein: <b>{number.format(actualTotals?.proteinG ?? 0)} g</b>{metrics ? ` / ${number.format(metrics.proteinG)} g` : ""}</span>
-            <span>Carb: <b>{number.format(actualTotals?.carbohydrateG ?? 0)} g</b>{metrics ? ` / ${number.format(metrics.carbohydrateG)} g` : ""}</span>
-            <span>Fat: <b>{number.format(actualTotals?.fatG ?? 0)} g</b>{metrics ? ` / ${number.format(metrics.fatG)} g` : ""}</span>
+          <div className="intake-bars" role="group" aria-label="Biểu đồ thực nạp theo tuần">
+            {week.map((d, i) => {
+              const item = chartSeries.find(entry => entry.date === d);
+              const kcal = item?.entryCount ? item.totals.kcal : null;
+              const saved = days.some(entry => entry.date === d);
+              const value = kcal == null ? "Chưa có dữ liệu" : number.format(kcal) + " kcal";
+              return <button key={d} type="button" className="intake-bar-col"
+                aria-pressed={date === d} aria-current={d === today ? "date" : undefined}
+                aria-label={fullDate(d) + ": " + value + (saved ? " · Có thực đơn" : "")}
+                onClick={() => selectDay(d)}>
+                <span className="intake-bar-val">{kcal == null ? "—" : Math.round(kcal)}</span>
+                <span className="intake-bar-track">
+                  <span className="intake-bar-fill" style={{ height: ((kcal ?? 0) / chartMax) * 100 + "%" }} />
+                </span>
+                <b>{["T2","T3","T4","T5","T6","T7","CN"][i]}</b>
+                <span className="intake-bar-day">{fullDate(d).slice(0,5)}</span>
+                <i data-saved={saved}/>
+              </button>;
+            })}
           </div>
-          {diary?.date === date && diary.entryCount === 0 && (
-            <p className="muted">Chưa có bản ghi thực phẩm cho ngày {fullDate(date)}. Số liệu trên tách biệt hoàn toàn với thực đơn dự kiến.</p>
-          )}
-          {chartSeries.length > 0 && (
-            <div className="intake-chart">
-              <div className="intake-chart-head">
-                <small>Thực nạp tuần {fullDate(start).slice(0, 5)} – {fullDate(weekEnd).slice(0, 5)} (kcal)</small>
-                {target != null && <small>Mục tiêu: {number.format(target)} kcal</small>}
-              </div>
-              <div className="intake-bars" role="group" aria-label="Biểu đồ thực nạp theo tuần">
-                {chartSeries.map(item => {
-                  const pct = Math.min(100, Math.round((item.totals.kcal / chartMax) * 100));
-                  const activeDay = item.date === date;
-                  return (
-                    <button key={item.date} type="button" className="intake-bar-col"
-                      aria-pressed={activeDay}
-                      aria-label={`${fullDate(item.date)}: ${number.format(item.totals.kcal)} kcal`}
-                      onClick={() => setSelected(item.date)}>
-                      <span className="intake-bar-val">{Math.round(item.totals.kcal)}</span>
-                      <span className="intake-bar-track">
-                        <span className="intake-bar-fill" style={{ height: `${pct}%` }} />
-                      </span>
-                      <span className="intake-bar-day">{item.date.slice(8, 10)}/{item.date.slice(5, 7)}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </section>
+          {summaryError && <button className="text-button" onClick={retryIntake}>Tải lại biểu đồ tuần</button>}
+          {!summaryError && !chartSeries.length && <small role="status">Đang tải biểu đồ…</small>}
+          {days.some(entry => week.includes(entry.date)) && <small className="week-note">Có thực đơn</small>}
+        </div>
+      </section>
+      <div className="dashboard-column">
         <section className="panel overview-meals">
           <div className="panel-heading">
             <h2 aria-label={"Thực đơn dự kiến ngày " + fullDate(date)}><Icon name="restaurant_menu"/>Thực đơn dự kiến</h2>
             <button className="text-button" onClick={() => openMeals(date,7)}>Mở lịch{days.length === 7 && " · 7 ngày đã lưu"} →</button>
           </div>
-          <div className="week-strip" role="group" aria-label="Ngày trong tuần">
-            {week.map((d,i) => {
-              const saved = days.some(entry => entry.date === d);
-              return <button key={d} aria-pressed={date === d} aria-label={fullDate(d) + (saved ? " · Có thực đơn" : "")}
-                onClick={() => setSelected(d)}>
-                {["T2","T3","T4","T5","T6","T7","CN"][i]}<b>{Number(d.slice(-2))}</b><i data-saved={saved}/>
-              </button>;
-            })}
-          </div>
           {current?.error != null && <><Notice error={current.error}/><button className="text-button" onClick={() => { setCalendar(undefined); setAttempt(attempt+1); }}>Tải lại lịch</button></>}
-          <div className="dish-grid" key={date}>
+          {day && <div className="dish-grid" key={date}>
             {slots.map((slot, slotIndex) => {
               const meal = day?.meals.find(m => m.slot === slot);
               return (
@@ -309,25 +321,21 @@ export function Dashboard({ accountId, view, edit, openMeals, openDiary, openCha
                 />
               );
             })}
-          </div>
+          </div>}
           <div role="status">{!current ? "Đang tải thực đơn…" : !day && !current.error ? "Chưa có thực đơn cho ngày này." : null}</div>
-          {(day || target != null) && <div className="energy">
-            <span><Icon name="local_fire_department"/><b>{day ? number.format(day.totalKcal) : "—"} kcal</b> dự kiến</span>
+          {day && <div className="energy">
+            <span><Icon name="local_fire_department"/><b>{number.format(day.totalKcal)} kcal</b> dự kiến</span>
             {target != null && <span><Icon name="target" />Mục tiêu <b>{number.format(target)} kcal</b></span>}
           </div>}
-          <p className="muted">Gợi ý mang tính tham khảo và không kiểm tra dị ứng, thực phẩm loại trừ hoặc ngân sách.</p>
+          {day && <p className="muted">Gợi ý mang tính tham khảo và không kiểm tra dị ứng, thực phẩm loại trừ hoặc ngân sách.</p>}
+          <button className="create-meal" onClick={metrics ? () => openMeals(date,1) : edit}>
+            <Icon name="auto_awesome"/>{metrics ? "Tạo thực đơn với AI" : "Cập nhật hồ sơ"}<Icon name="arrow_forward"/>
+          </button>
         </section>
         {view && <MetricTracker key={today} today={today} view={view} onSave={onSave}/>}
       </div>
       <div className="dashboard-column">
         <Checklist key={today}/>
-        <section className="panel quick-search">
-          <h2><Icon name="search"/>Tra cứu thực phẩm</h2>
-          <form onSubmit={e => { e.preventDefault(); openCatalog(String(new FormData(e.currentTarget).get("food")).trim()); }}>
-            <input name="food" aria-label="Tìm thực phẩm" placeholder="Tìm yến mạch, trứng, đậu phụ…"/>
-            <button aria-label="Tra cứu chi tiết"><Icon name="search"/></button>
-          </form>
-        </section>
         <section className="panel" id="metrics" tabIndex={-1}>
         <div className="panel-heading">
           <h2><Icon name="monitoring" /> Chỉ số cơ bản</h2>
@@ -342,9 +350,6 @@ export function Dashboard({ accountId, view, edit, openMeals, openDiary, openCha
             : "Lưu hồ sơ để nhận chỉ số ước tính."}
         </p>}
       </section>
-        <button className="create-meal" onClick={metrics ? () => openMeals(date,1) : edit}>
-          <Icon name="auto_awesome"/>{metrics ? "Tạo thực đơn với AI" : "Cập nhật hồ sơ"}<Icon name="arrow_forward"/>
-        </button>
         <form className="quick-chat" onSubmit={e => { e.preventDefault(); openChat(String(new FormData(e.currentTarget).get("question")).trim()); }}>
           <input name="question" aria-label="Hỏi Greenie" placeholder="Hỏi Greenie…"/>
           <button aria-label="Mở Greenie" title="Mở Greenie"><BotAvatar size={64} /></button>

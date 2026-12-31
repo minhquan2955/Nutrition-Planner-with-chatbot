@@ -11,6 +11,8 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/be-vietnam-pro": "^6.0.2",
+    "@fontsource/lora": "^6.0.2",
     "lenis": "^1.3.32",
     "lucide-react": "^1.96.0",
     "next": "16.4.6",

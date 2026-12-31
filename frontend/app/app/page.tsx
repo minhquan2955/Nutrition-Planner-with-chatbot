@@ -77,7 +77,7 @@ export default function Page() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mealRange, setMealRange] = useState<Range>();
   const [chatDraft, setChatDraft] = useState("");
-  const [search, setSearch] = useState("");
+  const [diaryDate, setDiaryDate] = useState<string>();
   const [error, setError] = useState<unknown>(null);
   const [notice, setNotice] = useState("");
   useEffect(() => {
@@ -148,7 +148,7 @@ export default function Page() {
     catch (e) { if (e instanceof ApiError && e.status === 401) signedOut("Phiên đã hết hạn. Vui lòng đăng nhập lại."); else setError(e); }
   }
   function navigate(next: Screen, range?: Range) {
-    setSearch("");
+    setDiaryDate(undefined);
     setOnboarding(false);
     if (next === "chat") setChatDraft("");
     if (next === "meals") setMealRange(range);
@@ -203,16 +203,16 @@ export default function Page() {
         </header>}
         <Notice error={error} />{notice && <div className="notice" role="status">{notice}</div>}
         {screen === "dashboard" && <Dashboard accountId={account.id} view={profile} edit={() => navigate("metrics")} onSave={saveProfile}
-          header={<div><h1>{title}</h1><p>{description}</p></div>}
+          header={<h1>{title}</h1>}
           account={<AccountButton name={account.displayName} avatarUrl={account.avatarUrl} active={false} onOpen={() => navigate("account")} />}
           openMeals={(date, dayCount = 1) => navigate("meals", date ? { startDate: date, dayCount } : undefined)}
-          openDiary={() => navigate("diary")} openChat={openChat}
-          openCatalog={query => { navigate("catalog"); setSearch(query); }} openMetrics={() => navigate("metrics")} />}
-        {screen === "diary" && <FoodDiaryScreen profile={profile} />}
+          openDiary={date => { navigate("diary"); setDiaryDate(date); }} openChat={openChat}
+          openMetrics={() => navigate("metrics")} />}
+        {screen === "diary" && <FoodDiaryScreen profile={profile} initialDate={diaryDate} />}
         {screen === "grocery" && <GroceryListScreen accountId={account.id}
           openMeals={(date, dayCount = 7) => navigate("meals", date ? { startDate: date, dayCount } : undefined)} />}
         {screen === "reports" && <ReportsScreen profile={profile} openDiary={() => navigate("diary")} openProfile={() => navigate("metrics")} />}
-        {screen === "catalog" && <Catalog initialQuery={search} />}
+        {screen === "catalog" && <Catalog />}
         {screen === "metrics" &&
           <div className="metrics-layout">
             <ProfileForm key={profile?.version || 0} current={profile} account={account}

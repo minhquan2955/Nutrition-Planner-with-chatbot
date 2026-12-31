@@ -57,7 +57,7 @@ docker compose ps
 ## 3. Luồng sử dụng cho Khách vãng lai (không cần đăng nhập)
 
 1. **Trang chủ (`/`):** Xem tổng quan 6 tính năng chính qua 3 khung trượt ảnh giao diện thật, Giới thiệu, Hướng dẫn 4 bước và Câu hỏi thường gặp.
-2. **Tra cứu thực phẩm (`/foods`):** Tìm kiếm thực phẩm Việt Nam có dấu hoặc không dấu (ví dụ `pho bo`, `uc ga`), xem ảnh món ăn thật và dinh dưỡng trên **100 g phần ăn được**.
+2. **Tra cứu thực phẩm (`/foods`):** Tìm theo tên có dấu hoặc không dấu, chẳng hạn `pho bo tai`, `banh khoai` hoặc `che buoi`. Chọn món để xem dinh dưỡng trên **100 g phần ăn được** và ảnh nếu có.
 3. **Máy tính BMI & TDEE (`/calculator`):** Nhập ngày sinh, giới tính, chiều cao, cân nặng, mức vận động, mục tiêu và **Cân nặng mục tiêu (kg)** → xem ngay BMI, BMR, TDEE, kcal mục tiêu, Macro, nước và **ước tính số tuần đạt mục tiêu**. Bấm **Tạo tài khoản miễn phí** để mở thẳng màn hình Đăng ký (`/app?mode=register`).
 
 ---
@@ -69,8 +69,8 @@ docker compose ps
    - Chọn *Giảm cân* / *Tăng cân* / *Tăng cơ*: bắt buộc nhập cân nặng mục tiêu hợp lệ theo hướng mục tiêu; có cảnh báo an toàn tức thì nếu BMI tại mốc mục tiêu `< 18,5`.
 2. **Tổng quan (`/app`):**
    - Mặc định luôn mở đúng **ngày hôm nay** (giờ Việt Nam `Asia/Ho_Chi_Minh`).
-   - **Hướng dẫn tương tác (Product Tour):** Tài khoản mới thấy gợi ý nhẹ dưới nút **`Hướng dẫn`** cạnh ô chọn ngày; bấm **`Hướng dẫn`** bất cứ lúc nào để chạy trình chiếu Spotlight 6 bước (hỗ trợ phím `←`, `→`, `Esc`).
-   - **Thực nạp trong ngày:** Hiển thị tổng calo & Protein/Carb/Fat thực tế đã ăn + biểu đồ 7 ngày cố định theo tuần T2–CN.
+   - **Hướng dẫn tương tác (Product Tour):** Tài khoản mới thấy gợi ý nhẹ dưới nút **`Hướng dẫn`** cạnh ảnh đại diện; bấm **`Hướng dẫn`** bất cứ lúc nào để chạy trình chiếu Spotlight 6 bước (hỗ trợ phím `←`, `→`, `Esc`).
+   - **Thực nạp trong ngày:** Chọn cột từ thứ Hai đến Chủ nhật để xem nhật ký và thực đơn cùng ngày. Dùng mũi tên để đổi tuần, bấm vào ngày cạnh tiêu đề để chọn ngày cụ thể hoặc chọn **Hôm nay** để quay lại. **Ghi nhật ký ăn** mở đúng ngày đã chọn. Dấu gạch ngang cho biết chưa có dữ liệu.
    - **Thực đơn dự kiến:** Trình chiếu ảnh thật luân phiên của các món trong từng bữa (Sáng / Trưa / Tối).
    - **Theo dõi sức khỏe:** Chuyển nhanh 2 tab **Cân nặng** (hiển thị tiến độ tới cân nặng mục tiêu) và **Lượng nước uống** (có nút cộng nhanh `+250 ml`, `+500 ml`), kèm 3 nút chọn ngày nhanh (`Ngày trước`, `Hôm nay`, `Ngày sau`).
    - **Checklist hôm nay:** Tích hoàn thành thói quen hằng ngày, theo dõi chuỗi ngày liên tiếp và cài đặt giờ nhắc.
@@ -79,7 +79,7 @@ docker compose ps
 5. **Đi chợ (`/app?tab=grocery`):** Tự động gom khối lượng nguyên liệu (`g`/`kg`) từ thực đơn đã lưu theo **1 ngày** (mặc định từ hôm nay), **2 ngày**, **3 ngày** hoặc **7 ngày**, hiển thị chi tiết phân bổ từng ngày/bữa/món (gam), đánh dấu đã mua, lọc theo tên và sao chép danh sách.
 6. **Báo cáo (`/app?tab=reports`):** Xem thống kê thực nạp theo **1 ngày / 7 ngày / 30 ngày**, tỷ lệ tuân thủ mục tiêu (±10%), biểu đồ phân bổ Protein–Carb–Fat, tiến độ cân nặng mục tiêu và lượng nước trung bình.
 7. **Tra cứu (`/app?tab=catalog`), Chỉ số (`/app?tab=metrics`) & Tài khoản (`/app?tab=account`):**
-   - **Tra cứu:** Tìm nhanh 180 thực phẩm Việt Nam có dấu/không dấu.
+   - **Tra cứu:** Mở từ menu chính và tìm theo tên có dấu hoặc không dấu.
    - **Chỉ số:** Nơi duy nhất nhập/sửa thông số cơ thể, cân nặng mục tiêu (hoặc xóa hồ sơ hiện tại) và xem ngay bảng phân tích BMI, BMR, TDEE, Macro cùng số tuần lộ trình.
    - **Tài khoản** *(bấm trực tiếp vào ảnh đại diện/tên ở góc trên phải)*: Quản lý **ảnh đại diện** (PNG/JPG/WebP ≤ 5 MB), tên hiển thị, ngày sinh, đổi mật khẩu, giờ nhắc checklist và xem thẻ tóm tắt chỉ số hiện tại kèm nút mở nhanh sang mục **Chỉ số**.
 8. **Greenie (`/app?tab=chat`):** Đặt câu hỏi dinh dưỡng tiếng Việt, xem tên tài liệu được trích dẫn hoặc yêu cầu tạo thực đơn 1/7 ngày trong hội thoại (hội thoại tự động đặt tên theo câu hỏi đầu tiên; thực đơn 1 ngày từ chat yêu cầu bấm **Chấp nhận** / **Từ chối** trước khi lưu vào lịch, thực đơn 7 ngày tự lưu ngày trống và giữ bản so sánh cho ngày đã có thực đơn, kèm nút **Mở lịch Thực đơn →**).
@@ -98,6 +98,10 @@ docker compose ps
    ```powershell
    node scripts/ingest-rag-corpus.mjs
    ```
+
+### Hỏi Greenie về món ăn
+
+Hỏi “Chè bưởi có bao nhiêu kcal?” để xem số liệu trên 100 g, hoặc “150 g nem lụi bao nhiêu đạm?” để tính theo lượng ăn. Bạn có thể gõ tiếng Việt không dấu. Greenie hiển thị tên tài liệu, trang in và mã món dưới câu trả lời khi tra cứu các món mới.
 
 ### Hỏi Greenie về dữ liệu của bạn
 

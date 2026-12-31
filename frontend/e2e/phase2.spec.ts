@@ -155,7 +155,8 @@ test("US06 TC05 creates a meal suggestion, shows kcal and restores it on reload"
   await page.getByRole("button", { name: "Mở Greenie" }).click();
   await expect(page.getByRole("textbox", { name: "Câu hỏi" })).toHaveValue("Gợi ý món có đậu phụ");
   await page.getByRole("button", { name: "Tổng quan", exact: true }).click();
-  await page.getByRole("button", { name: "Tra cứu chi tiết" }).click();
+  await expect(page.locator(".overview .quick-search, .home-screen .page-heading input[type=date]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Tra cứu", exact: true }).click();
   await expect(page.getByRole("region", { name: "Kết quả tra cứu" }).getByRole("alert")).toContainText("Không thể tải thực phẩm.");
   foodLookupAvailable = true;
   await page.getByRole("button", { name: "Tải lại danh mục" }).click();

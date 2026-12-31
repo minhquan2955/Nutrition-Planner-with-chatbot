@@ -117,7 +117,7 @@ export default function LandingPage() {
       </section>
 
       <section className={`${styles.glassPanel} ${styles.featureSection}`} id="tinh-nang" aria-labelledby="features-title" tabIndex={-1}>
-        <h2 id="features-title">Tính năng <span>NutriPlan</span></h2>
+        <h2 id="features-title">Tính năng NutriPlan</h2>
         <FeatureGrid slots={featureSlots} />
       </section>
       <LandingSections />

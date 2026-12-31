@@ -28,9 +28,8 @@
   --card-radius:clamp(14px,1.65vw,24px);
   --lift:0 14px 36px -16px #101a0eb3;
   --ease:cubic-bezier(.16,1,.3,1);
-  --heading:"Plus Jakarta Sans",system-ui,sans-serif;
+  --heading:"Be Vietnam Pro",system-ui,sans-serif;
   --body:var(--heading);
-  --mono:"Spline Sans Mono",ui-monospace,monospace;
 }
 .workspace {
   --glass-light:linear-gradient(130deg,#ffffffeb,#f7fffcce 64%,#e7faf3c7);
@@ -70,7 +69,6 @@
   --outline:#4a6368;
   --radius:14px;
   --card-radius:clamp(19px,1.75vw,28px);
-  --mono:var(--body);
   --error:#852f35;
   --error-surface:#f9e6e3;
   --error-line:#c78681;
@@ -82,22 +80,22 @@
   color-scheme:light;
 }
 * { box-sizing:border-box }
-body { margin:0; background:var(--canvas); color:var(--ink); font-family:var(--body); font-size:14px; line-height:1.45 }
+body { margin:0; background:var(--canvas); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.55 }
 button,input,select,textarea { font:inherit }
-button { cursor:pointer; transition:background-color .12s ease-out }
+button { font-weight:500; cursor:pointer; transition:background-color .12s ease-out }
 button:disabled { opacity:.6; cursor:wait }
 button:focus-visible,a:focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 a { color:var(--accent); text-underline-offset:3px }
 h1,h2,h3,p { margin:0 }
-h1,h2,h3,.brand { font-family:var(--heading) }
-h1 { font-size:clamp(24px,2.4vw,32px); line-height:1.25; letter-spacing:-.025em; font-weight:700 }
-h2 { font-size:18px; font-weight:650 }
+h1,h2,h3,.brand { font-family:var(--heading); font-weight:600 }
+h1 { font-size:clamp(24px,2.4vw,32px); line-height:1.3; letter-spacing:-.015em }
+h2 { font-size:18px }
 small { font-size:12px }
 .muted { color:var(--muted) }
-.eyebrow { font-size:10px; font-weight:700; letter-spacing:1.9px; display:block }
+.eyebrow { font-size:11px; font-weight:600; letter-spacing:.08em; display:block }
 .primary,.secondary {
   display:inline-flex; align-items:center; justify-content:center;
-  gap:8px; min-height:46px; padding:11px 20px; font-size:14px; font-weight:650;
+  gap:8px; min-height:46px; padding:11px 20px; font-size:14px; font-weight:500;
   border-radius:999px; line-height:1.4;
 }
 .primary {
@@ -146,7 +144,7 @@ textarea { resize:vertical }
 .sidebar-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:28px; }
 .sidebar .app-brand {
   flex-direction:row; gap:8px; min-height:44px; padding-inline:6px; color:white;
-  font-size:20px; font-weight:750; text-transform:none; letter-spacing:-.05em;
+  font-size:20px; font-weight:600; text-transform:none; letter-spacing:-.02em;
 }
 .sidebar nav { display:flex; flex:1; flex-direction:column; gap:6px; overflow:auto; scrollbar-width:thin; }
 .sidebar nav :focus-visible { outline-offset:-3px; }
@@ -155,10 +153,10 @@ textarea { resize:vertical }
   padding:10px 14px; text-align:start; color:var(--muted); border-radius:var(--radius);
 }
 .nav-item:hover { background:var(--surface-raised); color:var(--accent); }
-.sidebar .nav-item { color:#f5fbff; min-height:48px; font-weight:550; border-radius:16px; }
+.sidebar .nav-item { color:#f5fbff; min-height:48px; font-weight:500; border-radius:16px; }
 .sidebar .nav-item:hover { background:#ffffff21; }
 .sidebar .nav-item.active {
-  background:linear-gradient(130deg,#fff,#e7fff5e0); color:#104739; font-weight:700;
+  background:linear-gradient(130deg,#fff,#e7fff5e0); color:#104739; font-weight:600;
   box-shadow:0 6px 14px #09263829,inset 0 1px 1px #fff;
 }
 .nav-item.active .stitch-icon svg { stroke-width:2.1; }
@@ -168,7 +166,7 @@ textarea { resize:vertical }
 .main-layout { min-width:0; }
 .content { max-width:1280px; margin-inline:auto; padding:30px clamp(18px,2.4vw,40px); }
 .page-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; }
-.page-heading h1 { color:white; font-size:clamp(24px,2.4vw,36px); font-weight:650; letter-spacing:-.035em; text-shadow:0 2px 16px #12354540; }
+.page-heading h1 { color:white; font-size:clamp(24px,2.4vw,36px); font-weight:600; letter-spacing:-.015em; text-shadow:0 2px 16px #12354540; }
 .page-heading p { margin-top:5px; color:#f6fcff; text-shadow:0 1px 6px #00253480; }
 .avatar {
   display:grid; place-items:center; flex:none; width:36px; height:36px; overflow:hidden;
@@ -238,7 +236,7 @@ textarea { resize:vertical }
 .target-card { padding:25px 28px; background:var(--surface-raised); border-radius:var(--card-radius); color:var(--ink); position:relative; overflow:hidden }
 .target-card:after { content:""; position:absolute; width:200px; height:200px; border:1px solid var(--line); border-radius:50%; right:-100px; top:-100px; pointer-events:none }
 .target-card>.eyebrow { font-size:9px; color:var(--accent); letter-spacing:1.1px }
-.target-number { font-size:44px; font-weight:500; letter-spacing:-2px; margin:18px 0 24px; line-height:1.2 }
+.target-number { font-size:44px; font-weight:600; letter-spacing:-.02em; margin:18px 0 24px; line-height:1.2 }
 .target-number>span { font-size:12px; font-weight:400; letter-spacing:0; margin-left:8px; color:var(--muted) }
 .target-bottom { display:flex; gap:10px; justify-content:space-between; border-top:1px solid var(--line); padding-top:14px; font-size:10px }
 .target-bottom>span { color:var(--muted) }
@@ -247,7 +245,7 @@ textarea { resize:vertical }
 .metric-icon { background:var(--surface-raised); color:var(--accent); width:34px; height:34px; border-radius:9px; display:grid; place-items:center; font-size:19px; margin-bottom:14px }
 .metric-icon.blue { color:var(--muted); }
 .metric-card>span:not(.metric-icon) { font-size:11px; color:var(--muted) }
-.metric-card>strong { font-size:30px; font-weight:500; letter-spacing:-1px; margin:3px 0 }
+.metric-card>strong { font-size:30px; font-weight:600; letter-spacing:-.02em; margin:3px 0 }
 .metric-card em { font-size:12px; font-style:normal; color:var(--muted); letter-spacing:0 }
 .metric-card>small { font-size:9px; color:var(--muted) }
 .dashboard-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:22px }
@@ -356,7 +354,7 @@ textarea { resize:vertical }
   background:var(--surface-soft); color:var(--accent); border-radius:var(--radius);
 }
 
-.meal-totals dd { font-variant-numeric:tabular-nums; font-family:var(--mono); }
+dd,.target-number,.metric-card>strong,.analysis-grid strong,.macro-row>strong { font-variant-numeric:tabular-nums; }
 .nav-item,.chat-message,.chat-source,.rag-item { border-radius:var(--radius); }
 .notice,.pill,.helper-note { background:var(--surface-soft); }
 .notice.error { background:var(--error-surface); border-color:var(--error-line); color:var(--error); }
@@ -400,7 +398,7 @@ textarea { resize:vertical }
 .catalog-detail>p { margin-top:16px; }
 .catalog-nutrition { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:14px; }
 .catalog-nutrition div { background:var(--surface-soft); border-radius:10px; padding:10px; }
-.catalog-nutrition dd { font-weight:700; }
+.catalog-nutrition dd { font-weight:600; }
 .meal-detail-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
 .meal-detail-grid .meal-group { padding:10px; border-radius:var(--radius); border:1px solid var(--line); }
 .meal-detail-grid .meal-item { flex-wrap:wrap; }
@@ -523,10 +521,9 @@ textarea { resize:vertical }
 .analysis-grid>div { display:grid; gap:5px; align-content:start; padding:12px; background:var(--surface-soft); border-radius:var(--radius); }
 .analysis-grid>div[data-selected=true] { background:var(--surface-raised); outline:1px solid var(--accent); }
 .analysis-grid h3 { font-size:13px; font-weight:650; }
-.analysis-grid strong { font:700 clamp(18px,2vw,26px)/1.25 var(--heading); }
+.analysis-grid strong { font:600 clamp(18px,2vw,26px)/1.25 var(--heading); }
 .analysis-grid small { color:var(--muted); }
 .analysis-macros { display:flex; flex-wrap:wrap; gap:12px 24px; }
-.analysis-macros dd { font-family:var(--mono); }
 .chat-thread-top { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--line); }
 .chat-thread-top h2 { border:0; padding:0; }
 .chat-thread-top button { margin-inline-start:auto; }

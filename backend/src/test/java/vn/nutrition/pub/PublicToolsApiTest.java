@@ -42,8 +42,13 @@ class PublicToolsApiTest {
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
         JsonNode items = json.readTree(body);
-        assertThat(items.size()).isGreaterThanOrEqualTo(180);
+        assertThat(items.size()).isGreaterThanOrEqualTo(207);
         assertThat(items.get(0).get("imageUrl").asText()).startsWith("/foods/items/");
+        JsonNode pomeloDessert = items.valueStream()
+            .filter(item -> item.path("id").asText().equals("vn2017-15045"))
+            .findFirst().orElseThrow();
+        assertThat(pomeloDessert.path("name").asText()).isEqualTo("Chè bưởi");
+        assertThat(pomeloDessert.path("kcalPer100g").decimalValue()).isEqualByComparingTo("73");
     }
 
     @Test

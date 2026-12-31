@@ -22,7 +22,7 @@ Tài liệu này mô tả rõ **nhiệm vụ của hệ thống**, **kiến trú
 | Vai trò | Phạm vi truy cập | Chức năng chính |
 | :--- | :--- | :--- |
 | **Khách vãng lai** *(chưa đăng nhập)* | `/`, `/foods`, `/calculator` | Xem giới thiệu 6 tính năng, tra cứu 180 thực phẩm Việt Nam có ảnh thật, tính nhanh BMI/BMR/TDEE & lộ trình cân nặng mục tiêu. |
-| **Người dùng (`ROLE_USER`)** | `/app` (`?tab=...`) | Chỉ số & Hồ sơ dinh dưỡng (BMI/TDEE/Cân nặng mục tiêu), Tài khoản (ảnh đại diện, bảo mật, nhắc checklist), Tổng quan (Product Tour `Hướng dẫn`, slideshow món ăn, Theo dõi sức khỏe 2 tab, Checklist), Nhật ký ăn uống, Danh sách đi chợ, Báo cáo 1/7/30 ngày, Thực đơn AI/thủ công 1–7 ngày, Tra cứu, Trợ lý Greenie. |
+| **Người dùng (`ROLE_USER`)** | `/app` (`?tab=...`) | Chỉ số & Hồ sơ dinh dưỡng (BMI/TDEE/Cân nặng mục tiêu), Tài khoản (ảnh đại diện, bảo mật, nhắc checklist), Tổng quan (biểu đồ tuần chọn ngày cho thực nạp, nhật ký ăn và thực đơn, Product Tour `Hướng dẫn`, slideshow món ăn, Theo dõi sức khỏe 2 tab, Checklist), Nhật ký ăn uống, Danh sách đi chợ, Báo cáo 1/7/30 ngày, Thực đơn AI/thủ công 1–7 ngày, Tra cứu, Trợ lý Greenie. |
 | **Quản trị viên (`ROLE_ADMIN`)** | `/app?tab=admin`, `/app?tab=documents` | Thống kê tổng quan vận hành, quản lý tài khoản (`ACTIVE`/`LOCKED`, thu hồi phiên tức thì), CRUD danh mục thực phẩm `food_lookup`, nạp/duyệt/kích hoạt/thu hồi kho tài liệu PDF RAG. *Không được tự do xem hồ sơ sức khỏe hay hội thoại riêng của người dùng.* |
 
 ---
@@ -37,6 +37,8 @@ Tài liệu này mô tả rõ **nhiệm vụ của hệ thống**, **kiến trú
 ---
 
 ## 4. Kiến trúc & Công nghệ
+
+Next.js đóng gói Be Vietnam Pro và Lora từ Fontsource. Trình duyệt tải tệp WOFF2 cùng origin với ứng dụng. Tiêu đề chính trang chủ dùng Lora 600, các màn hình nghiệp vụ dùng Be Vietnam Pro.
 
 ```mermaid
 flowchart LR
@@ -74,7 +76,7 @@ flowchart LR
 
 ---
 
-## 6. Các Migration mở rộng (`V28`–`V36`)
+## 6. Các Migration mở rộng (`V28`–`V37`)
 
 | Phiên bản | Tệp migration | Thay đổi chính |
 | :--- | :--- | :--- |
@@ -86,6 +88,7 @@ flowchart LR
 | **V34** | `V34__user_avatar.sql` | Thêm cột `avatar_data`, `avatar_content_type`, `avatar_updated_at` vào `users` để hỗ trợ đổi/xóa ảnh đại diện người dùng. |
 | **V35** | `V35__chat_read_context.sql` | Thêm cột `read_context` vào `chat_messages` để ghi nhận ngữ cảnh truy xuất cá nhân và phân tích chỉ số trong Greenie. |
 | **V36** | `V36__seed_everyday_vn_foods.sql` | Bổ sung 7 món Việt quen thuộc hằng ngày (*Cơm trắng*, *Cơm gạo lứt*, *Cơm tấm sườn nướng*, *Bún chả Hà Nội*, *Thịt kho tàu*, *Canh chua cá*, *Đậu phụ rán*) kèm ảnh thật `480×480` vào `food_lookup` (nâng tổng lên 187 thực phẩm). |
+| **V37** | `V37__seed_more_vietnamese_dishes.sql` | Bổ sung 20 món Việt từ bảng chính, nhóm 15, trang in 140–150. Danh mục 207 mục dùng chung cho tra cứu và câu trả lời trực tiếp của Greenie. Câu trả lời lấy số liệu theo 100 g phần ăn được và trả nguồn qua `catalogSource`. [Bảng thành phần thực phẩm Việt Nam (2017)](https://ru.scribd.com/document/654410839/Bang-thanh-phan-dinh-duong-Thuc-pham-VN-2017-27-4-17) |
 
 ### Truy xuất cá nhân trong Greenie (V35)
 

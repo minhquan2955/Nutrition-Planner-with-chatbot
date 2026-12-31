@@ -434,6 +434,21 @@ class ChatApiTest {
         verifyNoInteractions(ai);
     }
 
+    @Test void newVietnameseDishesUseCatalogNutritionAndCiteThePrintedTable() throws Exception {
+        Session user = login();
+        String id = conversation(user);
+        mvc.perform(send(user, id, "Chè bưởi có bao nhiêu kcal?"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[1].content").value(containsString("73 kcal trên 100 g")))
+            .andExpect(jsonPath("$.messages[1].catalogSource").value(containsString("trang 146, mã 15045")))
+            .andExpect(jsonPath("$.messages[1].sources").isEmpty());
+        mvc.perform(send(user, id, "150 g nem lui bao nhieu dam?"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages[3].content").value(containsString("10,05 g đạm")))
+            .andExpect(jsonPath("$.messages[3].catalogSource").value(containsString("trang 148, mã 15062")));
+        verifyNoInteractions(ai);
+    }
+
     @Test void catalogUsesEdibleWeightAndAsksBeforeConvertingBowls() throws Exception {
         Session user = login();
         String id = conversation(user);

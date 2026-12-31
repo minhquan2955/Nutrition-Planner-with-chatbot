@@ -20,7 +20,7 @@
   flex-direction: row;
   gap: 10px;
   font-size: clamp(20px,1.7vw,29px);
-  letter-spacing: -.05em;
+  letter-spacing: -.02em;
   text-transform: none;
   color: white;
 }
@@ -57,7 +57,7 @@
   font-size: clamp(32px, 4.85vw, 80px);
   font-weight: 600;
   line-height: 1.18;
-  letter-spacing: -.045em;
+  letter-spacing: -.015em;
   text-shadow: 0 4px 24px #002d4855;
 }
 .tagline span { display: block; }
@@ -91,7 +91,7 @@
   font-size: clamp(26px, 2.5vw, 36px);
   font-weight: 600;
   line-height: 1.24;
-  letter-spacing: -.045em;
+  letter-spacing: -.015em;
   text-wrap: balance;
 }
 

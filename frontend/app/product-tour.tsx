@@ -22,7 +22,7 @@ const ALL_STEPS: readonly TourStep[] = [
     id: "intake",
     selector: ".overview-intake",
     title: "Thực nạp trong ngày",
-    body: "Hiển thị lượng calo và Protein – Carb – Fat bạn đã ăn thực tế từ Nhật ký ăn, tách bạch hoàn toàn với thực đơn dự kiến.",
+    body: "Chọn ngày trên biểu đồ để xem lượng ăn đã ghi và thực đơn dự kiến. Dùng mũi tên để đổi tuần hoặc chọn Hôm nay để quay lại.",
   },
   {
     id: "meals",
@@ -46,7 +46,7 @@ const ALL_STEPS: readonly TourStep[] = [
     id: "ai",
     selector: ".create-meal",
     title: "Tạo thực đơn AI & Hỏi Greenie",
-    body: "Bấm nút này để tạo thực đơn cá nhân hóa theo mục tiêu, hoặc gõ câu hỏi dinh dưỡng ngay bên dưới cho trợ lý Greenie. Cần xem lại? Bấm nút Hướng dẫn ở góc trên bất cứ lúc nào!",
+    body: "Bấm nút này để tạo thực đơn cá nhân hóa theo mục tiêu, hoặc nhập câu hỏi vào ô Hỏi Greenie trên trang Tổng quan. Cần xem lại? Bấm nút Hướng dẫn ở góc trên bất cứ lúc nào!",
   },
 ];
 

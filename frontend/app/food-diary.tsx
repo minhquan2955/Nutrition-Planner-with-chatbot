@@ -40,8 +40,8 @@ function FoodThumb({ url, alt }: { url?: string | null; alt: string }) {
   );
 }
 
-export function FoodDiaryScreen({ profile }: { profile: ProfileView | null }) {
-  const [date, setDate] = useState(() => vietnamDate.format(new Date()));
+export function FoodDiaryScreen({ profile, initialDate }: { profile: ProfileView | null; initialDate?: string }) {
+  const [date, setDate] = useState(() => initialDate ?? vietnamDate.format(new Date()));
   const [diary, setDiary] = useState<DayDiary | null>(null);
   const [foods, setFoods] = useState<FoodLookupItem[]>([]);
   const [query, setQuery] = useState("");

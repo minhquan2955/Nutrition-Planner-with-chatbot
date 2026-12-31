@@ -124,11 +124,16 @@ test.describe("NutriPlan v2 — Kiểm thử toàn diện 5 tính năng mở r�
     await page.locator(".intake-bar-col").nth(1).click();
     const barLabelsAfter = await page.locator(".intake-bar-day").allTextContents();
     expect(barLabelsAfter).toEqual(barLabelsBefore);
+    const selectedDate = await page.getByLabel("Ngày thực đơn").inputValue();
+    await expect(page.locator(".intake-bar-col").nth(1)).toHaveAttribute("aria-pressed", "true");
     await assertCleanIcons(page);
 
     // Navigate to Food Diary via Dashboard button
     await page.getByRole("button", { name: /Ghi nhật ký ăn/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Nhật ký ăn uống" })).toBeVisible();
+    await expect(page.getByLabel("Chọn ngày nhật ký")).toHaveValue(selectedDate);
+    // The one-day report below covers today, even when the selected weekday is in the past.
+    await page.getByRole("button", { name: "Hôm nay", exact: true }).click();
     await assertCleanIcons(page);
 
     // Verify date-control input is visually hidden (opacity 0 overlay, not shown as duplicate text box)
@@ -160,6 +165,13 @@ test.describe("NutriPlan v2 — Kiểm thử toàn diện 5 tính năng mở r�
     await assertNoHorizontalOverflow(page, 768);
     await assertNoHorizontalOverflow(page, 1440);
 
+    await page.getByRole("button", { name: "Tổng quan", exact: true }).click();
+    await expect(page.locator(".intake-total strong")).toHaveText(/\d/);
+    await expect(page.locator('.intake-bar-col[aria-current="date"]')).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Tuần trước", exact: true }).press("Enter");
+    await expect(page.locator(".intake-bar-day")).not.toHaveText(barLabelsBefore);
+    await page.getByRole("button", { name: "Xem thực nạp hôm nay" }).click();
+    await expect(page.locator(".intake-bar-day")).toHaveText(barLabelsBefore);
     // Navigate to Reports
     await page.getByRole("button", { name: "Báo cáo" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Báo cáo dinh dưỡng" })).toBeVisible();
